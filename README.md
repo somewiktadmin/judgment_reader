@@ -15,6 +15,9 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 ## Rules built in
 
 - Markers `#JudgmentTensor` / `#JudgmentTensorEnd` and the earlier `#beierTensor` / `#BeierTensorEnd` (also the `judgement` spelling), case-insensitive, matched as whole tokens. Both names are accepted in any pairing, with no note or warning.
+- Old-style wrappers `#beierprotocol`, `#judgmentprotocol` and `#judgementprotocol` are also read: the same tag opens and closes the entry, and it must stand alone on its line. The entry is kept and carries a note naming the current markers.
+- Identity is read forgivingly: a bare ORCID takes its name from the registry row for the page, and a name and ORCID written another way (`Name ORCID`, `Name, ORCID ...`) is read as `Name+ORCID`. Each case adds a note. The ORCID checksum is still enforced.
+- Names are checked against orcid.org (the public API, one request per ORCID per run): a missing name is filled in from the ORCID record, and a written name that disagrees with the record gets a `name mismatch` note. Neither is an error. `--no-orcid-lookup` switches this off.
 - One `name: value` per line; names case-insensitive; unknown names kept as free lines.
 - Required: `struck`, `transmitted`, `identity`, `nucleus`. Present as a line, with a typed reason if empty: `input`, `method`, `scaling`, `transmit`, `output`, and also `engagement` and `substrate` (`human` is read as `person`). Optional: `links`, `data`, `seq`.
 - Times: minute, second or centisecond precision as written, nothing padded; finer than a centisecond is truncated; `transmitted` is checked against `struck` at the coarser precision.

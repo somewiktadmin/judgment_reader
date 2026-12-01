@@ -59,6 +59,130 @@ class Markers(unittest.TestCase):
             self.assertFalse(any("marker" in x.lower() or "closed with" in x for x in v["notes"]))
 
 
+class OldStyle(unittest.TestCase):
+    GREG = ("menu\n\n#beierprotocol\n\nnucleus: testing.\n\nidentity: 0009-0008-3263-2447\n\n"
+            "input: test\n\nmethod: simple\n\noutput: unkown\n\nscaling: unknown\n\n"
+            "transmit: now\n\n#beierprotocol\n\nlegal | orcid 0009-0008-3263-2447 | #beierprotocol\n\n(c) someone")
+
+    def test_old_wrapper_found_and_flagged(self):
+        e, w = reader.extract(self.GREG)
+        self.assertEqual((len(e), w), (1, []))
+        self.assertTrue(e[0]["terminated"])
+        self.assertTrue(any("old-style wrapper #beierprotocol" in n for n in e[0]["notes"]))
+        self.assertIn("nucleus: testing.", e[0]["raw"])
+        self.assertNotIn("legal", e[0]["raw"])
+
+    def test_all_three_old_tags_any_case(self):
+        for tag in ("#beierprotocol", "#JudgmentProtocol", "#JUDGEMENTPROTOCOL"):
+            e, w = reader.extract(tag + "\n" + GOOD + "\n" + tag)
+            self.assertEqual(len(e), 1, tag)
+            v = check(e[0]["raw"], terminated=True, notes_in=e[0]["notes"])
+            self.assertTrue(v["conforming"], tag)
+            self.assertTrue(any("old-style wrapper" in n for n in v["notes"]), tag)
+
+    def test_old_tag_inside_a_line_is_not_a_marker(self):
+        e, w = reader.extract("we publish with #beierprotocol every day\nname: value\n")
+        self.assertEqual(e, [])
+
+    def test_lone_old_tag_without_fields_is_ignored(self):
+        e, w = reader.extract("heading\n#beierprotocol\njust some prose here\n")
+        self.assertEqual(e, [])
+        self.assertTrue(any("ignored" in x for x in w))
+
+    def test_old_tag_closed_by_tensor_end_and_ignored_inside_tensor(self):
+        e, _ = reader.extract("#beierprotocol\n" + GOOD + "\n#JudgmentTensorEnd")
+        self.assertEqual((len(e), e[0]["terminated"]), (1, True))
+        e, _ = reader.extract("#JudgmentTensor\n" + GOOD + "\n#beierprotocol\n#JudgmentTensorEnd")
+        self.assertEqual(len(e), 1)
+        self.assertFalse(any("old-style" in n for n in e[0]["notes"]))
+
+    def test_gregs_first_sample(self):
+        e, _ = reader.extract(self.GREG)
+        p = {"orcid": "0009-0008-3263-2447", "name": "Gregory Caldwell Beier"}
+        v = check(e[0]["raw"], terminated=True, notes_in=e[0]["notes"], participant=p)
+        self.assertEqual(v["identity"]["display"], "Gregory Caldwell Beier+0009-0008-3263-2447")
+        self.assertFalse(any(x.startswith("identity") for x in v["errors"]))
+        self.assertFalse(v["conforming"])  # struck:, transmitted: and others are still missing
+        self.assertTrue(any("struck" in x for x in v["errors"]))
+
+
+class ForgivingIdentity(unittest.TestCase):
+    P = {"orcid": "0000-0002-1825-0097", "name": "Jane Smith"}
+
+    def ident(self, value, participant=None):
+        return reader.parse_identity(value, participant)
+
+    def test_bare_orcid_takes_registry_name(self):
+        i, err = self.ident("0000-0002-1825-0097", self.P)
+        self.assertIsNone(err)
+        self.assertEqual((i["name"], i["key"]), ("Jane Smith", "orcid:0000-0002-1825-0097"))
+        self.assertTrue(any("bare ORCID" in n for n in i["notes"]))
+
+    def test_bare_orcid_of_someone_else_is_kept_without_a_name(self):
+        i, err = self.ident("0009-0008-3263-2447", self.P)
+        self.assertIsNone(err)
+        self.assertIsNone(i["name"])
+        self.assertTrue(any("no name could be found" in n for n in i["notes"]))
+
+    def test_loose_forms(self):
+        for v in ("Jane Smith 0000-0002-1825-0097", "Jane Smith, ORCID 0000-0002-1825-0097",
+                  "Jane Smith (https://orcid.org/0000-0002-1825-0097)",
+                  "0000-0002-1825-0097 Jane Smith"):
+            i, err = self.ident(v)
+            self.assertIsNone(err, v)
+            self.assertEqual((i["name"], i["orcid"]), ("Jane Smith", "0000-0002-1825-0097"), v)
+            self.assertTrue(any("standard form" in n for n in i["notes"]))
+
+    def test_standard_form_has_no_note_and_bad_checksum_still_fails(self):
+        i, err = self.ident("Jane Smith+0000-0002-1825-0097")
+        self.assertNotIn("notes", i)
+        self.assertIsNotNone(self.ident("0000-0000-0000-0000")[1])
+        self.assertIsNotNone(self.ident("just a name")[1])
+
+
+class OrcidLookup(unittest.TestCase):
+    JANE = "0000-0002-1825-0097"
+
+    def book(self, **names):
+        calls = []
+
+        def lookup(orcid):
+            calls.append(orcid)
+            return names.get(orcid.replace("-", "_"))
+        lookup.calls = calls
+        return lookup
+
+    def test_missing_name_is_filled_from_orcid(self):
+        i, err = reader.parse_identity(self.JANE, None, self.book(**{"0000_0002_1825_0097": "Jane Q Smith"}))
+        self.assertIsNone(err)
+        self.assertEqual(i["display"], "Jane Q Smith+" + self.JANE)
+        self.assertTrue(any("comes from orcid.org" in n for n in i["notes"]))
+
+    def test_mismatch_is_a_note_not_an_error(self):
+        look = self.book(**{"0000_0002_1825_0097": "Jane Q Smith"})
+        v = check(GOOD.replace("Jane Smith+", "Robert Jones+"), orcid_lookup=look)
+        self.assertTrue(v["conforming"])
+        self.assertTrue(any("name mismatch" in n and "Robert Jones" in n and "Jane Q Smith" in n
+                            for n in v["notes"]))
+
+    def test_agreeing_names_stay_quiet(self):
+        look = self.book(**{"0000_0002_1825_0097": "Jane Q Smith"})
+        for written in ("Jane Smith", "SMITH, Jane", "jane q. smith"):
+            i, _ = reader.parse_identity("%s+%s" % (written, self.JANE), None, look)
+            self.assertNotIn("notes", i, written)
+
+    def test_failed_or_private_lookup_changes_nothing(self):
+        i, err = reader.parse_identity("Jane Smith+" + self.JANE, None, self.book())
+        self.assertIsNone(err)
+        self.assertNotIn("notes", i)
+
+    def test_registry_name_checked_against_orcid(self):
+        p = {"orcid": self.JANE, "name": "Jane Smith"}
+        i, _ = reader.parse_identity(self.JANE, p, self.book(**{"0000_0002_1825_0097": "Someone Else"}))
+        self.assertEqual(i["name"], "Jane Smith")
+        self.assertTrue(any("name mismatch" in n for n in i["notes"]))
+
+
 class Hashing(unittest.TestCase):
     def test_line_endings_and_edge_whitespace(self):
         a = reader.entry_hash("\n" + GOOD + "\n")

@@ -25,6 +25,7 @@ import os
 import re
 import sqlite3
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 import urllib.robotparser
@@ -113,6 +114,12 @@ def to_text(body, content_type=None):
 # entries 
 
 TOKEN = re.compile(r"#(beier|judgement|judgment)tensor(end)?(?![A-Za-z0-9_])", re.I)
+# Old-style wrapper: the same tag opens and closes, and it only counts when it
+# stands alone on its line, so a hashtag inside a sentence or footer is ignored.
+OLD_TOKEN = re.compile(r"^[ \t]*(#(?:beier|judgement|judgment)protocol)[ \t]*$", re.I | re.M)
+FIELD_LINE = re.compile(r"^[ \t]*[A-Za-z][A-Za-z0-9 _\-]{0,39}:", re.M)
+OLD_NOTE = ("old-style wrapper %s; the current markers are "
+            "#JudgmentTensor and #JudgmentTensorEnd")
 
 
 def extract(text):
@@ -121,27 +128,42 @@ def extract(text):
 
     def close(cur, end_offset, terminated, note=None):
         notes = []
+        if cur.get("old"):
+            notes.append(OLD_NOTE % cur["old"])
         if note:
             notes.append(note)
         entries.append({"raw": text[cur["start"]:end_offset],
                         "terminated": terminated, "notes": notes,
                         "family": cur["family"]})
 
-    for m in TOKEN.finditer(text):
+    tokens = [(m.start(), m.end(), "tensor", m) for m in TOKEN.finditer(text)]
+    tokens += [(m.start(1), m.end(1), "old", m) for m in OLD_TOKEN.finditer(text)]
+    for start, end, style, m in sorted(tokens, key=lambda t: t[0]):
+        if style == "old":
+            if cur is None:
+                cur = {"family": "old", "old": m.group(1), "start": end}
+            elif cur.get("old"):
+                close(cur, start, True)
+                cur = None
+            # inside a #...Tensor entry an old tag on its own line is just text
+            continue
         family, is_end = m.group(1).lower(), bool(m.group(2))
         if not is_end:
             if cur is not None:
-                close(cur, m.start(), False,
+                close(cur, start, False,
                       "unterminated: another entry started before this one ended")
-            cur = {"family": family, "start": m.end()}
+            cur = {"family": family, "start": end}
         elif cur is None:
-            warnings.append("end marker with no open entry at offset %d" % m.start())
+            warnings.append("end marker with no open entry at offset %d" % start)
         else:
             # Both marker names are accepted in any pairing, without comment.
-            close(cur, m.start(), True)
+            close(cur, start, True)
             cur = None
     if cur is not None:
-        close(cur, len(text), False, "unterminated: no end marker before end of page")
+        if cur.get("old") and not FIELD_LINE.search(text[cur["start"]:]):
+            warnings.append("lone %s with no fields after it; ignored" % cur["old"])
+        else:
+            close(cur, len(text), False, "unterminated: no end marker before end of page")
     return entries, warnings
 
 
@@ -224,32 +246,108 @@ def orcid_ok(orcid):
     return digits[-1] == ("X" if result == 10 else str(result))
 
 
-def parse_identity(value):
+def name_tokens(name):
+    return set(re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKD", name).lower()))
+
+
+def names_agree(a, b):
+    """True when two spellings of a name plausibly mean the same person:
+    same words in any order, or one a subset of the other (a dropped middle name)."""
+    ta, tb = name_tokens(a), name_tokens(b)
+    return bool(ta and tb) and (ta <= tb or tb <= ta)
+
+
+def orcid_name(orcid):
+    """Public name on the ORCID record, or None (private, not found, offline)."""
+    try:
+        req = urllib.request.Request("https://pub.orcid.org/v3.0/%s/person" % orcid,
+                                     headers={"User-Agent": USER_AGENT,
+                                              "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            name = (json.loads(resp.read().decode("utf-8")) or {}).get("name") or {}
+    except Exception:
+        return None
+
+    def val(key):
+        return ((name.get(key) or {}).get("value") or "").strip()
+
+    return val("credit-name") or " ".join(x for x in (val("given-names"),
+                                                      val("family-name")) if x) or None
+
+
+def _orcid_identity(name, orcid, notes, display, lookup):
+    official = lookup(orcid) if lookup else None
+    if not name:
+        if official:
+            name = official
+            notes.append("identity is a bare ORCID; the name %s comes from orcid.org" % name)
+        else:
+            notes.append("identity is a bare ORCID and no name could be found for it")
+    elif official and not names_agree(name, official):
+        notes.append("name mismatch: the entry says %s, orcid.org lists %s for this ORCID"
+                     % (name, official))
+    ident = {"form": "orcid", "name": name, "orcid": orcid, "key": "orcid:" + orcid,
+             "display": display or ("%s+%s" % (name, orcid) if name else orcid)}
+    if notes:
+        ident["notes"] = notes
+    return ident
+
+
+ORCID_RE = r"\d{4}-\d{4}-\d{4}-\d{3}[\dXx]"
+
+
+def parse_identity(value, participant=None, lookup=None):
+    """Return (identity, error). identity may carry 'notes' for forgiven forms.
+
+    participant is the registry row the page belongs to; it supplies the name
+    when the entry gives its own bare ORCID. lookup, if given, is a function
+    ORCID -> public name at orcid.org (or None); it fills a name that is still
+    missing and lets a written name be compared with the ORCID record."""
     v = value.strip()
     m = re.match(r"^anonymous\s*\(\s*institution\s*:\s*(.+?)\s*\)$", v, re.I)
     if m:
         return {"form": "anonymous", "institution": m.group(1),
                 "key": "anonymous:" + m.group(1).lower(), "display": v}, None
-    m = re.match(r"^(.+?)\s*\+\s*(\d{4}-\d{4}-\d{4}-\d{3}[\dXx])$", v)
+    m = re.match(r"^(.+?)\s*\+\s*(%s)$" % ORCID_RE, v)
     if m:
         orcid = m.group(2).upper()
         if not orcid_ok(orcid):
             return None, "ORCID %s fails its checksum" % orcid
-        return {"form": "orcid", "name": m.group(1), "orcid": orcid,
-                "key": "orcid:" + orcid, "display": v}, None
+        return _orcid_identity(m.group(1), orcid, [], v, lookup), None
     m = re.match(r"^(.+?)\s*\(\s*institution\s*:\s*(.+)\s*\)$", v, re.I)
     if m:
         return {"form": "pseudonym", "institution": m.group(2).strip(),
                 "key": "key:%s@%s" % (m.group(1).strip().lower(),
                                       m.group(2).strip().lower()),
                 "display": v}, None
+    found = re.findall(r"(?<![\d-])%s(?![\d-])" % ORCID_RE, v)
+    if len(found) == 1:
+        # Forgiven forms: a bare ORCID, or a name and an ORCID written some
+        # other way than Name+ORCID.
+        orcid = found[0].upper()
+        if not orcid_ok(orcid):
+            return None, "ORCID %s fails its checksum" % orcid
+        rest = v.replace(found[0], " ")
+        rest = re.sub(r"(?i)https?://orcid\.org/?|\borcid\b", " ", rest)
+        name = re.sub(r"\s+", " ", rest.strip(" \t+,;:|/()[]<>-")).strip()
+        notes = []
+        if name:
+            notes.append("identity read as %s+%s; the standard form is Name+ORCID"
+                         % (name, orcid))
+        elif participant and str(participant.get("orcid", "")).upper() == orcid \
+                and participant.get("name"):
+            name = participant["name"]
+            notes.append("identity is a bare ORCID; the name %s comes from the "
+                         "registry row for this page" % name)
+        return _orcid_identity(name or None, orcid, notes, None, lookup), None
     if v.lower().startswith("anonymous"):
         return None, "anonymous needs an institution: anonymous (institution: X)"
     return None, ("identity not recognised; use Name+ORCID, "
                   "key (institution: X), or anonymous (institution: X)")
 
 
-def validate(raw, kind="page", terminated=True, notes_in=None):
+def validate(raw, kind="page", terminated=True, notes_in=None, participant=None,
+             orcid_lookup=None):
     fields, free, stray = parse_fields(raw)
     errors, notes = [], list(notes_in or [])
     free_names = [n.lower() for n, _ in free]
@@ -299,10 +397,11 @@ def validate(raw, kind="page", terminated=True, notes_in=None):
 
     identity = None
     if fields.get("identity") and fields["identity"][0]:
-        identity, err = parse_identity(fields["identity"][0])
+        identity, err = parse_identity(fields["identity"][0], participant, orcid_lookup)
         if err:
             errors.append("identity: " + err)
         elif identity["form"] == "orcid":
+            notes.extend(identity.get("notes", []))
             notes.append("ORCID checked for format and checksum only; existence "
                          "and control are not verified")
         else:
@@ -437,8 +536,17 @@ def earliest_capture(url):
 # run 
 
 def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
-        now=None):
+        now=None, orcid_lookup=None):
+    """orcid_lookup: ORCID -> public name (see orcid_name), or None to skip lookups."""
     con = connect(db_path)
+    lookup = None
+    if orcid_lookup:
+        seen_names = {}
+
+        def lookup(orcid):  # one request per ORCID per run
+            if orcid not in seen_names:
+                seen_names[orcid] = orcid_lookup(orcid)
+            return seen_names[orcid]
     stamp = now or now_utc()
     for p in participants:
         con.execute(
@@ -466,7 +574,8 @@ def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
         for e in found:
             h = entry_hash(e["raw"])
             seen.append(h)
-            v = validate(e["raw"], p.get("kind", "page"), e["terminated"], e["notes"])
+            v = validate(e["raw"], p.get("kind", "page"), e["terminated"], e["notes"],
+                         participant=p, orcid_lookup=lookup)
             row = con.execute("SELECT id FROM entries WHERE orcid=? AND hash=?",
                               (p["orcid"], h)).fetchone()
             if row:
@@ -628,13 +737,16 @@ def main(argv=None):
     r.add_argument("--db", default="store.sqlite")
     r.add_argument("--out", default="site")
     r.add_argument("--no-archive", action="store_true")
+    r.add_argument("--no-orcid-lookup", action="store_true",
+                   help="do not ask orcid.org for names")
     sub.add_parser("demo", help="build a sample site from built-in sample pages")
     args = ap.parse_args(argv)
     if args.cmd == "run":
         with open(args.participants, encoding="utf-8") as f:
             participants = json.load(f)
         model, digest = run(participants, args.db, args.out,
-                            archive=(lambda u: (None, None)) if args.no_archive else earliest_capture)
+                            archive=(lambda u: (None, None)) if args.no_archive else earliest_capture,
+                            orcid_lookup=None if args.no_orcid_lookup else orcid_name)
         print("participants: %d, entries: %d, export sha256: %s" % (
             len(model["participants"]), len(model["entries"]), digest))
     else:
