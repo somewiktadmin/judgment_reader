@@ -1,0 +1,563 @@
+{
+ "entries": [
+  {
+   "changed_versions": 2,
+   "conforming": true,
+   "entry_key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
+   "errors": [],
+   "first_seen": "2026-11-27 06:00:00 UTC",
+   "fragment": "2026-11-21T02:15:30Z",
+   "hash": "4d149361cccea679f850175016eb843d7978718cfc5013aa4c2f8853b4528ace",
+   "id": 5,
+   "last_seen": "2026-11-27 06:00:00 UTC",
+   "linked_by": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "orcid": "0000-0002-1825-0097",
+   "page_url": "https://example.org/judgementprotocol",
+   "parsed": {
+    "conforming": true,
+    "errors": [],
+    "facets": {
+     "input": {
+      "typed_null": false,
+      "value": "two quarters of public filings"
+     },
+     "method": {
+      "typed_null": false,
+      "value": "reading of the filings against the company's stated margins"
+     },
+     "output": {
+      "typed_null": false,
+      "value": "Margins fell in both quarters."
+     },
+     "scaling": {
+      "typed_null": true,
+      "value": "inapplicable"
+     },
+     "transmit": {
+      "typed_null": true,
+      "value": "default"
+     }
+    },
+    "fields": {
+     "engagement": [
+      "days"
+     ],
+     "identity": [
+      "Jane Smith+0000-0002-1825-0097"
+     ],
+     "input": [
+      "two quarters of public filings"
+     ],
+     "links": [
+      "references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     ],
+     "method": [
+      "reading of the filings against the company's stated margins"
+     ],
+     "nucleus": [
+      "EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months."
+     ],
+     "output": [
+      "Margins fell in both quarters."
+     ],
+     "scaling": [
+      "inapplicable"
+     ],
+     "struck": [
+      "2026-11-21 02:15:30 UTC"
+     ],
+     "substrate": [
+      "person"
+     ],
+     "transmit": [
+      "default"
+     ],
+     "transmitted": [
+      "2026-11-21 02:16 UTC"
+     ]
+    },
+    "fragment": "2026-11-21T02:15:30Z",
+    "free": [],
+    "identity": {
+     "display": "Jane Smith+0000-0002-1825-0097",
+     "form": "orcid",
+     "key": "orcid:0000-0002-1825-0097",
+     "name": "Jane Smith",
+     "orcid": "0000-0002-1825-0097"
+    },
+    "key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
+    "links": [
+     {
+      "relation": "references",
+      "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     }
+    ],
+    "notes": [
+     "ORCID checked for format and checksum only; existence and control are not verified"
+    ],
+    "seq": 1,
+    "struck": "2026-11-21T02:15:30Z",
+    "transmitted": "2026-11-21T02:16Z"
+   },
+   "struck": "2026-11-21T02:15:30Z",
+   "text": "struck: 2026-11-21 02:15:30 UTC\ntransmitted: 2026-11-21 02:16 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: default\noutput: Margins fell in both quarters.\nengagement: days\nsubstrate: person\nlinks: references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  },
+  {
+   "changed_versions": 2,
+   "conforming": true,
+   "entry_key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
+   "errors": [],
+   "first_seen": "2026-11-26 06:00:00 UTC",
+   "fragment": "2026-11-21T02:15:30Z",
+   "hash": "9f1be73f0f9b883c83638d502837c671eaa7eb98e75a4a140814ed1224611d04",
+   "id": 2,
+   "last_seen": "2026-11-26 06:00:00 UTC",
+   "linked_by": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "orcid": "0000-0002-1825-0097",
+   "page_url": "https://example.org/judgementprotocol",
+   "parsed": {
+    "conforming": true,
+    "errors": [],
+    "facets": {
+     "input": {
+      "typed_null": false,
+      "value": "two quarters of public filings"
+     },
+     "method": {
+      "typed_null": false,
+      "value": "reading of the filings against the company's stated margins"
+     },
+     "output": {
+      "typed_null": false,
+      "value": "Margins fell in both quarters."
+     },
+     "scaling": {
+      "typed_null": true,
+      "value": "inapplicable"
+     },
+     "transmit": {
+      "typed_null": true,
+      "value": "default"
+     }
+    },
+    "fields": {
+     "engagement": [
+      "days"
+     ],
+     "identity": [
+      "Jane Smith+0000-0002-1825-0097"
+     ],
+     "input": [
+      "two quarters of public filings"
+     ],
+     "links": [
+      "references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     ],
+     "method": [
+      "reading of the filings against the company's stated margins"
+     ],
+     "nucleus": [
+      "EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months."
+     ],
+     "output": [
+      "Margins fell in both quarters."
+     ],
+     "scaling": [
+      "inapplicable"
+     ],
+     "struck": [
+      "2026-11-21 02:15:30 UTC"
+     ],
+     "substrate": [
+      "person"
+     ],
+     "transmit": [
+      "default"
+     ],
+     "transmitted": [
+      "2026-11-21 02:16 UTC"
+     ]
+    },
+    "fragment": "2026-11-21T02:15:30Z",
+    "free": [],
+    "identity": {
+     "display": "Jane Smith+0000-0002-1825-0097",
+     "form": "orcid",
+     "key": "orcid:0000-0002-1825-0097",
+     "name": "Jane Smith",
+     "orcid": "0000-0002-1825-0097"
+    },
+    "key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
+    "links": [
+     {
+      "relation": "references",
+      "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     }
+    ],
+    "notes": [
+     "ORCID checked for format and checksum only; existence and control are not verified"
+    ],
+    "seq": 1,
+    "struck": "2026-11-21T02:15:30Z",
+    "transmitted": "2026-11-21T02:16Z"
+   },
+   "struck": "2026-11-21T02:15:30Z",
+   "text": "struck: 2026-11-21 02:15:30 UTC\ntransmitted: 2026-11-21 02:16 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: default\noutput: Margins fell in both quarters.\nengagement: days\nsubstrate: person\nlinks: references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  },
+  {
+   "changed_versions": 0,
+   "conforming": false,
+   "entry_key": "orcid:0000-0002-1825-0097|2026-11-22T03:00Z|1",
+   "errors": [
+    "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
+    "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
+   ],
+   "first_seen": "2026-11-26 06:00:00 UTC",
+   "fragment": "2026-11-22T03:00Z",
+   "hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
+   "id": 3,
+   "last_seen": "2026-11-27 06:00:00 UTC",
+   "linked_by": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "orcid": "0000-0002-1825-0097",
+   "page_url": "https://example.org/judgementprotocol",
+   "parsed": {
+    "conforming": false,
+    "errors": [
+     "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
+     "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
+    ],
+    "facets": {
+     "input": {
+      "typed_null": false,
+      "value": "the record and its commitment"
+     },
+     "method": {
+      "typed_null": false,
+      "value": "checked that the stated hash matches the frozen file"
+     },
+     "output": {
+      "typed_null": true,
+      "value": "inapplicable"
+     },
+     "scaling": {
+      "typed_null": true,
+      "value": "unknown"
+     },
+     "transmit": {
+      "typed_null": true,
+      "value": "default"
+     }
+    },
+    "fields": {
+     "identity": [
+      "Jane Smith+0000-0002-1825-0097"
+     ],
+     "input": [
+      "the record and its commitment"
+     ],
+     "links": [
+      "endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     ],
+     "method": [
+      "checked that the stated hash matches the frozen file"
+     ],
+     "nucleus": [
+      "Scores the 20 November record as well formed."
+     ],
+     "output": [
+      "inapplicable"
+     ],
+     "scaling": [
+      "unknown"
+     ],
+     "struck": [
+      "2026-11-22 03:00 UTC"
+     ],
+     "transmit": [
+      "default"
+     ],
+     "transmitted": [
+      "2026-11-22 03:00 UTC"
+     ]
+    },
+    "fragment": "2026-11-22T03:00Z",
+    "free": [],
+    "identity": {
+     "display": "Jane Smith+0000-0002-1825-0097",
+     "form": "orcid",
+     "key": "orcid:0000-0002-1825-0097",
+     "name": "Jane Smith",
+     "orcid": "0000-0002-1825-0097"
+    },
+    "key": "orcid:0000-0002-1825-0097|2026-11-22T03:00Z|1",
+    "links": [
+     {
+      "relation": "endorses",
+      "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     }
+    ],
+    "notes": [
+     "ORCID checked for format and checksum only; existence and control are not verified"
+    ],
+    "seq": 1,
+    "struck": "2026-11-22T03:00Z",
+    "transmitted": "2026-11-22T03:00Z"
+   },
+   "struck": "2026-11-22T03:00Z",
+   "text": "struck: 2026-11-22 03:00 UTC\ntransmitted: 2026-11-22 03:00 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: Scores the 20 November record as well formed.\ninput: the record and its commitment\nmethod: checked that the stated hash matches the frozen file\nscaling: unknown\ntransmit: default\noutput: inapplicable\nlinks: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  },
+  {
+   "changed_versions": 0,
+   "conforming": false,
+   "entry_key": null,
+   "errors": [
+    "required field 'transmitted:' is missing or empty",
+    "facet 'input:' must be present as a line",
+    "facet 'method:' must be present as a line",
+    "facet 'scaling:' must be present as a line",
+    "facet 'transmit:' must be present as a line",
+    "facet 'output:' must be present as a line",
+    "identity: anonymous needs an institution: anonymous (institution: X)",
+    "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
+    "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
+   ],
+   "first_seen": "2026-11-26 06:00:00 UTC",
+   "fragment": null,
+   "hash": "33e24061678dfac32cd7f9aedcad60edb08955ed9d0eecf0d0b1c6702321e3f8",
+   "id": 4,
+   "last_seen": "2026-11-27 06:00:00 UTC",
+   "linked_by": [],
+   "notes": [],
+   "orcid": "0000-0002-1825-0097",
+   "page_url": "https://example.org/judgementprotocol",
+   "parsed": {
+    "conforming": false,
+    "errors": [
+     "required field 'transmitted:' is missing or empty",
+     "facet 'input:' must be present as a line",
+     "facet 'method:' must be present as a line",
+     "facet 'scaling:' must be present as a line",
+     "facet 'transmit:' must be present as a line",
+     "facet 'output:' must be present as a line",
+     "identity: anonymous needs an institution: anonymous (institution: X)",
+     "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
+     "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
+    ],
+    "facets": {},
+    "fields": {
+     "identity": [
+      "anonymous"
+     ],
+     "nucleus": [
+      "A record with problems, kept and shown anyway."
+     ],
+     "struck": [
+      "2026-11-22 04:00 UTC"
+     ]
+    },
+    "fragment": null,
+    "free": [],
+    "identity": null,
+    "key": null,
+    "links": [],
+    "notes": [],
+    "seq": 1,
+    "struck": "2026-11-22T04:00Z",
+    "transmitted": null
+   },
+   "struck": "2026-11-22T04:00Z",
+   "text": "struck: 2026-11-22 04:00 UTC\nidentity: anonymous\nnucleus: A record with problems, kept and shown anyway."
+  },
+  {
+   "changed_versions": 0,
+   "conforming": false,
+   "entry_key": "orcid:0009-0008-3263-2447|2026-11-20T18:30Z|1",
+   "errors": [
+    "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
+    "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
+   ],
+   "first_seen": "2026-11-26 06:00:00 UTC",
+   "fragment": "2026-11-20T18:30Z",
+   "hash": "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757",
+   "id": 1,
+   "last_seen": "2026-11-27 06:00:00 UTC",
+   "linked_by": [
+    {
+     "hash": "4d149361cccea679f850175016eb843d7978718cfc5013aa4c2f8853b4528ace",
+     "relation": "references"
+    },
+    {
+     "hash": "9f1be73f0f9b883c83638d502837c671eaa7eb98e75a4a140814ed1224611d04",
+     "relation": "references"
+    },
+    {
+     "hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
+     "relation": "endorses"
+    }
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "orcid": "0009-0008-3263-2447",
+   "page_url": "https://susarb.com/beierprotocol",
+   "parsed": {
+    "conforming": false,
+    "errors": [
+     "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
+     "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
+    ],
+    "facets": {
+     "input": {
+      "typed_null": false,
+      "value": "the frozen carrier"
+     },
+     "method": {
+      "typed_null": false,
+      "value": "commit-and-reveal routine V1.0"
+     },
+     "output": {
+      "typed_null": true,
+      "value": "withheld"
+     },
+     "scaling": {
+      "typed_null": true,
+      "value": "inapplicable"
+     },
+     "transmit": {
+      "typed_null": true,
+      "value": "default"
+     }
+    },
+    "fields": {
+     "data": [
+      "https://doi.org/10.5281/zenodo.0000000"
+     ],
+     "identity": [
+      "Gregory Caldwell Beier+0009-0008-3263-2447"
+     ],
+     "input": [
+      "the frozen carrier"
+     ],
+     "method": [
+      "commit-and-reveal routine V1.0"
+     ],
+     "nucleus": [
+      "Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)"
+     ],
+     "output": [
+      "withheld"
+     ],
+     "scaling": [
+      "inapplicable"
+     ],
+     "struck": [
+      "2026-11-20 18:30 UTC"
+     ],
+     "transmit": [
+      "default"
+     ],
+     "transmitted": [
+      "2026-11-20 18:31 UTC"
+     ]
+    },
+    "fragment": "2026-11-20T18:30Z",
+    "free": [],
+    "identity": {
+     "display": "Gregory Caldwell Beier+0009-0008-3263-2447",
+     "form": "orcid",
+     "key": "orcid:0009-0008-3263-2447",
+     "name": "Gregory Caldwell Beier",
+     "orcid": "0009-0008-3263-2447"
+    },
+    "key": "orcid:0009-0008-3263-2447|2026-11-20T18:30Z|1",
+    "links": [],
+    "notes": [
+     "ORCID checked for format and checksum only; existence and control are not verified"
+    ],
+    "seq": 1,
+    "struck": "2026-11-20T18:30Z",
+    "transmitted": "2026-11-20T18:31Z"
+   },
+   "struck": "2026-11-20T18:30Z",
+   "text": "struck: 2026-11-20 18:30 UTC\n \ntransmitted: 2026-11-20 18:31 UTC\n \nidentity: Gregory Caldwell Beier+0009-0008-3263-2447\n \nnucleus: Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)\n \ninput: the frozen carrier\n \nmethod: commit-and-reveal routine V1.0\n \nscaling: inapplicable\n \ntransmit: default\n \noutput: withheld\n \ndata: https://doi.org/10.5281/zenodo.0000000"
+  }
+ ],
+ "generated_at": "2026-11-27 06:00:00 UTC",
+ "links": [
+  {
+   "from_hash": "4d149361cccea679f850175016eb843d7978718cfc5013aa4c2f8853b4528ace",
+   "relation": "references",
+   "to_hashes": [
+    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+   ],
+   "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  },
+  {
+   "from_hash": "9f1be73f0f9b883c83638d502837c671eaa7eb98e75a4a140814ed1224611d04",
+   "relation": "references",
+   "to_hashes": [
+    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+   ],
+   "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  },
+  {
+   "from_hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
+   "relation": "endorses",
+   "to_hashes": [
+    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+   ],
+   "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  }
+ ],
+ "participants": [
+  {
+   "added": "2026-11-24",
+   "archive_earliest": null,
+   "archive_url": null,
+   "entry_set_hash": "8af5ee1ee523176ad2e42ccf65d6384cc262d7ef628bd6b3fb771bd2270204df",
+   "kind": "page",
+   "last_fetch": "2026-11-27 06:00:00 UTC",
+   "last_result": "ok",
+   "name": "Gregory Caldwell Beier",
+   "orcid": "0009-0008-3263-2447",
+   "status": "approved",
+   "url": "https://susarb.com/beierprotocol"
+  },
+  {
+   "added": "2026-11-25",
+   "archive_earliest": null,
+   "archive_url": null,
+   "entry_set_hash": "8e1a8730f39e73e09e15d570c4a95e8d773bae6359d234d963802eaedbcce157",
+   "kind": "page",
+   "last_fetch": "2026-11-27 06:00:00 UTC",
+   "last_result": "ok",
+   "name": "Jane Smith (sample)",
+   "orcid": "0000-0002-1825-0097",
+   "status": "approved",
+   "url": "https://example.org/judgementprotocol"
+  },
+  {
+   "added": "2026-11-26",
+   "archive_earliest": null,
+   "archive_url": null,
+   "entry_set_hash": null,
+   "kind": "page",
+   "last_fetch": null,
+   "last_result": null,
+   "name": "Awaiting approval (sample)",
+   "orcid": "0000-0001-2345-6789",
+   "status": "pending",
+   "url": "https://example.net/beierprotocol"
+  }
+ ],
+ "reader_version": "0.1"
+}
