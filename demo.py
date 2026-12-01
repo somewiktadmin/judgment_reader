@@ -2,7 +2,7 @@
 import os
 import reader
 
-GREG_PAGE = """<html><body><h1>Judgement records</h1>
+GREG_PAGE = """<html><body><h1>Judgment records</h1>
 <p>#beierTensor</p>
 <p>struck: 2026-11-20 18:30 UTC</p>
 <p>transmitted: 2026-11-20 18:31 UTC</p>
@@ -59,7 +59,7 @@ PARTICIPANTS = [
      "url": "https://susarb.com/beierprotocol", "added": "2026-11-24",
      "status": "approved", "kind": "page"},
     {"orcid": "0000-0002-1825-0097", "name": "Jane Smith (sample)",
-     "url": "https://example.org/judgementprotocol", "added": "2026-11-25",
+     "url": "https://example.org/judgmentprotocol", "added": "2026-11-25",
      "status": "approved", "kind": "page"},
     {"orcid": "0000-0001-2345-6789", "name": "Awaiting approval (sample)",
      "url": "https://example.net/beierprotocol", "added": "2026-11-26",
@@ -69,7 +69,7 @@ PARTICIPANTS = [
 
 def fake_fetcher(jane_page):
     pages = {"https://susarb.com/beierprotocol": ("text/html", GREG_PAGE),
-             "https://example.org/judgementprotocol": ("text/plain", jane_page)}
+             "https://example.org/judgmentprotocol": ("text/plain", jane_page)}
 
     def fetch(url):
         ctype, text = pages[url]

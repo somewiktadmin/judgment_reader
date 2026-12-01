@@ -15,7 +15,7 @@
     "ORCID checked for format and checksum only; existence and control are not verified"
    ],
    "orcid": "0000-0002-1825-0097",
-   "page_url": "https://example.org/judgementprotocol",
+   "page_url": "https://example.org/judgmentprotocol",
    "parsed": {
     "conforming": true,
     "errors": [],
@@ -120,7 +120,7 @@
     "ORCID checked for format and checksum only; existence and control are not verified"
    ],
    "orcid": "0000-0002-1825-0097",
-   "page_url": "https://example.org/judgementprotocol",
+   "page_url": "https://example.org/judgmentprotocol",
    "parsed": {
     "conforming": true,
     "errors": [],
@@ -228,7 +228,7 @@
     "ORCID checked for format and checksum only; existence and control are not verified"
    ],
    "orcid": "0000-0002-1825-0097",
-   "page_url": "https://example.org/judgementprotocol",
+   "page_url": "https://example.org/judgmentprotocol",
    "parsed": {
     "conforming": false,
     "errors": [
@@ -338,7 +338,7 @@
    "linked_by": [],
    "notes": [],
    "orcid": "0000-0002-1825-0097",
-   "page_url": "https://example.org/judgementprotocol",
+   "page_url": "https://example.org/judgmentprotocol",
    "parsed": {
     "conforming": false,
     "errors": [
@@ -543,7 +543,7 @@
    "name": "Jane Smith (sample)",
    "orcid": "0000-0002-1825-0097",
    "status": "approved",
-   "url": "https://example.org/judgementprotocol"
+   "url": "https://example.org/judgmentprotocol"
   },
   {
    "added": "2026-11-26",

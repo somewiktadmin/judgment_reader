@@ -30,4 +30,3 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 - ORCID existence and control are not checked online.
 - A social post that flattens line breaks into one line is not reconstructed.
 - No registration form. Rows are added by editing `participants.json`.
-- Licence line in the source is a placeholder until the AGPL / GPL question is settled.
