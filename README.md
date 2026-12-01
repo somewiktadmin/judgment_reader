@@ -5,7 +5,7 @@ Python 3, standard library only. Fetches each approved participant's page, extra
 ## Run
 
     python3 reader.py demo                      # builds demo_site/ from built-in sample pages
-    python3 -m unittest discover -s tests       # 32 offline tests
+    python3 -m unittest discover -s tests       # offline tests
     python3 reader.py run --participants participants.json --db store.sqlite --out site
 
 Upload the contents of `site/` (index.html, export.json, export.json.sha256) to any static host. Run daily from cron or a scheduled GitHub Actions workflow.
@@ -14,7 +14,7 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 
 ## Rules built in
 
-- Markers `#beierTensor` / `#BeierTensorEnd` and `#judgementTensor` / `#JudgementTensorEnd` (also the `judgment` spelling), case-insensitive, matched as whole tokens.
+- Markers `#JudgmentTensor` / `#JudgmentTensorEnd` and the earlier `#beierTensor` / `#BeierTensorEnd` (also the `judgement` spelling), case-insensitive, matched as whole tokens. Both names are accepted in any pairing, with no note or warning.
 - One `name: value` per line; names case-insensitive; unknown names kept as free lines.
 - Required: `struck`, `transmitted`, `identity`, `nucleus`. Present as a line, with a typed reason if empty: `input`, `method`, `scaling`, `transmit`, `output`, and also `engagement` and `substrate` (`human` is read as `person`). Optional: `links`, `data`, `seq`.
 - Times: minute, second or centisecond precision as written, nothing padded; finer than a centisecond is truncated; `transmitted` is checked against `struck` at the coarser precision.

@@ -1,0 +1,71 @@
+# Runs the reader once a day and publishes the registry page with GitHub Pages.
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+name: Registry
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # daily, 10:17 UTC (00:17 in Hawaii)
+  workflow_dispatch:         # lets you start a run by hand from the Actions tab
+  push:
+    branches: [main]
+    paths: [participants.json, reader.py, .github/workflows/registry.yml]
+
+permissions:
+  contents: write    # to save store.sqlite on the registry-data branch
+  pages: write
+  id-token: write
+
+concurrency:
+  group: registry
+  cancel-in-progress: false
+
+env:
+  # Archive.org earliest-capture lookups are switched off for now.
+  # To switch them on, change this line to:  ARCHIVE_FLAG: ""
+  ARCHIVE_FLAG: "--no-archive"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests
+
+      # The store (history of every entry seen) lives on its own branch,
+      # registry-data, so it survives between runs and stays out of main.
+      - name: Restore the store
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          mkdir data
+          cd data
+          git init -q
+          git remote add origin "$REPO_URL"
+          if git fetch -q --depth 1 origin registry-data; then
+            git checkout -q -b registry-data FETCH_HEAD
+          else
+            git checkout -q --orphan registry-data
+          fi
+
+      - name: Run the reader
+        run: python3 reader.py run --participants participants.json --db data/store.sqlite --out site $ARCHIVE_FLAG
+
+      - name: Save the store
+        run: |
+          cd data
+          git add -f store.sqlite
+          git -c user.name="registry-bot" -c user.email="registry-bot@users.noreply.github.com" \
+            commit -q -m "Store after run $(date -u +%Y-%m-%dT%H:%MZ)" || echo "store unchanged"
+          git push -q origin registry-data
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

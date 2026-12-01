@@ -47,11 +47,16 @@ class Markers(unittest.TestCase):
         entries, _ = reader.extract("#beierTensor\na: 1\n#beierTensor\nb: 2\n#BeierTensorEnd")
         self.assertEqual([e["terminated"] for e in entries], [False, True])
 
-    def test_mixed_family_gets_note_not_error(self):
-        e, _ = reader.extract("#beierTensor\n" + GOOD + "\n#JudgementTensorEnd")
-        v = check(e[0]["raw"], terminated=True, notes_in=e[0]["notes"])
-        self.assertTrue(v["conforming"])
-        self.assertTrue(any("closed with" in n for n in v["notes"]))
+    def test_both_marker_names_accepted_silently(self):
+        pairs = [("#beierTensor", "#BeierTensorEnd"), ("#JudgmentTensor", "#JudgmentTensorEnd"),
+                 ("#judgementTensor", "#JudgementTensorEnd"), ("#beierTensor", "#JudgmentTensorEnd"),
+                 ("#JudgmentTensor", "#BeierTensorEnd")]
+        for a, b in pairs:
+            e, w = reader.extract(a + "\n" + GOOD + "\n" + b)
+            self.assertEqual((len(e), w, e[0]["notes"]), (1, [], []))
+            v = check(e[0]["raw"], terminated=True, notes_in=e[0]["notes"])
+            self.assertTrue(v["conforming"])
+            self.assertFalse(any("marker" in x.lower() or "closed with" in x for x in v["notes"]))
 
 
 class Hashing(unittest.TestCase):

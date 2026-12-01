@@ -21,6 +21,7 @@ import difflib
 import hashlib
 import html
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -46,7 +47,7 @@ RELATIONS = ("builds-on", "endorses", "refutes", "references")
 PREC_RANK = {"minute": 0, "second": 1, "centisecond": 2}
 
 
-# ---------------------------------------------------------------- text ----
+# text 
 
 BLOCK = {"p", "div", "br", "li", "ul", "ol", "pre", "h1", "h2", "h3", "h4",
          "h5", "h6", "tr", "table", "section", "article", "header", "footer",
@@ -109,7 +110,7 @@ def to_text(body, content_type=None):
     return text
 
 
-# ------------------------------------------------------------- entries ----
+# entries 
 
 TOKEN = re.compile(r"#(beier|judgement|judgment)tensor(end)?(?![A-Za-z0-9_])", re.I)
 
@@ -136,11 +137,8 @@ def extract(text):
         elif cur is None:
             warnings.append("end marker with no open entry at offset %d" % m.start())
         else:
-            note = None
-            if family != cur["family"]:
-                note = "opened with #%sTensor, closed with #%sTensorEnd" % (
-                    cur["family"], family)
-            close(cur, m.start(), True, note)
+            # Both marker names are accepted in any pairing, without comment.
+            close(cur, m.start(), True)
             cur = None
     if cur is not None:
         close(cur, len(text), False, "unterminated: no end marker before end of page")
@@ -177,7 +175,7 @@ def parse_fields(raw):
     return fields, free, stray
 
 
-# --------------------------------------------------------- field checks ----
+# field checks 
 
 TS = re.compile(r"^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})"
                 r"(?::(\d{2})(?:\.(\d+))?)?\s*(?:UTC|Z)$", re.I)
@@ -357,7 +355,7 @@ def validate(raw, kind="page", terminated=True, notes_in=None):
             "key": key, "fragment": fragment}
 
 
-# --------------------------------------------------------------- store ----
+# store 
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS participants(
@@ -376,6 +374,8 @@ CREATE TABLE IF NOT EXISTS entries(
 
 
 def connect(path):
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
@@ -386,7 +386,7 @@ def now_utc():
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
-# --------------------------------------------------------------- fetch ----
+# fetch 
 
 def fetch(url):
     """Return (http_status, content_type, body, error)."""
@@ -434,7 +434,7 @@ def earliest_capture(url):
     return None, None
 
 
-# ----------------------------------------------------------------- run ----
+# run 
 
 def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
         now=None):
@@ -488,7 +488,7 @@ def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
     return publish(con, out_dir, stamp)
 
 
-# ------------------------------------------------------------- publish ----
+# publish 
 
 def norm_url(u):
     s = urllib.parse.urlsplit(u)
@@ -618,7 +618,7 @@ def render(model, export_hash):
     return "\n".join(out)
 
 
-# ----------------------------------------------------------------- cli ----
+# cli 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
