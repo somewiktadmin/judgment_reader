@@ -212,15 +212,12 @@
   },
   {
    "changed_versions": 0,
-   "conforming": false,
+   "conforming": true,
    "entry_key": "orcid:0000-0002-1825-0097|2026-11-22T03:00Z|1",
-   "errors": [
-    "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
-    "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
-   ],
+   "errors": [],
    "first_seen": "2026-11-26 06:00:00 UTC",
    "fragment": "2026-11-22T03:00Z",
-   "hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
+   "hash": "7d6fd7cf5c74d8325d65b4ce83a3189b162036d14d490d79909db340ccec6b62",
    "id": 3,
    "last_seen": "2026-11-27 06:00:00 UTC",
    "linked_by": [],
@@ -230,11 +227,8 @@
    "orcid": "0000-0002-1825-0097",
    "page_url": "https://example.org/judgmentprotocol",
    "parsed": {
-    "conforming": false,
-    "errors": [
-     "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
-     "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
-    ],
+    "conforming": true,
+    "errors": [],
     "facets": {
      "input": {
       "typed_null": false,
@@ -258,6 +252,9 @@
      }
     },
     "fields": {
+     "engagement": [
+      "hours"
+     ],
      "identity": [
       "Jane Smith+0000-0002-1825-0097"
      ],
@@ -281,6 +278,9 @@
      ],
      "struck": [
       "2026-11-22 03:00 UTC"
+     ],
+     "substrate": [
+      "person"
      ],
      "transmit": [
       "default"
@@ -313,7 +313,7 @@
     "transmitted": "2026-11-22T03:00Z"
    },
    "struck": "2026-11-22T03:00Z",
-   "text": "struck: 2026-11-22 03:00 UTC\ntransmitted: 2026-11-22 03:00 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: Scores the 20 November record as well formed.\ninput: the record and its commitment\nmethod: checked that the stated hash matches the frozen file\nscaling: unknown\ntransmit: default\noutput: inapplicable\nlinks: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+   "text": "struck: 2026-11-22 03:00 UTC\ntransmitted: 2026-11-22 03:00 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: Scores the 20 November record as well formed.\ninput: the record and its commitment\nmethod: checked that the stated hash matches the frozen file\nscaling: unknown\ntransmit: default\noutput: inapplicable\nengagement: hours\nsubstrate: person\nlinks: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
   {
    "changed_versions": 0,
@@ -379,15 +379,12 @@
   },
   {
    "changed_versions": 0,
-   "conforming": false,
+   "conforming": true,
    "entry_key": "orcid:0009-0008-3263-2447|2026-11-20T18:30Z|1",
-   "errors": [
-    "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
-    "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
-   ],
+   "errors": [],
    "first_seen": "2026-11-26 06:00:00 UTC",
    "fragment": "2026-11-20T18:30Z",
-   "hash": "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757",
+   "hash": "ea921763bf72f24c66cdc38c819f72ae0ef824b2399855c9111b63c5fdf421b7",
    "id": 1,
    "last_seen": "2026-11-27 06:00:00 UTC",
    "linked_by": [
@@ -400,7 +397,7 @@
      "relation": "references"
     },
     {
-     "hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
+     "hash": "7d6fd7cf5c74d8325d65b4ce83a3189b162036d14d490d79909db340ccec6b62",
      "relation": "endorses"
     }
    ],
@@ -410,11 +407,8 @@
    "orcid": "0009-0008-3263-2447",
    "page_url": "https://susarb.com/beierprotocol",
    "parsed": {
-    "conforming": false,
-    "errors": [
-     "'engagement:' must be present as a line (one of glance, hours, days, weeks, months, or a reason)",
-     "'substrate:' must be present as a line (one of person, human, model, hybrid, or a reason)"
-    ],
+    "conforming": true,
+    "errors": [],
     "facets": {
      "input": {
       "typed_null": false,
@@ -441,6 +435,9 @@
      "data": [
       "https://doi.org/10.5281/zenodo.0000000"
      ],
+     "engagement": [
+      "weeks"
+     ],
      "identity": [
       "Gregory Caldwell Beier+0009-0008-3263-2447"
      ],
@@ -461,6 +458,9 @@
      ],
      "struck": [
       "2026-11-20 18:30 UTC"
+     ],
+     "substrate": [
+      "person"
      ],
      "transmit": [
       "default"
@@ -488,7 +488,7 @@
     "transmitted": "2026-11-20T18:31Z"
    },
    "struck": "2026-11-20T18:30Z",
-   "text": "struck: 2026-11-20 18:30 UTC\n \ntransmitted: 2026-11-20 18:31 UTC\n \nidentity: Gregory Caldwell Beier+0009-0008-3263-2447\n \nnucleus: Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)\n \ninput: the frozen carrier\n \nmethod: commit-and-reveal routine V1.0\n \nscaling: inapplicable\n \ntransmit: default\n \noutput: withheld\n \ndata: https://doi.org/10.5281/zenodo.0000000"
+   "text": "struck: 2026-11-20 18:30 UTC\n \ntransmitted: 2026-11-20 18:31 UTC\n \nidentity: Gregory Caldwell Beier+0009-0008-3263-2447\n \nnucleus: Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)\n \ninput: the frozen carrier\n \nmethod: commit-and-reveal routine V1.0\n \nscaling: inapplicable\n \ntransmit: default\n \noutput: withheld\n \nengagement: weeks\n \nsubstrate: person\n \ndata: https://doi.org/10.5281/zenodo.0000000"
   }
  ],
  "generated_at": "2026-11-27 06:00:00 UTC",
@@ -497,7 +497,7 @@
    "from_hash": "4d149361cccea679f850175016eb843d7978718cfc5013aa4c2f8853b4528ace",
    "relation": "references",
    "to_hashes": [
-    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+    "ea921763bf72f24c66cdc38c819f72ae0ef824b2399855c9111b63c5fdf421b7"
    ],
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
@@ -505,15 +505,15 @@
    "from_hash": "9f1be73f0f9b883c83638d502837c671eaa7eb98e75a4a140814ed1224611d04",
    "relation": "references",
    "to_hashes": [
-    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+    "ea921763bf72f24c66cdc38c819f72ae0ef824b2399855c9111b63c5fdf421b7"
    ],
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
   {
-   "from_hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
+   "from_hash": "7d6fd7cf5c74d8325d65b4ce83a3189b162036d14d490d79909db340ccec6b62",
    "relation": "endorses",
    "to_hashes": [
-    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+    "ea921763bf72f24c66cdc38c819f72ae0ef824b2399855c9111b63c5fdf421b7"
    ],
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   }
@@ -523,7 +523,7 @@
    "added": "2026-11-24",
    "archive_earliest": null,
    "archive_url": null,
-   "entry_set_hash": "8af5ee1ee523176ad2e42ccf65d6384cc262d7ef628bd6b3fb771bd2270204df",
+   "entry_set_hash": "0b9d70a8840f5f74011611c34b0070411871b8a5e4a09e30a1293a84210430eb",
    "kind": "page",
    "last_fetch": "2026-11-27 06:00:00 UTC",
    "last_result": "ok",
@@ -536,7 +536,7 @@
    "added": "2026-11-25",
    "archive_earliest": null,
    "archive_url": null,
-   "entry_set_hash": "8e1a8730f39e73e09e15d570c4a95e8d773bae6359d234d963802eaedbcce157",
+   "entry_set_hash": "81001aae89be32ccf80f65f1298f6829e8c90c892ba3423a593bdfdb53e06365",
    "kind": "page",
    "last_fetch": "2026-11-27 06:00:00 UTC",
    "last_result": "ok",
@@ -559,5 +559,5 @@
    "url": "https://example.net/beierprotocol"
   }
  ],
- "reader_version": "0.1"
+ "reader_version": "0.1.03"
 }

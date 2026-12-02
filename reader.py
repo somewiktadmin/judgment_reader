@@ -31,7 +31,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.1"
+READER_VERSION = "0.1.03"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -663,67 +663,165 @@ def publish(con, out_dir, stamp):
     return model, digest
 
 
+PAGE_CSS = """
+:root{--paper:#edf1ec;--sheet:#f8faf6;--ink:#10262e;--soft:#51666c;--line:#c5d0c8;
+--green:#1c6a53;--madder:#9c2b3a;--brass:#8a6a1c;--wash:#e2e9e2}
+@media(prefers-color-scheme:dark){:root{--paper:#0e2027;--sheet:#14303a;--ink:#e6eee6;
+--soft:#9db1b0;--line:#2c4a52;--green:#6fcfa9;--madder:#f08a96;--brass:#d9b65c;--wash:#1a3a45}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+font:17px/1.6 "Source Serif 4",Georgia,serif;border-top:10px solid var(--ink)}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+a{color:inherit;text-decoration-color:var(--brass);text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+code{font:.82em ui-monospace,"Cascadia Mono",Menlo,monospace;word-break:break-all}
+h1,h2,.when{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;line-height:.95}
+h1{font-size:clamp(3rem,10vw,6rem);font-weight:800;margin:0;letter-spacing:-.01em}
+.lede{max-width:38rem;margin:1rem 0 .6rem;font-size:1.15rem}
+.run{color:var(--soft);font-size:.9rem;margin:0}
+section{margin-top:3.5rem}
+h2{font-size:clamp(2rem,6vw,3rem);font-weight:800;margin:0}
+.who{color:var(--soft);font-size:.95rem;margin:.5rem 0 0}
+.who span{display:inline-block;margin-right:1.4rem}
+.none{margin-top:1.2rem;padding:1rem 1.2rem;background:var(--wash);border-radius:4px}
+.entry{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:0 1.75rem;
+margin-top:1.4rem;padding-top:1.4rem;border-top:2px solid var(--ink)}
+.when{font-weight:800;font-size:2.2rem;white-space:nowrap}
+.when small{display:block;font-size:1.35rem;font-weight:600;color:var(--soft);margin-top:.2rem}
+.when.missing{color:var(--madder);font-size:1.7rem;line-height:1.05;white-space:normal}
+.nucleus{font-size:1.45rem;line-height:1.3;margin:0;font-weight:600;overflow-wrap:anywhere}
+.by{margin:.35rem 0 0;color:var(--soft)}
+.status{display:inline-block;margin-top:.9rem;padding:.1rem .7rem;border:2px solid;
+border-radius:999px;font-weight:600;font-size:.9rem}
+.status.ok{color:var(--green)}.status.bad{color:var(--madder)}
+ul{margin:.6rem 0 0;padding-left:1.15rem}
+.fix{color:var(--madder)}.notes{color:var(--soft);font-size:.92rem}
+dl{display:grid;grid-template-columns:7rem 1fr;gap:.2rem 1rem;margin:1.1rem 0 0;
+padding:.9rem 1rem;background:var(--sheet);border-left:4px solid var(--brass)}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.rel{margin:.8rem 0 0;font-size:.95rem}
+.mark{margin:1rem 0 0;color:var(--soft);font-size:.9rem}
+.mark code{color:var(--brass)}
+details{margin-top:.7rem}summary{cursor:pointer;color:var(--soft);font-size:.92rem}
+pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.9rem 1rem;
+background:var(--wash);border-radius:4px;font:.82rem/1.55 ui-monospace,Menlo,monospace}
+footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--line);
+color:var(--soft);font-size:.88rem}
+@media(max-width:640px){.entry{grid-template-columns:minmax(0,1fr)}.when{font-size:2rem;margin-bottom:.6rem}
+.when small{display:inline;margin-left:.5rem}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:.5rem}}
+"""
+
+FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
+             "<link rel=preconnect href='https://fonts.gstatic.com' crossorigin>"
+             "<link rel=stylesheet href='https://fonts.googleapis.com/css2?"
+             "family=Big+Shoulders+Display:wght@600;800&amp;"
+             "family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap'>")
+
+SHOWN_FIELDS = ("output", "input", "method", "scaling", "transmit", "engagement", "substrate")
+
+
 def render(model, export_hash):
     esc = html.escape
     by_hash = {e["hash"]: e for e in model["entries"]}
+
+    def short(url):
+        return re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
+
+    def plural(n, word):
+        return "%d %s" % (n, word if n == 1 else word + "s")
+
     out = ["<!doctype html><html lang=en><meta charset=utf-8>"
            "<meta name=viewport content='width=device-width,initial-scale=1'>"
-           "<title>Judgment Protocol registry</title>"
-           "<style>body{font:16px/1.5 system-ui,sans-serif;max-width:52rem;margin:0 auto;"
-           "padding:1rem 16px}code,pre{font:13px ui-monospace,monospace;word-break:break-all}"
-           "pre{white-space:pre-wrap;background:#f4f4f4;padding:.6rem;border-radius:4px}"
-           ".e{border-top:1px solid #ccc;padding:.8rem 0}.bad{color:#a00}.ok{color:#060}"
-           ".m{color:#555;font-size:14px}@media(prefers-color-scheme:dark){body{background:#111;"
-           "color:#ddd}pre{background:#222}.m{color:#aaa}.bad{color:#f66}.ok{color:#6c6}"
-           "a{color:#8ab4f8}}</style>"
+           "<title>Judgment Protocol registry</title>" + FONT_LINK +
+           "<style>" + PAGE_CSS + "</style><main>"
            "<h1>Judgment Protocol registry</h1>"
-           "<p class=m>Generated %s by reader %s. Full store: <a href=export.json>"
-           "export.json</a>, SHA-256 <code>%s</code>. No ranking, no scores: an entry that "
-           "scores another is shown beside the entry it links to.</p>"
-           % (esc(model["generated_at"]), model["reader_version"], export_hash)]
+           "<p class=lede>Judgments read from each participant's own page, exactly as "
+           "published. No ranking, no scores: an entry that scores another is shown "
+           "beside the entry it links to.</p>"
+           "<p class=run>Last read %s, reader %s</p>"
+           % (esc(model["generated_at"]), esc(model["reader_version"]))]
+
     for p in model["participants"]:
-        out.append("<h2>%s</h2><p class=m>ORCID <a href='https://orcid.org/%s'>%s</a> &middot; "
-                   "<a href='%s'>%s</a> &middot; added %s &middot; status %s</p>" % (
+        mine = [x for x in model["entries"] if x["orcid"] == p["orcid"]]
+        out.append("<section><h2>%s</h2><p class=who>"
+                   "<span>ORCID <a href='https://orcid.org/%s'>%s</a></span>"
+                   "<span><a href='%s'>%s</a></span><span>added %s</span><span>%s</span></p>" % (
                        esc(p["name"] or p["orcid"]), esc(p["orcid"]), esc(p["orcid"]),
-                       esc(p["url"]), esc(p["url"]), esc(p["added"] or "?"), esc(p["status"])))
-        out.append("<p class=m>Last fetch: %s (%s). Entry-set hash: <code>%s</code>.%s</p>" % (
-            esc(p["last_fetch"] or "never"), esc(p["last_result"] or "n/a"),
-            esc(p["entry_set_hash"] or "none"),
-            " Earliest Archive capture of the page: <a href='%s'>%s</a>." % (
-                esc(p["archive_url"]), esc(p["archive_earliest"])) if p["archive_url"] else ""))
-        for e in [x for x in model["entries"] if x["orcid"] == p["orcid"]]:
+                       esc(p["url"]), esc(short(p["url"])), esc(p["added"] or "?"),
+                       esc(p["status"])))
+        if p["archive_url"]:
+            out.append("<p class=who>Earliest Archive capture of the page: "
+                       "<a href='%s'>%s</a></p>" % (esc(p["archive_url"]),
+                                                    esc(p["archive_earliest"])))
+        result = p["last_result"] or ""
+        if not p["last_fetch"]:
+            out.append("<p class=none>This page has not been read yet.</p>")
+        elif result != "ok":
+            out.append("<p class=none>The page could not be read at %s: %s. Entries already "
+                       "stored are kept and shown below.</p>" % (esc(p["last_fetch"]), esc(result)))
+        elif not mine:
+            out.append("<p class=none>The page was read at %s and has no entries on it yet. "
+                       "An entry starts at <code>#JudgmentTensor</code> and ends at "
+                       "<code>#JudgmentTensorEnd</code>.</p>" % esc(p["last_fetch"]))
+
+        for e in mine:
             v = e["parsed"]
-            ident = v["identity"]["display"] if v.get("identity") else "?"
-            nucleus = (v["fields"].get("nucleus") or ["?"])[0]
-            badge = ("<span class=ok>conforming</span>" if e["conforming"]
-                     else "<span class=bad>non-conforming</span>")
-            out.append("<div class=e><div>%s &middot; struck %s &middot; %s</div>"
-                       "<div><strong>%s</strong></div>" % (
-                           badge, esc(e["struck"] or "?"), esc(ident), esc(nucleus)))
-            out.append("<div class=m>address: <code>%s#%s</code><br>SHA-256: <code>%s</code></div>" % (
-                esc(e["page_url"]), esc(e["fragment"] or "?"), e["hash"]))
+            fields = v.get("fields", {})
+            ident = v["identity"]["display"] if v.get("identity") else "identity not readable"
+            nucleus = (fields.get("nucleus") or ["(no nucleus given)"])[0]
+            if e["struck"]:
+                day, _, clock = e["struck"].rstrip("Z").partition("T")
+                when = "<div class=when>%s<small>%s UTC</small></div>" % (esc(day), esc(clock))
+            else:
+                when = "<div class='when missing'>no strike time</div>"
+            if e["conforming"]:
+                status = "<span class='status ok'>Conforming</span>"
+            else:
+                status = "<span class='status bad'>%s to fix</span>" % plural(
+                    len(e["errors"]), "thing")
+            out.append("<article class=entry>%s<div><p class=nucleus>%s</p>"
+                       "<p class=by>%s</p>%s" % (when, esc(nucleus), esc(ident), status))
             if e["changed_versions"]:
-                out.append("<div class=bad>The text of this entry changed between fetches; "
-                           "%d versions are kept, first seen %s.</div>" % (
+                out.append("<ul class=fix><li>The text of this entry changed between reads; "
+                           "%d versions are kept, first seen %s.</li></ul>" % (
                                e["changed_versions"], esc(e["first_seen"])))
-            for err in e["errors"]:
-                out.append("<div class=bad>&bull; %s</div>" % esc(err))
-            for note in e["notes"]:
-                out.append("<div class=m>&bull; %s</div>" % esc(note))
+            if e["errors"]:
+                out.append("<ul class=fix>%s</ul>" % "".join(
+                    "<li>%s</li>" % esc(x) for x in e["errors"]))
+            shown = [(n, fields[n][0]) for n in SHOWN_FIELDS if fields.get(n) and fields[n][0]]
+            if shown:
+                out.append("<dl>%s</dl>" % "".join(
+                    "<dt>%s</dt><dd>%s</dd>" % (esc(n), esc(val)) for n, val in shown))
             for ln in v.get("links", []):
-                out.append("<div class=m>%s: <a href='%s'>%s</a></div>" % (
-                    esc(ln["relation"]), esc(ln["url"]), esc(ln["url"])))
+                out.append("<p class=rel>%s <a href='%s'>%s</a></p>" % (
+                    esc(ln["relation"]), esc(ln["url"]), esc(short(ln["url"]))))
             for lb in e["linked_by"]:
                 src = by_hash[lb["hash"]]
                 sv = src["parsed"]
                 method = (sv["fields"].get("method") or ["(none)"])[0]
-                out.append("<div class=m>&larr; %s by %s (<code>%s</code>), method: %s</div>" % (
+                out.append("<p class=rel>%s by %s (<code>%s</code>), method: %s</p>" % (
                     esc(lb["relation"]),
                     esc(sv["identity"]["display"] if sv.get("identity") else "?"),
                     src["hash"][:12], esc(method)))
-            out.append("<details><summary class=m>entry text</summary><pre>%s</pre></details></div>"
-                       % esc(e["text"]))
-    out.append("</html>")
+            if e["notes"]:
+                out.append("<ul class=notes>%s</ul>" % "".join(
+                    "<li>%s</li>" % esc(x) for x in e["notes"]))
+            address = ("<br>Address <code>%s#%s</code>" % (esc(e["page_url"]), esc(e["fragment"]))
+                       if e["fragment"] else "")
+            out.append("<p class=mark>SHA-256 <code>%s</code>%s</p>"
+                       "<details><summary>Entry text as published</summary><pre>%s</pre>"
+                       "</details></div></article>" % (e["hash"], address, esc(e["text"])))
+        if p["entry_set_hash"] and mine:
+            out.append("<p class=mark>Hash of this page's entry set <code>%s</code></p>"
+                       % esc(p["entry_set_hash"]))
+        out.append("</section>")
+
+    out.append("<footer>Full store: <a href=export.json>export.json</a>, SHA-256 "
+               "<code>%s</code><br>Reader source: "
+               "<a href='https://github.com/somewiktadmin/judgment_reader'>"
+               "github.com/somewiktadmin/judgment_reader</a>, GNU AGPL v3</footer>"
+               "</main></html>" % export_hash)
     return "\n".join(out)
 
 

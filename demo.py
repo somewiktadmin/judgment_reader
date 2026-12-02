@@ -13,6 +13,8 @@ GREG_PAGE = """<html><body><h1>Judgment records</h1>
 <p>scaling: inapplicable</p>
 <p>transmit: default</p>
 <p>output: withheld</p>
+<p>engagement: weeks</p>
+<p>substrate: person</p>
 <p>data: https://doi.org/10.5281/zenodo.0000000</p>
 <p>#BeierTensorEnd</p></body></html>"""
 
@@ -41,6 +43,8 @@ method: checked that the stated hash matches the frozen file
 scaling: unknown
 transmit: default
 output: inapplicable
+engagement: hours
+substrate: person
 links: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z
 #judgementTensorEnd
 
