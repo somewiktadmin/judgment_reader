@@ -228,19 +228,24 @@ class Fields(unittest.TestCase):
         self.assertEqual(v["free"], [["Stakes", "high"]])
 
     def test_engagement_substrate_seq(self):
-        self.assertFalse(check(GOOD.replace("days", "years"))["conforming"])
-        self.assertFalse(check(GOOD.replace("person", "robot"))["conforming"])
+        # bad engagement/substrate values are notes now, not conformance failures
+        self.assertTrue(check(GOOD.replace("days", "years"))["conforming"])
+        self.assertTrue(check(GOOD.replace("person", "robot"))["conforming"])
         self.assertFalse(check(GOOD + "\nseq: 0")["conforming"])
         v = check(GOOD + "\nseq: 2")
         self.assertEqual(v["fragment"], "2026-11-20T18:30Z-2")
 
-    def test_engagement_substrate_must_be_present(self):
-        self.assertFalse(check(GOOD.replace("engagement: days\n", ""))["conforming"])
-        self.assertFalse(check(GOOD.replace("substrate: person\n", ""))["conforming"])
-        self.assertFalse(check(GOOD.replace("substrate: person", "substrate:"))["conforming"])
-        self.assertTrue(check(GOOD.replace("engagement: days", "engagement: withheld"))["conforming"])
-        self.assertTrue(check(GOOD.replace("substrate: person", "substrate: unknown"))["conforming"])
+    def test_engagement_substrate_are_optional(self):
+        # absent -> still conforms (they are optional, not required-present)
+        self.assertTrue(check(GOOD.replace("engagement: days\n", ""))["conforming"])
+        self.assertTrue(check(GOOD.replace("substrate: person\n", ""))["conforming"])
+        both_gone = GOOD.replace("engagement: days\n", "").replace("substrate: person\n", "")
+        self.assertTrue(check(both_gone)["conforming"])
         self.assertTrue(check(GOOD.replace("substrate: person", "substrate: human"))["conforming"])
+        # present but unrecognised -> a note, never non-conforming
+        v = check(GOOD.replace("substrate: person", "substrate: alien"))
+        self.assertTrue(v["conforming"])
+        self.assertTrue(any("substrate" in n and "alien" in n for n in v["notes"]))
 
     def test_links_and_data(self):
         self.assertFalse(check(GOOD + "\nlinks: loves https://x.org/a")["conforming"])

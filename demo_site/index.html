@@ -1,59 +1,52 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Judgment Protocol registry</title><link rel=preconnect href='https://fonts.googleapis.com'><link rel=preconnect href='https://fonts.gstatic.com' crossorigin><link rel=stylesheet href='https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap'><style>
-:root{--paper:#edf1ec;--sheet:#f8faf6;--ink:#10262e;--soft:#51666c;--line:#c5d0c8;
---green:#1c6a53;--madder:#9c2b3a;--brass:#8a6a1c;--wash:#e2e9e2}
-@media(prefers-color-scheme:dark){:root{--paper:#0e2027;--sheet:#14303a;--ink:#e6eee6;
---soft:#9db1b0;--line:#2c4a52;--green:#6fcfa9;--madder:#f08a96;--brass:#d9b65c;--wash:#1a3a45}}
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>judgment protocol registry</title><link rel=preconnect href='https://fonts.googleapis.com'><link rel=preconnect href='https://fonts.gstatic.com' crossorigin><link rel=stylesheet href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;display=swap'><style>
+:root{--bg:#ffffff;--fg:#272727;--soft:#6b6b6b;--line:#e6e6e6;--panel:#f6f6f6;--accent:#f0523d}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#9a9a9a;
+--line:#2e2e2e;--panel:#1c1c1c;--accent:#ff6a52}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);
-font:17px/1.6 "Source Serif 4",Georgia,serif;border-top:10px solid var(--ink)}
-main{max-width:60rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-a{color:inherit;text-decoration-color:var(--brass);text-underline-offset:.18em}
-a:hover{text-decoration-thickness:2px}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
-code{font:.82em ui-monospace,"Cascadia Mono",Menlo,monospace;word-break:break-all}
-h1,h2,.when{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;line-height:.95}
-h1{font-size:clamp(3rem,10vw,6rem);font-weight:800;margin:0;letter-spacing:-.01em}
-.lede{max-width:38rem;margin:1rem 0 .6rem;font-size:1.15rem}
-.run{color:var(--soft);font-size:.9rem;margin:0}
-section{margin-top:3.5rem}
-h2{font-size:clamp(2rem,6vw,3rem);font-weight:800;margin:0}
-.who{color:var(--soft);font-size:.95rem;margin:.5rem 0 0}
-.who span{display:inline-block;margin-right:1.4rem}
-.none{margin-top:1.2rem;padding:1rem 1.2rem;background:var(--wash);border-radius:4px}
-.entry{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:0 1.75rem;
-margin-top:1.4rem;padding-top:1.4rem;border-top:2px solid var(--ink)}
-.when{font-weight:800;font-size:2.2rem;white-space:nowrap}
-.when small{display:block;font-size:1.35rem;font-weight:600;color:var(--soft);margin-top:.2rem}
-.when.missing{color:var(--madder);font-size:1.7rem;line-height:1.05;white-space:normal}
-.nucleus{font-size:1.45rem;line-height:1.3;margin:0;font-weight:600;overflow-wrap:anywhere}
-.by{margin:.35rem 0 0;color:var(--soft)}
-.status{display:inline-block;margin-top:.9rem;padding:.1rem .7rem;border:2px solid;
-border-radius:999px;font-weight:600;font-size:.9rem}
-.status.ok{color:var(--green)}.status.bad{color:var(--madder)}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.65 "Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:52rem;margin:0 auto;padding:3rem 1.25rem 5rem}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
+h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
+.rule{width:3rem;height:4px;background:var(--accent);border:0;margin:1.1rem 0 0}
+.lede{max-width:34rem;color:var(--soft);margin:1.1rem 0 .4rem}
+.run{color:var(--soft);font-size:.85rem;margin:0}
+section{margin-top:3.25rem}
+h2{font-weight:600;font-size:1.6rem;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+.who{color:var(--soft);font-size:.9rem;margin:.45rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem 1.3rem}
+.none{margin:1.1rem 0 0;padding:.9rem 1.1rem;background:var(--panel);border-radius:6px;
+color:var(--soft);font-size:.95rem}
+.entry{margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid var(--line)}
+.when{font-size:.82rem;font-weight:600;letter-spacing:.03em;color:var(--accent);margin:0 0 .5rem}
+.nucleus{font-size:1.3rem;line-height:1.35;font-weight:600;margin:0;overflow-wrap:anywhere}
+.by{margin:.35rem 0 0;color:var(--soft);font-size:.95rem;overflow-wrap:anywhere}
+.status{display:inline-block;margin-top:.8rem;padding:.12rem .7rem;border-radius:999px;
+font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
+.status.ok{color:var(--soft);border-color:var(--line)}
+.status.bad{color:var(--accent);border-color:var(--accent)}
 ul{margin:.6rem 0 0;padding-left:1.15rem}
-.fix{color:var(--madder)}.notes{color:var(--soft);font-size:.92rem}
-dl{display:grid;grid-template-columns:7rem 1fr;gap:.2rem 1rem;margin:1.1rem 0 0;
-padding:.9rem 1rem;background:var(--sheet);border-left:4px solid var(--brass)}
-dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
-.rel{margin:.8rem 0 0;font-size:.95rem}
-.mark{margin:1rem 0 0;color:var(--soft);font-size:.9rem}
-.mark code{color:var(--brass)}
-details{margin-top:.7rem}summary{cursor:pointer;color:var(--soft);font-size:.92rem}
-pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.9rem 1rem;
-background:var(--wash);border-radius:4px;font:.82rem/1.55 ui-monospace,Menlo,monospace}
-footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--line);
-color:var(--soft);font-size:.88rem}
-@media(max-width:640px){.entry{grid-template-columns:minmax(0,1fr)}.when{font-size:2rem;margin-bottom:.6rem}
-.when small{display:inline;margin-left:.5rem}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:.5rem}}
-</style><main><h1>Judgment Protocol registry</h1><p class=lede>Judgments read from each participant's own page, exactly as published. No ranking, no scores: an entry that scores another is shown beside the entry it links to.</p><p class=run>Last read 2026-11-27 06:00:00 UTC, reader 0.1.03</p>
-<section><h2>Gregory Caldwell Beier</h2><p class=who><span>ORCID <a href='https://orcid.org/0009-0008-3263-2447'>0009-0008-3263-2447</a></span><span><a href='https://susarb.com/beierprotocol'>susarb.com/beierprotocol</a></span><span>added 2026-11-24</span><span>approved</span></p>
-<article class=entry><div class=when>2026-11-20<small>18:30 UTC</small></div><div><p class=nucleus>Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)</p><p class=by>Gregory Caldwell Beier+0009-0008-3263-2447</p><span class='status ok'>Conforming</span>
-<dl><dt>output</dt><dd>withheld</dd><dt>input</dt><dd>the frozen carrier</dd><dt>method</dt><dd>commit-and-reveal routine V1.0</dd><dt>scaling</dt><dd>inapplicable</dd><dt>transmit</dt><dd>default</dd><dt>engagement</dt><dd>weeks</dd><dt>substrate</dt><dd>person</dd></dl>
-<p class=rel>references by Jane Smith+0000-0002-1825-0097 (<code>4d149361ccce</code>), method: reading of the filings against the company&#x27;s stated margins</p>
-<p class=rel>references by Jane Smith+0000-0002-1825-0097 (<code>9f1be73f0f9b</code>), method: reading of the filings against the company&#x27;s stated margins</p>
-<p class=rel>endorses by Jane Smith+0000-0002-1825-0097 (<code>7d6fd7cf5c74</code>), method: checked that the stated hash matches the frozen file</p>
+.fix{color:var(--accent)}.notes{color:var(--soft);font-size:.9rem}
+dl{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.15rem 1rem;margin:1rem 0 0;
+padding:.85rem 1rem;background:var(--panel);border-left:3px solid var(--accent);border-radius:0 6px 6px 0}
+dt{color:var(--soft);font-size:.9rem}dd{margin:0;overflow-wrap:anywhere}
+.rel{margin:.7rem 0 0;font-size:.92rem;color:var(--soft)}
+.mark{margin:.9rem 0 0;color:var(--soft);font-size:.82rem}
+details{margin-top:.6rem}summary{cursor:pointer;color:var(--soft);font-size:.9rem}
+pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.85rem 1rem;
+background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,monospace;color:var(--fg)}
+footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+@media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
+</style><main><h1>judgment protocol registry</h1><hr class=rule><p class=lede>judgments read from each participant's own page, exactly as published. no ranking, no scores — an entry that scores another is shown beside the entry it links to.</p><p class=run>last read 2026-11-27 06:00:00 UTC, reader 0.1.03</p>
+<section><h2>Gregory Caldwell Beier</h2><p class=who><span>orcid <a href='https://orcid.org/0009-0008-3263-2447'>0009-0008-3263-2447</a></span><span><a href='https://susarb.com/beierprotocol'>susarb.com/beierprotocol</a></span><span>added 2026-11-24</span><span>approved</span></p>
+<article class=entry><p class=when>struck 2026-11-20 · 18:30 utc</p><p class=nucleus>Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)</p><p class=by>Gregory Caldwell Beier+0009-0008-3263-2447</p><span class='status ok'>conforming</span>
+<dl><dt>output</dt><dd>withheld</dd><dt>input</dt><dd>the frozen carrier</dd><dt>method</dt><dd>commit-and-reveal routine V1.0</dd><dt>scaling</dt><dd>inapplicable</dd><dt>transmit</dt><dd>default</dd></dl>
+<p class=rel>references by Jane Smith+0000-0002-1825-0097 (<code>6c389d53bd26</code>), method: reading of the filings against the company&#x27;s stated margins</p>
+<p class=rel>references by Jane Smith+0000-0002-1825-0097 (<code>75fe59c3f4af</code>), method: reading of the filings against the company&#x27;s stated margins</p>
+<p class=rel>endorses by Jane Smith+0000-0002-1825-0097 (<code>7dafaf2425cc</code>), method: checked that the stated hash matches the frozen file</p>
 <ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul>
-<p class=mark>SHA-256 <code>ea921763bf72f24c66cdc38c819f72ae0ef824b2399855c9111b63c5fdf421b7</code><br>Address <code>https://susarb.com/beierprotocol#2026-11-20T18:30Z</code></p><details><summary>Entry text as published</summary><pre>struck: 2026-11-20 18:30 UTC
+<p class=mark>sha-256 <code>eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757</code> · addressed as <code>https://susarb.com/beierprotocol#2026-11-20T18:30Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-20 18:30 UTC
  
 transmitted: 2026-11-20 18:31 UTC
  
@@ -71,37 +64,16 @@ transmit: default
  
 output: withheld
  
-engagement: weeks
- 
-substrate: person
- 
-data: https://doi.org/10.5281/zenodo.0000000</pre></details></div></article>
-<p class=mark>Hash of this page's entry set <code>0b9d70a8840f5f74011611c34b0070411871b8a5e4a09e30a1293a84210430eb</code></p>
+data: https://doi.org/10.5281/zenodo.0000000</pre></details></article>
+<p class=mark>entry-set hash <code>8af5ee1ee523176ad2e42ccf65d6384cc262d7ef628bd6b3fb771bd2270204df</code></p>
 </section>
-<section><h2>Jane Smith (sample)</h2><p class=who><span>ORCID <a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></span><span><a href='https://example.org/judgmentprotocol'>example.org/judgmentprotocol</a></span><span>added 2026-11-25</span><span>approved</span></p>
-<article class=entry><div class=when>2026-11-21<small>02:15:30 UTC</small></div><div><p class=nucleus>EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.</p><p class=by>Jane Smith+0000-0002-1825-0097</p><span class='status ok'>Conforming</span>
-<ul class=fix><li>The text of this entry changed between reads; 2 versions are kept, first seen 2026-11-27 06:00:00 UTC.</li></ul>
-<dl><dt>output</dt><dd>Margins fell in both quarters.</dd><dt>input</dt><dd>two quarters of public filings</dd><dt>method</dt><dd>reading of the filings against the company&#x27;s stated margins</dd><dt>scaling</dt><dd>inapplicable</dd><dt>transmit</dt><dd>default</dd><dt>engagement</dt><dd>days</dd><dt>substrate</dt><dd>person</dd></dl>
+<section><h2>Jane Smith (sample)</h2><p class=who><span>orcid <a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></span><span><a href='https://example.org/judgmentprotocol'>example.org/judgmentprotocol</a></span><span>added 2026-11-25</span><span>approved</span></p>
+<article class=entry><p class=when>struck 2026-11-21 · 02:15:30 utc</p><p class=nucleus>EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.</p><p class=by>Jane Smith+0000-0002-1825-0097</p><span class='status ok'>conforming</span>
+<ul class=fix><li>the text of this entry changed between reads; 2 versions are kept, first seen 2026-11-26 06:00:00 UTC.</li></ul>
+<dl><dt>output</dt><dd>Margins fell in both quarters.</dd><dt>input</dt><dd>two quarters of public filings</dd><dt>method</dt><dd>reading of the filings against the company&#x27;s stated margins</dd><dt>scaling</dt><dd>inapplicable</dd><dt>transmit</dt><dd>default</dd></dl>
 <p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p>
 <ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul>
-<p class=mark>SHA-256 <code>4d149361cccea679f850175016eb843d7978718cfc5013aa4c2f8853b4528ace</code><br>Address <code>https://example.org/judgmentprotocol#2026-11-21T02:15:30Z</code></p><details><summary>Entry text as published</summary><pre>struck: 2026-11-21 02:15:30 UTC
-transmitted: 2026-11-21 02:16 UTC
-identity: Jane Smith+0000-0002-1825-0097
-nucleus: EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.
-input: two quarters of public filings
-method: reading of the filings against the company&#x27;s stated margins
-scaling: inapplicable
-transmit: default
-output: Margins fell in both quarters.
-engagement: days
-substrate: person
-links: references https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></div></article>
-<article class=entry><div class=when>2026-11-21<small>02:15:30 UTC</small></div><div><p class=nucleus>EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.</p><p class=by>Jane Smith+0000-0002-1825-0097</p><span class='status ok'>Conforming</span>
-<ul class=fix><li>The text of this entry changed between reads; 2 versions are kept, first seen 2026-11-26 06:00:00 UTC.</li></ul>
-<dl><dt>output</dt><dd>Margins fell in both quarters.</dd><dt>input</dt><dd>two quarters of public filings</dd><dt>method</dt><dd>reading of the filings against the company&#x27;s stated margins</dd><dt>scaling</dt><dd>inapplicable</dd><dt>transmit</dt><dd>default</dd><dt>engagement</dt><dd>days</dd><dt>substrate</dt><dd>person</dd></dl>
-<p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p>
-<ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul>
-<p class=mark>SHA-256 <code>9f1be73f0f9b883c83638d502837c671eaa7eb98e75a4a140814ed1224611d04</code><br>Address <code>https://example.org/judgmentprotocol#2026-11-21T02:15:30Z</code></p><details><summary>Entry text as published</summary><pre>struck: 2026-11-21 02:15:30 UTC
+<p class=mark>sha-256 <code>6c389d53bd262da94a929d20b4a97bd885427229506086271378d3c690fc2a2b</code> · addressed as <code>https://example.org/judgmentprotocol#2026-11-21T02:15:30Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-21 02:15:30 UTC
 transmitted: 2026-11-21 02:16 UTC
 identity: Jane Smith+0000-0002-1825-0097
 nucleus: EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.
@@ -110,14 +82,27 @@ method: reading of the filings against the company&#x27;s stated margins
 scaling: inapplicable
 transmit: default
 output: Margins fell in both quarters.
-engagement: days
-substrate: person
-links: references https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></div></article>
-<article class=entry><div class=when>2026-11-22<small>03:00 UTC</small></div><div><p class=nucleus>Scores the 20 November record as well formed.</p><p class=by>Jane Smith+0000-0002-1825-0097</p><span class='status ok'>Conforming</span>
-<dl><dt>output</dt><dd>inapplicable</dd><dt>input</dt><dd>the record and its commitment</dd><dt>method</dt><dd>checked that the stated hash matches the frozen file</dd><dt>scaling</dt><dd>unknown</dd><dt>transmit</dt><dd>default</dd><dt>engagement</dt><dd>hours</dd><dt>substrate</dt><dd>person</dd></dl>
+links: references https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></article>
+<article class=entry><p class=when>struck 2026-11-21 · 02:15:30 utc</p><p class=nucleus>EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.</p><p class=by>Jane Smith+0000-0002-1825-0097</p><span class='status ok'>conforming</span>
+<ul class=fix><li>the text of this entry changed between reads; 2 versions are kept, first seen 2026-11-27 06:00:00 UTC.</li></ul>
+<dl><dt>output</dt><dd>Margins fell in both quarters.</dd><dt>input</dt><dd>two quarters of public filings</dd><dt>method</dt><dd>reading of the filings against the company&#x27;s stated margins</dd><dt>scaling</dt><dd>inapplicable</dd><dt>transmit</dt><dd>default</dd></dl>
+<p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p>
+<ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul>
+<p class=mark>sha-256 <code>75fe59c3f4afc364e96e6ac15f84a10282b59c49d1af73c2e48649379f1e19bd</code> · addressed as <code>https://example.org/judgmentprotocol#2026-11-21T02:15:30Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-21 02:15:30 UTC
+transmitted: 2026-11-21 02:16 UTC
+identity: Jane Smith+0000-0002-1825-0097
+nucleus: EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.
+input: two quarters of public filings
+method: reading of the filings against the company&#x27;s stated margins
+scaling: inapplicable
+transmit: default
+output: Margins fell in both quarters.
+links: references https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></article>
+<article class=entry><p class=when>struck 2026-11-22 · 03:00 utc</p><p class=nucleus>Scores the 20 November record as well formed.</p><p class=by>Jane Smith+0000-0002-1825-0097</p><span class='status ok'>conforming</span>
+<dl><dt>output</dt><dd>inapplicable</dd><dt>input</dt><dd>the record and its commitment</dd><dt>method</dt><dd>checked that the stated hash matches the frozen file</dd><dt>scaling</dt><dd>unknown</dd><dt>transmit</dt><dd>default</dd></dl>
 <p class=rel>endorses <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p>
 <ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul>
-<p class=mark>SHA-256 <code>7d6fd7cf5c74d8325d65b4ce83a3189b162036d14d490d79909db340ccec6b62</code><br>Address <code>https://example.org/judgmentprotocol#2026-11-22T03:00Z</code></p><details><summary>Entry text as published</summary><pre>struck: 2026-11-22 03:00 UTC
+<p class=mark>sha-256 <code>7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5</code> · addressed as <code>https://example.org/judgmentprotocol#2026-11-22T03:00Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-22 03:00 UTC
 transmitted: 2026-11-22 03:00 UTC
 identity: Jane Smith+0000-0002-1825-0097
 nucleus: Scores the 20 November record as well formed.
@@ -126,17 +111,15 @@ method: checked that the stated hash matches the frozen file
 scaling: unknown
 transmit: default
 output: inapplicable
-engagement: hours
-substrate: person
-links: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></div></article>
-<article class=entry><div class=when>2026-11-22<small>04:00 UTC</small></div><div><p class=nucleus>A record with problems, kept and shown anyway.</p><p class=by>identity not readable</p><span class='status bad'>9 things to fix</span>
-<ul class=fix><li>required field &#x27;transmitted:&#x27; is missing or empty</li><li>facet &#x27;input:&#x27; must be present as a line</li><li>facet &#x27;method:&#x27; must be present as a line</li><li>facet &#x27;scaling:&#x27; must be present as a line</li><li>facet &#x27;transmit:&#x27; must be present as a line</li><li>facet &#x27;output:&#x27; must be present as a line</li><li>identity: anonymous needs an institution: anonymous (institution: X)</li><li>&#x27;engagement:&#x27; must be present as a line (one of glance, hours, days, weeks, months, or a reason)</li><li>&#x27;substrate:&#x27; must be present as a line (one of person, human, model, hybrid, or a reason)</li></ul>
-<p class=mark>SHA-256 <code>33e24061678dfac32cd7f9aedcad60edb08955ed9d0eecf0d0b1c6702321e3f8</code></p><details><summary>Entry text as published</summary><pre>struck: 2026-11-22 04:00 UTC
+links: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></article>
+<article class=entry><p class=when>struck 2026-11-22 · 04:00 utc</p><p class=nucleus>A record with problems, kept and shown anyway.</p><p class=by>identity not readable</p><span class='status bad'>7 things to fix</span>
+<ul class=fix><li>required field &#x27;transmitted:&#x27; is missing or empty</li><li>facet &#x27;input:&#x27; must be present as a line</li><li>facet &#x27;method:&#x27; must be present as a line</li><li>facet &#x27;scaling:&#x27; must be present as a line</li><li>facet &#x27;transmit:&#x27; must be present as a line</li><li>facet &#x27;output:&#x27; must be present as a line</li><li>identity: anonymous needs an institution: anonymous (institution: X)</li></ul>
+<p class=mark>sha-256 <code>33e24061678dfac32cd7f9aedcad60edb08955ed9d0eecf0d0b1c6702321e3f8</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-22 04:00 UTC
 identity: anonymous
-nucleus: A record with problems, kept and shown anyway.</pre></details></div></article>
-<p class=mark>Hash of this page's entry set <code>81001aae89be32ccf80f65f1298f6829e8c90c892ba3423a593bdfdb53e06365</code></p>
+nucleus: A record with problems, kept and shown anyway.</pre></details></article>
+<p class=mark>entry-set hash <code>ac8eec31e732b66bc8d1a69a509147714f96c94036643230b2db73f29258ae5e</code></p>
 </section>
-<section><h2>Awaiting approval (sample)</h2><p class=who><span>ORCID <a href='https://orcid.org/0000-0001-2345-6789'>0000-0001-2345-6789</a></span><span><a href='https://example.net/beierprotocol'>example.net/beierprotocol</a></span><span>added 2026-11-26</span><span>pending</span></p>
-<p class=none>This page has not been read yet.</p>
+<section><h2>Awaiting approval (sample)</h2><p class=who><span>orcid <a href='https://orcid.org/0000-0001-2345-6789'>0000-0001-2345-6789</a></span><span><a href='https://example.net/beierprotocol'>example.net/beierprotocol</a></span><span>added 2026-11-26</span><span>pending</span></p>
+<p class=none>this page has not been read yet.</p>
 </section>
-<footer>Full store: <a href=export.json>export.json</a>, SHA-256 <code>7fe9cd5849f94c5dfada57ca4540f41493ad8f511d93e8934e85840f1b40bd83</code><br>Reader source: <a href='https://github.com/somewiktadmin/judgment_reader'>github.com/somewiktadmin/judgment_reader</a>, GNU AGPL v3</footer></main></html>
+<footer>full store: <a href=export.json>export.json</a> (sha-256 <code>d02c0788dc0eb229dc25b9b3d18c361271dab5a6cec35bd11ce551c64f928998</code>) · reader source: <a href='https://github.com/somewiktadmin/judgment_reader'>github.com/somewiktadmin/judgment_reader</a>, gnu agpl v3</footer></main></html>

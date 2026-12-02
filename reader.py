@@ -38,9 +38,8 @@ TIMEOUT = 20
 
 REQUIRED = ("struck", "transmitted", "identity", "nucleus")
 FACETS = ("input", "method", "scaling", "transmit", "output")
-METADATA = ("engagement", "substrate")
-OPTIONAL = ("links", "data", "seq")
-KNOWN = REQUIRED + FACETS + METADATA + OPTIONAL
+OPTIONAL = ("links", "data", "seq", "engagement", "substrate")
+KNOWN = REQUIRED + FACETS + OPTIONAL
 REASONS = ("inapplicable", "unknown", "withheld", "default")
 ENGAGEMENT = ("glance", "hours", "days", "weeks", "months")
 SUBSTRATE = ("person", "human", "model", "hybrid")  # human = person
@@ -407,16 +406,12 @@ def validate(raw, kind="page", terminated=True, notes_in=None, participant=None,
         else:
             notes.append("institution is a claim and is not verified")
 
+    # engagement: and substrate: are optional (2026bc metadata coordinates).
+    # If present with an unrecognised value, note it; never required, never an error.
     for name, allowed in (("engagement", ENGAGEMENT), ("substrate", SUBSTRATE)):
-        if name not in fields:
-            errors.append("'%s:' must be present as a line (one of %s, or a reason)" % (
-                name, ", ".join(allowed)))
-        elif not fields[name][0]:
-            errors.append("'%s:' is empty; give a value or a reason (%s)" % (
-                name, ", ".join(REASONS)))
-        elif fields[name][0].lower() not in allowed + REASONS:
-            errors.append("%s: '%s' is not one of %s, or a reason (%s)" % (
-                name, fields[name][0], ", ".join(allowed), ", ".join(REASONS)))
+        if name in fields and fields[name][0] and fields[name][0].lower() not in allowed + REASONS:
+            notes.append("%s: '%s' is not one of %s" % (
+                name, fields[name][0], ", ".join(allowed)))
 
     seq = 1
     if fields.get("seq"):
@@ -664,60 +659,55 @@ def publish(con, out_dir, stamp):
 
 
 PAGE_CSS = """
-:root{--paper:#edf1ec;--sheet:#f8faf6;--ink:#10262e;--soft:#51666c;--line:#c5d0c8;
---green:#1c6a53;--madder:#9c2b3a;--brass:#8a6a1c;--wash:#e2e9e2}
-@media(prefers-color-scheme:dark){:root{--paper:#0e2027;--sheet:#14303a;--ink:#e6eee6;
---soft:#9db1b0;--line:#2c4a52;--green:#6fcfa9;--madder:#f08a96;--brass:#d9b65c;--wash:#1a3a45}}
+:root{--bg:#ffffff;--fg:#272727;--soft:#6b6b6b;--line:#e6e6e6;--panel:#f6f6f6;--accent:#f0523d}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#9a9a9a;
+--line:#2e2e2e;--panel:#1c1c1c;--accent:#ff6a52}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);
-font:17px/1.6 "Source Serif 4",Georgia,serif;border-top:10px solid var(--ink)}
-main{max-width:60rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-a{color:inherit;text-decoration-color:var(--brass);text-underline-offset:.18em}
-a:hover{text-decoration-thickness:2px}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
-code{font:.82em ui-monospace,"Cascadia Mono",Menlo,monospace;word-break:break-all}
-h1,h2,.when{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;line-height:.95}
-h1{font-size:clamp(3rem,10vw,6rem);font-weight:800;margin:0;letter-spacing:-.01em}
-.lede{max-width:38rem;margin:1rem 0 .6rem;font-size:1.15rem}
-.run{color:var(--soft);font-size:.9rem;margin:0}
-section{margin-top:3.5rem}
-h2{font-size:clamp(2rem,6vw,3rem);font-weight:800;margin:0}
-.who{color:var(--soft);font-size:.95rem;margin:.5rem 0 0}
-.who span{display:inline-block;margin-right:1.4rem}
-.none{margin-top:1.2rem;padding:1rem 1.2rem;background:var(--wash);border-radius:4px}
-.entry{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:0 1.75rem;
-margin-top:1.4rem;padding-top:1.4rem;border-top:2px solid var(--ink)}
-.when{font-weight:800;font-size:2.2rem;white-space:nowrap}
-.when small{display:block;font-size:1.35rem;font-weight:600;color:var(--soft);margin-top:.2rem}
-.when.missing{color:var(--madder);font-size:1.7rem;line-height:1.05;white-space:normal}
-.nucleus{font-size:1.45rem;line-height:1.3;margin:0;font-weight:600;overflow-wrap:anywhere}
-.by{margin:.35rem 0 0;color:var(--soft)}
-.status{display:inline-block;margin-top:.9rem;padding:.1rem .7rem;border:2px solid;
-border-radius:999px;font-weight:600;font-size:.9rem}
-.status.ok{color:var(--green)}.status.bad{color:var(--madder)}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.65 "Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:52rem;margin:0 auto;padding:3rem 1.25rem 5rem}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
+h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
+.rule{width:3rem;height:4px;background:var(--accent);border:0;margin:1.1rem 0 0}
+.lede{max-width:34rem;color:var(--soft);margin:1.1rem 0 .4rem}
+.run{color:var(--soft);font-size:.85rem;margin:0}
+section{margin-top:3.25rem}
+h2{font-weight:600;font-size:1.6rem;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+.who{color:var(--soft);font-size:.9rem;margin:.45rem 0 0;display:flex;flex-wrap:wrap;gap:.3rem 1.3rem}
+.none{margin:1.1rem 0 0;padding:.9rem 1.1rem;background:var(--panel);border-radius:6px;
+color:var(--soft);font-size:.95rem}
+.entry{margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid var(--line)}
+.when{font-size:.82rem;font-weight:600;letter-spacing:.03em;color:var(--accent);margin:0 0 .5rem}
+.nucleus{font-size:1.3rem;line-height:1.35;font-weight:600;margin:0;overflow-wrap:anywhere}
+.by{margin:.35rem 0 0;color:var(--soft);font-size:.95rem;overflow-wrap:anywhere}
+.status{display:inline-block;margin-top:.8rem;padding:.12rem .7rem;border-radius:999px;
+font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
+.status.ok{color:var(--soft);border-color:var(--line)}
+.status.bad{color:var(--accent);border-color:var(--accent)}
 ul{margin:.6rem 0 0;padding-left:1.15rem}
-.fix{color:var(--madder)}.notes{color:var(--soft);font-size:.92rem}
-dl{display:grid;grid-template-columns:7rem 1fr;gap:.2rem 1rem;margin:1.1rem 0 0;
-padding:.9rem 1rem;background:var(--sheet);border-left:4px solid var(--brass)}
-dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
-.rel{margin:.8rem 0 0;font-size:.95rem}
-.mark{margin:1rem 0 0;color:var(--soft);font-size:.9rem}
-.mark code{color:var(--brass)}
-details{margin-top:.7rem}summary{cursor:pointer;color:var(--soft);font-size:.92rem}
-pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.9rem 1rem;
-background:var(--wash);border-radius:4px;font:.82rem/1.55 ui-monospace,Menlo,monospace}
-footer{margin-top:4rem;padding-top:1rem;border-top:1px solid var(--line);
-color:var(--soft);font-size:.88rem}
-@media(max-width:640px){.entry{grid-template-columns:minmax(0,1fr)}.when{font-size:2rem;margin-bottom:.6rem}
-.when small{display:inline;margin-left:.5rem}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:.5rem}}
+.fix{color:var(--accent)}.notes{color:var(--soft);font-size:.9rem}
+dl{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.15rem 1rem;margin:1rem 0 0;
+padding:.85rem 1rem;background:var(--panel);border-left:3px solid var(--accent);border-radius:0 6px 6px 0}
+dt{color:var(--soft);font-size:.9rem}dd{margin:0;overflow-wrap:anywhere}
+.rel{margin:.7rem 0 0;font-size:.92rem;color:var(--soft)}
+.mark{margin:.9rem 0 0;color:var(--soft);font-size:.82rem}
+details{margin-top:.6rem}summary{cursor:pointer;color:var(--soft);font-size:.9rem}
+pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.85rem 1rem;
+background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,monospace;color:var(--fg)}
+footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+@media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
 """
 
 FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
              "<link rel=preconnect href='https://fonts.gstatic.com' crossorigin>"
              "<link rel=stylesheet href='https://fonts.googleapis.com/css2?"
-             "family=Big+Shoulders+Display:wght@600;800&amp;"
-             "family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap'>")
+             "family=Poppins:wght@400;600;700&amp;display=swap'>")
 
+# Fields shown in the facet table when present. Page chrome is lowercased to
+# match the susarb house style; record CONTENT (names, nucleus text, values,
+# hashes) is left exactly as published.
 SHOWN_FIELDS = ("output", "input", "method", "scaling", "transmit", "engagement", "substrate")
 
 
@@ -733,36 +723,37 @@ def render(model, export_hash):
 
     out = ["<!doctype html><html lang=en><meta charset=utf-8>"
            "<meta name=viewport content='width=device-width,initial-scale=1'>"
-           "<title>Judgment Protocol registry</title>" + FONT_LINK +
+           "<title>judgment protocol registry</title>" + FONT_LINK +
            "<style>" + PAGE_CSS + "</style><main>"
-           "<h1>Judgment Protocol registry</h1>"
-           "<p class=lede>Judgments read from each participant's own page, exactly as "
-           "published. No ranking, no scores: an entry that scores another is shown "
+           "<h1>judgment protocol registry</h1><hr class=rule>"
+           "<p class=lede>judgments read from each participant's own page, exactly as "
+           "published. no ranking, no scores — an entry that scores another is shown "
            "beside the entry it links to.</p>"
-           "<p class=run>Last read %s, reader %s</p>"
+           "<p class=run>last read %s, reader %s</p>"
            % (esc(model["generated_at"]), esc(model["reader_version"]))]
 
     for p in model["participants"]:
         mine = [x for x in model["entries"] if x["orcid"] == p["orcid"]]
+        # participant name keeps its case (it must match the ORCID record)
         out.append("<section><h2>%s</h2><p class=who>"
-                   "<span>ORCID <a href='https://orcid.org/%s'>%s</a></span>"
+                   "<span>orcid <a href='https://orcid.org/%s'>%s</a></span>"
                    "<span><a href='%s'>%s</a></span><span>added %s</span><span>%s</span></p>" % (
                        esc(p["name"] or p["orcid"]), esc(p["orcid"]), esc(p["orcid"]),
                        esc(p["url"]), esc(short(p["url"])), esc(p["added"] or "?"),
-                       esc(p["status"])))
+                       esc((p["status"] or "").lower())))
         if p["archive_url"]:
-            out.append("<p class=who>Earliest Archive capture of the page: "
-                       "<a href='%s'>%s</a></p>" % (esc(p["archive_url"]),
-                                                    esc(p["archive_earliest"])))
+            out.append("<p class=who><span>earliest archive capture: "
+                       "<a href='%s'>%s</a></span></p>" % (esc(p["archive_url"]),
+                                                           esc(p["archive_earliest"])))
         result = p["last_result"] or ""
         if not p["last_fetch"]:
-            out.append("<p class=none>This page has not been read yet.</p>")
+            out.append("<p class=none>this page has not been read yet.</p>")
         elif result != "ok":
-            out.append("<p class=none>The page could not be read at %s: %s. Entries already "
+            out.append("<p class=none>the page could not be read at %s: %s. entries already "
                        "stored are kept and shown below.</p>" % (esc(p["last_fetch"]), esc(result)))
         elif not mine:
-            out.append("<p class=none>The page was read at %s and has no entries on it yet. "
-                       "An entry starts at <code>#JudgmentTensor</code> and ends at "
+            out.append("<p class=none>the page was read at %s and has no entries on it yet. "
+                       "an entry runs from <code>#JudgmentTensor</code> to "
                        "<code>#JudgmentTensorEnd</code>.</p>" % esc(p["last_fetch"]))
 
         for e in mine:
@@ -772,18 +763,19 @@ def render(model, export_hash):
             nucleus = (fields.get("nucleus") or ["(no nucleus given)"])[0]
             if e["struck"]:
                 day, _, clock = e["struck"].rstrip("Z").partition("T")
-                when = "<div class=when>%s<small>%s UTC</small></div>" % (esc(day), esc(clock))
+                when = "struck %s · %s utc" % (esc(day), esc(clock))
             else:
-                when = "<div class='when missing'>no strike time</div>"
+                when = "no strike time — not a record"
             if e["conforming"]:
-                status = "<span class='status ok'>Conforming</span>"
+                status = "<span class='status ok'>conforming</span>"
             else:
                 status = "<span class='status bad'>%s to fix</span>" % plural(
                     len(e["errors"]), "thing")
-            out.append("<article class=entry>%s<div><p class=nucleus>%s</p>"
-                       "<p class=by>%s</p>%s" % (when, esc(nucleus), esc(ident), status))
+            out.append("<article class=entry><p class=when>%s</p>"
+                       "<p class=nucleus>%s</p><p class=by>%s</p>%s" % (
+                           when, esc(nucleus), esc(ident), status))
             if e["changed_versions"]:
-                out.append("<ul class=fix><li>The text of this entry changed between reads; "
+                out.append("<ul class=fix><li>the text of this entry changed between reads; "
                            "%d versions are kept, first seen %s.</li></ul>" % (
                                e["changed_versions"], esc(e["first_seen"])))
             if e["errors"]:
@@ -807,20 +799,20 @@ def render(model, export_hash):
             if e["notes"]:
                 out.append("<ul class=notes>%s</ul>" % "".join(
                     "<li>%s</li>" % esc(x) for x in e["notes"]))
-            address = ("<br>Address <code>%s#%s</code>" % (esc(e["page_url"]), esc(e["fragment"]))
-                       if e["fragment"] else "")
-            out.append("<p class=mark>SHA-256 <code>%s</code>%s</p>"
-                       "<details><summary>Entry text as published</summary><pre>%s</pre>"
-                       "</details></div></article>" % (e["hash"], address, esc(e["text"])))
+            address = (" · addressed as <code>%s#%s</code>" % (
+                esc(e["page_url"]), esc(e["fragment"])) if e["fragment"] else "")
+            out.append("<p class=mark>sha-256 <code>%s</code>%s</p>"
+                       "<details><summary>entry text as published</summary><pre>%s</pre>"
+                       "</details></article>" % (e["hash"], address, esc(e["text"])))
         if p["entry_set_hash"] and mine:
-            out.append("<p class=mark>Hash of this page's entry set <code>%s</code></p>"
+            out.append("<p class=mark>entry-set hash <code>%s</code></p>"
                        % esc(p["entry_set_hash"]))
         out.append("</section>")
 
-    out.append("<footer>Full store: <a href=export.json>export.json</a>, SHA-256 "
-               "<code>%s</code><br>Reader source: "
+    out.append("<footer>full store: <a href=export.json>export.json</a> "
+               "(sha-256 <code>%s</code>) · reader source: "
                "<a href='https://github.com/somewiktadmin/judgment_reader'>"
-               "github.com/somewiktadmin/judgment_reader</a>, GNU AGPL v3</footer>"
+               "github.com/somewiktadmin/judgment_reader</a>, gnu agpl v3</footer>"
                "</main></html>" % export_hash)
     return "\n".join(out)
 
