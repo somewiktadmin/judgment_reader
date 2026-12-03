@@ -74,6 +74,18 @@ class Platforms(unittest.TestCase):
         page = "<body><div class='BLOG_html_snippet'><pre>a: paced it off...&#11; then&#xB;&#9;&#65;</pre></div></body>"
         self.assertIn("off...\x0b then\x0b\tA", reader.to_text(page.encode("utf-8"), "text/html"))
 
+    def test_entry_pasted_into_html_with_no_line_breaks(self):
+        # seen live on neocities.org, 3 December 2026: the entry pasted bare
+        # into the page, so HTML runs every field onto one line
+        page = "<body><h1>hi</h1>\n%s\n<p>more</p></body>" % esc("\n".join(E))
+        found, _ = reader.extract(reader.to_text(page.encode("utf-8"), "text/html"))
+        self.assertEqual(len(found), 1)
+        v = reader.validate(found[0]["raw"], "page", found[0]["terminated"], found[0]["notes"])
+        self.assertFalse(v["conforming"])
+        self.assertEqual(len(v["errors"]), 1, v["errors"])
+        self.assertIn("run together on one line", v["errors"][0])
+        self.assertIn("<pre>", v["errors"][0])
+
     def test_curly_quote_changes_the_hash(self):
         self.assertNotEqual(reader.entry_hash(self.read(CURLED)["raw"]), VECTOR)
 

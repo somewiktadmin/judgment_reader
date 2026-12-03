@@ -32,7 +32,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.3.02"
+READER_VERSION = "0.3.03"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -387,7 +387,25 @@ def validate(raw, kind="page", terminated=True, notes_in=None, participant=None,
         (errors if kind == "page" else notes).append(
             "end marker missing" + (" (required on a page)" if kind == "page" else ""))
 
+    # Run together: a page that drops the line breaks puts every field on one
+    # line. Say that once, and how to fix it, instead of listing each field
+    # as missing.
+    swallowed = []
+    for name, values in list(fields.items()) + [(n, [v]) for n, v in free]:
+        inside = [n for n in REQUIRED + FACETS if n != name.lower() and n not in fields
+                  and re.search(r"(?<![A-Za-z])%s:(\s|$)" % n, values[0], re.I)]
+        if len(inside) >= 2:
+            swallowed = inside
+            errors.append(
+                "the fields are run together on one line: %s all follow '%s:' with no line "
+                "break between them. put each field on its own line. on a web page, wrap the "
+                "entry in <pre> and </pre>, or end each line with <br>" % (
+                    ", ".join("'%s:'" % n for n in inside), name.lower()))
+            break
+
     for name in REQUIRED:
+        if name in swallowed:
+            continue
         if not fields.get(name) or not fields[name][0]:
             hint = difflib.get_close_matches(name, free_names, n=1, cutoff=0.75)
             errors.append("required field '%s:' is missing or empty%s" % (
@@ -398,6 +416,8 @@ def validate(raw, kind="page", terminated=True, notes_in=None, participant=None,
 
     facets = {}
     for name in FACETS:
+        if name in swallowed:
+            continue
         if name not in fields:
             hint = difflib.get_close_matches(name, free_names, n=1, cutoff=0.75)
             errors.append("facet '%s:' must be present as a line%s" % (
