@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.07"
+READER_VERSION = "0.2.08"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -789,6 +789,10 @@ document.querySelectorAll('.tensor').forEach(function(t){
 # (names, nucleus text, values, hashes) is left exactly as published.
 
 
+# No site goes live until the first book is published. Until then the registry
+# page asks search engines not to index it. Set to False at go-live.
+NOINDEX = True
+
 MARK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mark")
 MARK_RED = "Beier_GC_Judgment_Tensor_Mark_Red_V1_0_20261202.svg"
 MARK_WHITE_ON_RED = "Beier_GC_Judgment_Tensor_Mark_White_On_Red_V1_0_20261202.svg"
@@ -843,7 +847,8 @@ def render(model, export_hash):
     out = ["<!doctype html><html lang=en><meta charset=utf-8>"
            "<meta name=viewport content='width=device-width,initial-scale=1'>"
            "<title>judgment protocol registry</title>"
-           "<link rel=icon type='image/svg+xml' href=favicon.svg>"
+           "<link rel=icon type='image/svg+xml' href=favicon.svg>" + (
+               "<meta name=robots content='noindex, nofollow'>" if NOINDEX else "") +
            "<style>" + PAGE_CSS + "</style><main>"
            "<div class=mark-top>" + mark(MARK_RED) + "</div>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
