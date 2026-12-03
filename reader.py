@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.02"
+READER_VERSION = "0.2.03"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -668,7 +668,7 @@ PAGE_CSS = """
 --tint:#474747}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
-font:16px/1.65 "Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+font:16px/1.65 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:66rem;margin:0 auto;padding:3rem 1.25rem 5rem}
 a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}a:hover{text-decoration-thickness:2px}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -689,28 +689,26 @@ color:var(--soft);font-size:.95rem}
 font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
 .status.ok{color:var(--soft);border-color:var(--line)}
 .status.bad{color:var(--accent);border-color:var(--accent)}
-.tensor{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,1fr);gap:1.5rem 2.75rem;align-items:center}
-.gem{display:block;width:100%;max-width:25rem;margin:0 auto;overflow:visible}
-.gem text{text-anchor:middle;pointer-events:none}
+.tensor{display:grid;grid-template-columns:minmax(0,32rem) minmax(0,1fr);gap:1.5rem 2.25rem;align-items:center}
+.gem{display:block;width:100%;max-width:34rem;margin:0 auto;overflow:visible}
+.gem text{pointer-events:none}
 .part{cursor:pointer;outline:0}
-.facet polygon{fill:var(--panel);stroke:var(--bg);stroke-width:3;stroke-linejoin:round;transition:fill .15s}
-.facet:hover polygon,.facet[aria-pressed=true] polygon{fill:var(--tint)}
-.facet[aria-pressed=true] .lab{text-decoration:underline}
-.rim{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;pointer-events:none}
-.core .hit{fill:transparent;stroke:none}
-.core .disc{fill:var(--core);stroke:var(--bg);stroke-width:5;transition:stroke-width .15s}
-.core:hover .disc,.core[aria-pressed=true] .disc{stroke-width:9}
-.core:hover .ring,.core[aria-pressed=true] .ring{opacity:1}
-.core .ring{fill:none;stroke:var(--fg);stroke-width:2;opacity:0;pointer-events:none;transition:opacity .15s}
-.part:focus-visible polygon{stroke:var(--accent);stroke-width:4}
-.part:focus-visible .ring{opacity:1;stroke-width:3}
-.gem .lab{font-size:15px;font-weight:600;letter-spacing:.03em;fill:var(--fg)}
-.gem .pre{font-size:11.5px;fill:var(--soft)}
-.gem .gap .pre{font-style:italic}.gem .dot{fill:var(--fg)}
-.gem .dot{font-size:9px}
-.gem .core .lab{font-size:12px;fill:var(--oncore);opacity:.85}
-.gem .core .pre{font-size:13px;font-weight:600;fill:var(--oncore)}
-.gem .core .dot{fill:var(--oncore)}
+.hit{fill:transparent;stroke:none}
+.rim{fill:none;stroke:var(--fg);stroke-width:4;pointer-events:none}
+.side{stroke:var(--fg);stroke-width:10;stroke-linecap:round;opacity:0;pointer-events:none;transition:opacity .15s}
+.facet[aria-pressed=true] .side{opacity:1}
+.facet:focus-visible .side{opacity:.45}
+.facet:hover .lab,.facet:focus-visible .lab,.facet[aria-pressed=true] .lab{text-decoration:underline}
+.gem .lab{font-size:25px;font-weight:600;fill:var(--fg)}
+.gem .pre{font-size:17px;fill:var(--soft)}
+.gem .dot{font-size:.5em}
+.disc{fill:var(--bg);stroke:var(--fg);stroke-width:2.5;transition:stroke-width .15s}
+.core:hover .disc,.core:focus-visible .disc,.core[aria-pressed=true] .disc{stroke-width:6}
+.gem .core .lab{font-size:15px}
+.gem .core .pre{font-size:13px}
+.gem .core .big{font-size:34px}
+@media(max-width:560px){.gem .lab{font-size:29px}.gem .pre{font-size:19px}
+.gem .core .lab{font-size:16px}.gem .core .pre{font-size:14px}}
 .panel{padding:1.1rem 1.25rem 1.2rem;background:var(--panel);border-left:3px solid var(--accent);
 border-radius:0 6px 6px 0;margin-top:.9rem}
 .js .panel{margin-top:0}
@@ -730,29 +728,28 @@ details{margin-top:.6rem}summary{cursor:pointer;color:var(--soft);font-size:.9re
 pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.85rem 1rem;
 background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,monospace;color:var(--fg)}
 footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
-@media(max-width:820px){.tensor{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:920px){.tensor{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
-@media(prefers-reduced-motion:reduce){.facet polygon,.core .disc,.core .ring{transition:none}}
+@media(prefers-reduced-motion:reduce){.side,.disc{transition:none}}
 """
 
-FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
-             "<link rel=preconnect href='https://fonts.gstatic.com' crossorigin>"
-             "<link rel=stylesheet href='https://fonts.googleapis.com/css2?"
-             "family=Poppins:wght@400;600;700&amp;display=swap'>")
-
-# The entry is drawn as the record itself: one hexagon whose six sides are the
-# facets, with the nucleus as a circle in the middle. Identity is the upper-left
-# side and the rest follow clockwise. Each of the seven is a button that opens
+# The entry is drawn as page 1 of the chart pack draws the record ("One price,
+# one record"): a hexagon in outline, the nucleus in a circle at its centre, and
+# the six facets named outside its six sides, identity on the upper left and the
+# rest clockwise. Black and white only. Each of the seven is a button that opens
 # its detail. Without JavaScript all seven details are simply listed.
 FACET_RING = ("identity", "input", "method", "output", "scaling", "transmit")
 RING_ANGLES = (210, 270, 330, 30, 90, 150)   # degrees, y down; 270 is the top side
+# where each facet's name is written: text-anchor, x, y of the name's baseline
+RING_TEXT = (("end", -190, -100), ("middle", 0, -243), ("start", 190, -100),
+             ("start", 190, 91), ("middle", 0, 229), ("end", -190, 91))
 GLOSS = {"nucleus": "the judgment itself",
          "identity": "who made the judgment",
          "input": "what they looked at",
          "method": "how they reasoned",
          "output": "what they concluded",
          "scaling": "what follows at scale",
-         "transmit": "who may read the record, and its two times"}
+         "transmit": "who may read the record"}
 # Which things-to-fix and notes belong to which facet; the rest go to the nucleus.
 # The two times, struck and transmitted, belong to transmit.
 OWNED = {"identity": r"(^|')identity\b|^ORCID\b|^institution\b|^name mismatch",
@@ -805,7 +802,7 @@ def render(model, export_hash):
 
     out = ["<!doctype html><html lang=en><meta charset=utf-8>"
            "<meta name=viewport content='width=device-width,initial-scale=1'>"
-           "<title>judgment protocol registry</title>" + FONT_LINK +
+           "<title>judgment protocol registry</title>"
            "<style>" + PAGE_CSS + "</style><main>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
@@ -870,41 +867,48 @@ def render(model, export_hash):
                 status = "<span class='status bad'>%s to fix</span>" % plural(
                     len(e["errors"]), "thing")
             out.append("<article class=entry id=%s><div class=head><p class=when>%s</p>%s</div>"
-                       "<div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' "
+                       "<div class=tensor><div><svg class=gem viewBox='-420 -282 840 566' "
                        "role=group aria-label='nucleus and six facets'>" % (eid, when, status))
 
-            def part(name, cls, shape, lines):
-                value = values[name]
-                if not value:
-                    cls += " gap"
-                dot = "<tspan class=dot> \u25cf</tspan>" if owned[name][0] else ""
-                return ("<g class='part %s' role=button tabindex=0 aria-pressed=false "
-                        "aria-label='%s' data-panel=%s-%s>%s%s</g>" % (
-                            cls, name, eid, name, shape,
-                            "".join("<text class=%s x=%.0f y=%.0f>%s%s</text>" % (
-                                c, x, y, esc(t), dot if c == "lab" else "")
-                                for c, x, y, t in lines)))
+            def corner(d):
+                return "%.1f,%.1f" % (200 * math.cos(math.radians(d)),
+                                      200 * math.sin(math.radians(d)))
 
-            for name, deg in zip(FACET_RING, RING_ANGLES):
-                pts = ["0,0"] + ["%.1f,%.1f" % (200 * math.cos(math.radians(d)),
-                                                200 * math.sin(math.radians(d)))
-                                 for d in (deg - 30, deg + 30)]
-                x, y = 130 * math.cos(math.radians(deg)), 130 * math.sin(math.radians(deg))
-                text = values[name] or "missing"
-                room = 18 if deg in (90, 270) else 15   # the slanted sides are narrower
-                if len(text) > room:
-                    text = text[:room - 1].rstrip() + "\u2026"
-                out.append(part(name, "facet", "<polygon points='%s'/>" % " ".join(pts),
-                                [("lab", x, y - 2, name), ("pre", x, y + 15, text)]))
+            def opener(name, cls):
+                return ("<g class='part %s' role=button tabindex=0 aria-pressed=false "
+                        "aria-label='%s' data-panel=%s-%s>" % (cls, name, eid, name))
+
+            def dot(name):  # marks a part that has something to fix
+                return "<tspan class=dot dy=-6> \u25cf</tspan>" if owned[name][0] else ""
+
             out.append("<polygon class=rim points='%s'/>" % " ".join(
-                "%.1f,%.1f" % (200 * math.cos(math.radians(d)), 200 * math.sin(math.radians(d)))
-                for d in range(0, 360, 60)))
-            wrapped = textwrap.wrap(values["nucleus"] or "missing", 16, max_lines=3,
+                corner(d) for d in range(0, 360, 60)))
+            for name, deg, (anchor, x, y) in zip(FACET_RING, RING_ANGLES, RING_TEXT):
+                left = {"end": x - 232, "middle": x - 150, "start": x - 4}[anchor]
+                a, b = corner(deg - 30).split(","), corner(deg + 30).split(",")
+                out.append(
+                    "%s<polygon class=hit points='0,0 %s %s'/>"
+                    "<rect class=hit x=%d y=%d width=%d height=76 />"
+                    "<line class=side x1=%s y1=%s x2=%s y2=%s />"
+                    "<text class=lab text-anchor=%s x=%d y=%d>%s%s</text>"
+                    "<text class=pre text-anchor=%s x=%d y=%d>%s</text></g>" % (
+                        opener(name, "facet"), corner(deg - 30), corner(deg + 30),
+                        left, y - 30, 300 if anchor == "middle" else 236,
+                        a[0], a[1], b[0], b[1],
+                        anchor, x, y, name, dot(name), anchor, x, y + 34, GLOSS[name]))
+            wrapped = textwrap.wrap(values["nucleus"] or "not given", 16, max_lines=3,
                                     placeholder="\u2026", break_long_words=True)
-            top = 4 - 8 * (len(wrapped) - 1)
-            out.append(part("nucleus", "core", "<circle class=hit r=98 /><circle class=ring r=82 /><circle class=disc r=72 />",
-                            [("lab", 0, top - 20, "nucleus")] +
-                            [("pre", 0, top + 16 * i, line) for i, line in enumerate(wrapped)]))
+            top = -2 - 9 * (len(wrapped) - 1)
+            out.append(
+                "%s<circle class=hit r=104 /><circle class=disc r=82 />%s"
+                "<text class=pre text-anchor=middle x=0 y=58>the nucleus%s</text></g>" % (
+                    opener("nucleus", "core"),
+                    # a nucleus short enough to be a bare price is written large, as in the chart
+                    "<text class='lab big' text-anchor=middle x=0 y=10>%s</text>" % esc(wrapped[0])
+                    if len(wrapped) == 1 and len(wrapped[0]) <= 8 else
+                    "".join("<text class=lab text-anchor=middle x=0 y=%d>%s</text>" % (
+                        top + 19 * i, esc(line)) for i, line in enumerate(wrapped)),
+                    dot("nucleus")))
             out.append("</svg><p class=hint>select the nucleus or any facet for its detail</p>"
                        "</div><div class=panels>")
 
