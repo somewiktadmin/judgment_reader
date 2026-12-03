@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.04"
+READER_VERSION = "0.2.05"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -655,6 +655,10 @@ def publish(con, out_dir, stamp):
     digest = hashlib.sha256(data).hexdigest()
     with open(os.path.join(out_dir, "export.json.sha256"), "w") as f:
         f.write("%s  export.json\n" % digest)
+    with open(os.path.join(out_dir, "symbol.svg"), "w", encoding="utf-8") as f:
+        f.write(symbol_svg())
+    with open(os.path.join(out_dir, "favicon.svg"), "w", encoding="utf-8") as f:
+        f.write(symbol_svg(ink="#ffffff", ground=SYMBOL_RED))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(render(model, digest))
     return model, digest
@@ -674,6 +678,7 @@ a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}a:hover{te
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
 h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
+.mark-top{width:5.5rem;margin:0 0 1.1rem -.7rem}.mark-top svg{display:block;width:100%;height:auto}
 .rule{width:3rem;height:4px;background:var(--accent);border:0;margin:1.1rem 0 0}
 .lede{max-width:34rem;color:var(--soft);margin:1.1rem 0 .4rem}
 .run{color:var(--soft);font-size:.85rem;margin:0}
@@ -779,6 +784,28 @@ document.querySelectorAll('.tensor').forEach(function(t){
 # (names, nucleus text, values, hashes) is left exactly as published.
 
 
+SYMBOL_RED = "#e3120b"
+
+
+def symbol_svg(ink=SYMBOL_RED, ground=None, size=None):
+    """The tensor symbol, the mark of the page and the series: a hexagon standing
+    on a point, a disc at its center and eighteen rays, the six toward the
+    corners longer. Traced from the artwork supplied on 2 December 2026."""
+    P = lambda r, d: "%.1f,%.1f" % (600 + r * math.cos(math.radians(d)),
+                                    600 - r * math.sin(math.radians(d)))
+    rays = "".join(
+        "<path d='M%s L%s' stroke-width='%d'/>" % (
+            P(88, d), P(303 if d % 60 == 30 else 217, d), 18 if d % 60 == 30 else 14)
+        for d in range(10, 360, 20))
+    return ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200'%s "
+            "role='img' aria-label='tensor symbol'>%s"
+            "<g fill='none' stroke='%s'><path d='M%s Z' stroke-width='44'/>%s</g>"
+            "<circle cx='600' cy='600' r='55' fill='%s'/></svg>" % (
+                " width='%d' height='%d'" % (size, size) if size else "",
+                "<rect width='1200' height='1200' fill='%s'/>" % ground if ground else "",
+                ink, " L".join(P(398, d) for d in range(30, 390, 60)), rays, ink))
+
+
 PRICE = re.compile(r"[$\u20ac\u00a3\u00a5]\s?\d+(?:,\d{3})*(?:\.\d+)?")
 
 
@@ -821,7 +848,9 @@ def render(model, export_hash):
     out = ["<!doctype html><html lang=en><meta charset=utf-8>"
            "<meta name=viewport content='width=device-width,initial-scale=1'>"
            "<title>judgment protocol registry</title>"
+           "<link rel=icon type='image/svg+xml' href=favicon.svg>"
            "<style>" + PAGE_CSS + "</style><main>"
+           "<div class=mark-top>" + symbol_svg() + "</div>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
            "published. each one is drawn as its record: the nucleus in the middle, a facet "

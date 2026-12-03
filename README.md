@@ -27,6 +27,8 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 - The registry page draws each entry as page 1 of the chart pack draws the record: a hexagon in outline, the nucleus in a circle at its center, and the six facets named outside the six sides (identity on the upper left, then input, method, output, scaling and transmit clockwise). Black and white only. All seven are buttons that open their detail; things to fix and notes are shown on the part they belong to. Without JavaScript the seven details are listed in full.
 - Output has no ranking and no scores. An entry that links to another is shown beside the target with its method line.
 
+- The tensor symbol, the mark of the page and the series, heads the registry page and is its tab icon. The reader writes it as `symbol.svg` (red on clear) and `favicon.svg` (white on red).
+
 ## Known limits of v0.1
 
 - Archive: the earliest capture of the page is recorded, which shows when the page was first captured, not that a given entry was on it then. To prove a strike time the reader should look for the earliest capture containing the entry's text. Not built.
