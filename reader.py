@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.08"
+READER_VERSION = "0.2.09"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -64,9 +64,16 @@ class _TextExtractor(HTMLParser):
         self.out = []
         self.skip = 0
         self.pre = 0
+        self.spans = []   # for each open <span>: is it a paragraph (Carrd's span.p)?
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style"):
+        if tag == "span":
+            # Carrd writes each paragraph as <span class="p">, so it breaks the line.
+            para = "p" in (dict(attrs).get("class") or "").split()
+            self.spans.append(para)
+            if para:
+                self.out.append("\n")
+        elif tag in ("script", "style"):
             self.skip += 1
         elif tag == "pre":
             self.pre += 1
@@ -75,7 +82,10 @@ class _TextExtractor(HTMLParser):
             self.out.append("\n")
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style"):
+        if tag == "span":
+            if self.spans and self.spans.pop():
+                self.out.append("\n")
+        elif tag in ("script", "style"):
             self.skip = max(0, self.skip - 1)
         elif tag == "pre":
             self.pre = max(0, self.pre - 1)
