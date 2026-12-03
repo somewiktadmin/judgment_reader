@@ -735,7 +735,7 @@ footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color
 """
 
 # The entry is drawn as page 1 of the chart pack draws the record ("One price,
-# one record"): a hexagon in outline, the nucleus in a circle at its centre, and
+# one record"): a hexagon in outline, the nucleus in a circle at its center, and
 # the six facets named outside its six sides, identity on the upper left and the
 # rest clockwise. Black and white only. Each of the seven is a button that opens
 # its detail. Without JavaScript all seven details are simply listed.
