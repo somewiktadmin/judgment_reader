@@ -27,12 +27,13 @@ import sqlite3
 import sys
 import textwrap
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.3.03"
+READER_VERSION = "0.3.04"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -557,19 +558,31 @@ def now_utc():
 
 # fetch 
 
+def robots_allow(url, parts, opener=urllib.request.urlopen):
+    """Ask the site's robots.txt under the reader's own name. The standard
+    library's reader asks as "Python-urllib", which some hosts (Carrd is one)
+    refuse outright, and a refusal counts as "keep out": every page on such a
+    host was being reported as disallowed when its robots.txt allowed it."""
+    rp = urllib.robotparser.RobotFileParser()
+    try:
+        req = urllib.request.Request("%s://%s/robots.txt" % (parts.scheme, parts.netloc),
+                                     headers={"User-Agent": USER_AGENT})
+        with opener(req, timeout=TIMEOUT) as resp:
+            rp.parse(resp.read(MAX_BYTES).decode("utf-8", "replace").splitlines())
+    except urllib.error.HTTPError as exc:
+        return exc.code not in (401, 403)   # refused to us by name: stay out. 404 etc: no rules
+    except Exception:
+        return True                         # no readable robots.txt: proceed
+    return rp.can_fetch(USER_AGENT, url)
+
+
 def fetch(url):
     """Return (http_status, content_type, body, error)."""
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https"):
         return None, None, None, "only http and https URLs are fetched"
-    try:
-        rp = urllib.robotparser.RobotFileParser()
-        rp.set_url("%s://%s/robots.txt" % (parts.scheme, parts.netloc))
-        rp.read()
-        if not rp.can_fetch(USER_AGENT, url):
-            return None, None, None, "disallowed by robots.txt"
-    except Exception:
-        pass  # no readable robots.txt: proceed
+    if not robots_allow(url, parts):
+        return None, None, None, "disallowed by robots.txt"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:

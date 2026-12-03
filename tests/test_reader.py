@@ -486,5 +486,41 @@ class CheckPaste(unittest.TestCase):
         self.assertIsNone(ok)
 
 
+
+class Robots(unittest.TestCase):
+    """robots.txt is asked for under the reader's own name (found on Carrd, 3 December 2026)."""
+    URL = "https://x.example/judgmentprotocol"
+
+    def ask(self, opener):
+        import urllib.parse
+        return reader.robots_allow(self.URL, urllib.parse.urlsplit(self.URL), opener)
+
+    def serving(self, text, seen=None):
+        import io, contextlib
+        def opener(req, timeout=None):
+            if seen is not None:
+                seen.append(req.get_header("User-agent"))
+            return contextlib.closing(io.BytesIO(text.encode()))
+        return opener
+
+    def failing(self, code):
+        import urllib.error
+        def opener(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, code, "x", {}, None)
+        return opener
+
+    def test_asks_under_its_own_name(self):
+        seen = []
+        self.assertTrue(self.ask(self.serving("User-agent: *\nAllow: /\n", seen)))
+        self.assertEqual(seen, [reader.USER_AGENT])
+
+    def test_disallow_is_obeyed(self):
+        self.assertFalse(self.ask(self.serving("User-agent: *\nDisallow: /\n")))
+
+    def test_missing_file_means_no_rules_and_refusal_means_stay_out(self):
+        self.assertTrue(self.ask(self.failing(404)))
+        self.assertFalse(self.ask(self.failing(403)))
+
+
 if __name__ == "__main__":
     unittest.main()
