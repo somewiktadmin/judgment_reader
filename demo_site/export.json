@@ -362,7 +362,7 @@
    "errors": [],
    "first_seen": "2026-11-26 06:00:00 UTC",
    "fragment": "2026-11-20T18:30Z",
-   "hash": "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757",
+   "hash": "e71fe8b7f26693d544a89e2c5e9265275b4cb04d2946ace3eafef9fea19c2a2f",
    "id": 1,
    "last_seen": "2026-11-27 06:00:00 UTC",
    "linked_by": [
@@ -460,7 +460,7 @@
     "transmitted": "2026-11-20T18:31Z"
    },
    "struck": "2026-11-20T18:30Z",
-   "text": "struck: 2026-11-20 18:30 UTC\n \ntransmitted: 2026-11-20 18:31 UTC\n \nidentity: Gregory Caldwell Beier+0009-0008-3263-2447\n \nnucleus: Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)\n \ninput: the frozen carrier\n \nmethod: commit-and-reveal routine V1.0\n \nscaling: inapplicable\n \ntransmit: default\n \noutput: withheld\n \ndata: https://doi.org/10.5281/zenodo.0000000"
+   "text": "struck: 2026-11-20 18:30 UTC\ntransmitted: 2026-11-20 18:31 UTC\nidentity: Gregory Caldwell Beier+0009-0008-3263-2447\nnucleus: Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)\ninput: the frozen carrier\nmethod: commit-and-reveal routine V1.0\nscaling: inapplicable\ntransmit: default\noutput: withheld\ndata: https://doi.org/10.5281/zenodo.0000000"
   }
  ],
  "generated_at": "2026-11-27 06:00:00 UTC",
@@ -469,7 +469,7 @@
    "from_hash": "6c389d53bd262da94a929d20b4a97bd885427229506086271378d3c690fc2a2b",
    "relation": "references",
    "to_hashes": [
-    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+    "e71fe8b7f26693d544a89e2c5e9265275b4cb04d2946ace3eafef9fea19c2a2f"
    ],
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
@@ -477,7 +477,7 @@
    "from_hash": "75fe59c3f4afc364e96e6ac15f84a10282b59c49d1af73c2e48649379f1e19bd",
    "relation": "references",
    "to_hashes": [
-    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+    "e71fe8b7f26693d544a89e2c5e9265275b4cb04d2946ace3eafef9fea19c2a2f"
    ],
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
@@ -485,7 +485,7 @@
    "from_hash": "7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5",
    "relation": "endorses",
    "to_hashes": [
-    "eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757"
+    "e71fe8b7f26693d544a89e2c5e9265275b4cb04d2946ace3eafef9fea19c2a2f"
    ],
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   }
@@ -495,7 +495,7 @@
    "added": "2026-11-24",
    "archive_earliest": null,
    "archive_url": null,
-   "entry_set_hash": "8af5ee1ee523176ad2e42ccf65d6384cc262d7ef628bd6b3fb771bd2270204df",
+   "entry_set_hash": "92b32f8047a051b098818b3223b18ad2cfca3cfea36c9ba57edd1db48ea4accd",
    "kind": "page",
    "last_fetch": "2026-11-27 06:00:00 UTC",
    "last_result": "ok",
@@ -531,5 +531,5 @@
    "url": "https://example.net/beierprotocol"
   }
  ],
- "reader_version": "0.2.09"
+ "reader_version": "0.3.00"
 }

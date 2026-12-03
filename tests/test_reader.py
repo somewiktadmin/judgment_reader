@@ -65,11 +65,11 @@ class OldStyle(unittest.TestCase):
             "input: test\n\nmethod: simple\n\noutput: unkown\n\nscaling: unknown\n\n"
             "transmit: now\n\n#beierprotocol\n\nlegal | orcid 0009-0008-3263-2447 | #beierprotocol\n\n(c) someone")
 
-    def test_old_wrapper_found_and_flagged(self):
+    def test_old_wrapper_found_without_comment(self):
         e, w = reader.extract(self.GREG)
         self.assertEqual((len(e), w), (1, []))
         self.assertTrue(e[0]["terminated"])
-        self.assertTrue(any("old-style wrapper #beierprotocol" in n for n in e[0]["notes"]))
+        self.assertEqual(e[0]["notes"], [])   # accepted without comment
         self.assertIn("nucleus: testing.", e[0]["raw"])
         self.assertNotIn("legal", e[0]["raw"])
 
@@ -79,7 +79,7 @@ class OldStyle(unittest.TestCase):
             self.assertEqual(len(e), 1, tag)
             v = check(e[0]["raw"], terminated=True, notes_in=e[0]["notes"])
             self.assertTrue(v["conforming"], tag)
-            self.assertTrue(any("old-style wrapper" in n for n in v["notes"]), tag)
+            self.assertFalse(any("wrapper" in n for n in v["notes"]), tag)
 
     def test_old_tag_inside_a_line_is_not_a_marker(self):
         e, w = reader.extract("we publish with #beierprotocol every day\nname: value\n")
@@ -387,6 +387,71 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(len(model["entries"]), len(self.model["entries"]))
         greg = [p for p in model["participants"] if p["orcid"] == "0009-0008-3263-2447"][0]
         self.assertEqual(greg["last_result"], "timeout")
+
+
+
+class HashRule(unittest.TestCase):
+    """Section 8. The vector and the awkward cases the site plan names."""
+    VECTOR = "d9aba5bd693475da98215a0a8be760b1958375c8e7b88ed912a2dfbaef76442f"
+    TEXT = ("struck: 2026-12-02 22:00 UTC\ntransmitted: 2026-12-02 22:01 UTC\n"
+            "identity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\n"
+            "input: two quarters of public filings\n"
+            "method: reading of the filings against the company's stated margins\n"
+            "scaling: inapplicable\ntransmit: public\noutput: Margins rose in both quarters.")
+
+    def test_vector(self):
+        self.assertEqual(reader.entry_hash(self.TEXT), self.VECTOR)
+
+    def test_layout_does_not_change_the_hash(self):
+        same = [self.TEXT.replace("\n", "\r\n"), self.TEXT.replace("\n", "\r"),
+                self.TEXT.replace("\n", "\n\n"), "\n\n  " + self.TEXT + "\t \n\n",
+                self.TEXT.replace("nucleus: 100", "nucleus:\u00a0100"),
+                self.TEXT.replace("public filings", "public  \t filings"),
+                self.TEXT.replace("\n", " \n\t")]
+        for text in same:
+            self.assertEqual(reader.entry_hash(text), self.VECTOR, repr(text[:60]))
+
+    def test_changed_characters_change_the_hash(self):
+        different = [self.TEXT.replace("company's", "company\u2019s"),
+                     self.TEXT + "\u0085", self.TEXT + "\ufeff",
+                     self.TEXT.replace("a buy.", "a  buy!"), self.TEXT.replace("\n", " ", 1)]
+        for text in different:
+            self.assertNotEqual(reader.entry_hash(text), self.VECTOR, repr(text[-30:]))
+
+
+class Transmit(unittest.TestCase):
+    def with_value(self, value):
+        return check(GOOD.replace("transmit: default", "transmit: " + value))
+
+    def test_the_four_values_and_default(self):
+        for value in ("public", "Public", "PRIVATE", "default", "Default", "group: fund staff",
+                      "Group: Fund Staff", "delayed-public: 2027-01-01", "delayed-public: 30 days"):
+            self.assertTrue(self.with_value(value)["conforming"], value)
+
+    def test_anything_else_is_an_error_and_is_kept(self):
+        for value in ("now", "everyone", "group:", "delayed-public:", "unknown", "withheld",
+                      "inapplicable"):
+            v = self.with_value(value)
+            self.assertFalse(v["conforming"], value)
+            self.assertTrue(any(e.startswith("transmit:") for e in v["errors"]), value)
+            self.assertIn("transmit", v["fields"], value)   # kept, not dropped
+
+
+class StoreWipe(unittest.TestCase):
+    def test_store_from_an_earlier_hash_rule_is_emptied(self):
+        import sqlite3, tempfile
+        path = os.path.join(tempfile.mkdtemp(), "old.sqlite")
+        con = sqlite3.connect(path)
+        con.executescript(reader.SCHEMA.replace(
+            "CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);", ""))
+        con.execute("INSERT INTO entries(orcid,hash,text) VALUES('x','oldhash','old')")
+        con.commit(); con.close()
+        con = reader.connect(path)
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM entries").fetchone()[0], 0)
+        con.execute("INSERT INTO entries(orcid,hash,text) VALUES('x','newhash','new')")
+        con.commit(); con.close()
+        con = reader.connect(path)   # same rule: kept
+        self.assertEqual(con.execute("SELECT COUNT(*) FROM entries").fetchone()[0], 1)
 
 
 if __name__ == "__main__":

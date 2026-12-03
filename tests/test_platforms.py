@@ -1,11 +1,9 @@
 """The same entry as different hosts lay it out. Each layout below copies the
 markup a platform wraps a post in (made-up pages, no one's real content).
 
-Today's assertion is the floor: the reader finds the entry and it conforms.
-Layouts in SAME_HASH_NOW also give the test vector's hash under the present
-hash rule. The others differ only by blank lines, which section 8 of the
-specification removes; move them across when that rule is built. A straight
-quote turned curly changes the hash under either rule, by ruling.
+Every layout is found, conforms, and gives the test vector's hash under the
+section 8 rule, except the one where a straight quote was turned curly: that
+changes the hash, by ruling.
 """
 import html
 import os
@@ -50,8 +48,7 @@ LAYOUTS = {
     "marker as hashtag link": "<body><div class='message'><a href='/tag/JudgmentTensor'>#JudgmentTensor</a><br>%s<br>"
                               "<a href='/tag/JudgmentTensorEnd'>#JudgmentTensorEnd</a></div></body>" % joined("<br>", LINES),
 }
-SAME_HASH_NOW = {"neocities pre", "carrd one block", "wordpress preformatted", "blogger br and nbsp",
-                 "smf post", "forumotion post", "proboards post", "forumer post", "marker as hashtag link"}
+CURLED = "wordpress paragraph, curly quote"
 
 
 class Platforms(unittest.TestCase):
@@ -67,12 +64,12 @@ class Platforms(unittest.TestCase):
             self.assertTrue(v["conforming"], "%s: %s" % (name, v["errors"]))
             self.assertEqual(v["struck"], "2026-12-02T22:00Z", name)
 
-    def test_layouts_that_already_give_the_vector_hash(self):
-        for name in sorted(SAME_HASH_NOW):
+    def test_every_layout_gives_the_vector_hash(self):
+        for name in sorted(set(LAYOUTS) - {CURLED}):
             self.assertEqual(reader.entry_hash(self.read(name)["raw"]), VECTOR, name)
 
     def test_curly_quote_changes_the_hash(self):
-        self.assertNotEqual(reader.entry_hash(self.read("wordpress paragraph, curly quote")["raw"]), VECTOR)
+        self.assertNotEqual(reader.entry_hash(self.read(CURLED)["raw"]), VECTOR)
 
 
 if __name__ == "__main__":

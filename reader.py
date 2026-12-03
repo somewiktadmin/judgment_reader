@@ -12,8 +12,7 @@ are: entries that link to other entries, shown beside the entry they link to.
 
 Python standard library only.
 
-Licence: to be settled (Greg's ruling says AGPL v3; the author's stated
-preference is GPL-3.0-or-later).
+License: GNU AGPL v3 (see LICENSE).
 """
 import argparse
 import datetime as dt
@@ -33,7 +32,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.09"
+READER_VERSION = "0.3.00"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -45,6 +44,7 @@ KNOWN = REQUIRED + FACETS + OPTIONAL
 REASONS = ("inapplicable", "unknown", "withheld", "default")
 ENGAGEMENT = ("glance", "hours", "days", "weeks", "months")
 SUBSTRATE = ("person", "human", "model", "hybrid")  # human = person
+TRANSMIT = ("public", "private", "group: <name>", "delayed-public: <date or duration>")
 RELATIONS = ("builds-on", "endorses", "refutes", "references")
 PREC_RANK = {"minute": 0, "second": 1, "centisecond": 2}
 
@@ -129,8 +129,6 @@ TOKEN = re.compile(r"#(beier|judgement|judgment)tensor(end)?(?![A-Za-z0-9_])", r
 # stands alone on its line, so a hashtag inside a sentence or footer is ignored.
 OLD_TOKEN = re.compile(r"^[ \t]*(#(?:beier|judgement|judgment)protocol)[ \t]*$", re.I | re.M)
 FIELD_LINE = re.compile(r"^[ \t]*[A-Za-z][A-Za-z0-9 _\-]{0,39}:", re.M)
-OLD_NOTE = ("old-style wrapper %s; the current markers are "
-            "#JudgmentTensor and #JudgmentTensorEnd")
 
 
 def extract(text):
@@ -138,9 +136,7 @@ def extract(text):
     entries, warnings, cur = [], [], None
 
     def close(cur, end_offset, terminated, note=None):
-        notes = []
-        if cur.get("old"):
-            notes.append(OLD_NOTE % cur["old"])
+        notes = []   # every earlier marker and wrapper is accepted without comment
         if note:
             notes.append(note)
         entries.append({"raw": text[cur["start"]:end_offset],
@@ -178,8 +174,19 @@ def extract(text):
     return entries, warnings
 
 
+HASH_RULE = "section-8"   # stored with the entries; a change of rule empties the store
+
+
 def normalize(raw):
-    return raw.replace("\r\n", "\n").replace("\r", "\n").strip()
+    """Section 8 of the specification: line endings to LF; non-breaking spaces
+    to ordinary spaces; each line trimmed of spaces and tabs; runs of spaces and
+    tabs inside a line become one space; empty lines dropped; joined with LF and
+    no trailing newline. Whitespace means the space and the tab and nothing
+    else, so that Python and JavaScript cannot disagree. Changed characters,
+    such as a straight quote turned curly, are not normalized."""
+    text = raw.replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
+    lines = (re.sub(r"[ \t]+", " ", line.strip(" \t")) for line in text.split("\n"))
+    return "\n".join(line for line in lines if line)
 
 
 def entry_hash(raw):
@@ -389,6 +396,15 @@ def validate(raw, kind="page", terminated=True, notes_in=None, participant=None,
             value = fields[name][0]
             facets[name] = {"value": value,
                             "typed_null": value.lower() in REASONS}
+    if "transmit" in facets:
+        low = facets["transmit"]["value"].lower()
+        if low in ("inapplicable", "unknown", "withheld"):
+            errors.append("transmit: '%s' is not allowed here; default is the only reason "
+                          "this field admits, and it means public" % facets["transmit"]["value"])
+        elif not (low in ("public", "private", "default")
+                  or re.match(r"^(group|delayed-public):\s*\S", low)):
+            errors.append("transmit: '%s' is not one of %s" % (
+                facets["transmit"]["value"], ", ".join(TRANSMIT)))
 
     stamps = {}
     for name in ("struck", "transmitted"):
@@ -476,6 +492,7 @@ CREATE TABLE IF NOT EXISTS entries(
   entry_key TEXT, text TEXT, conforming INTEGER, errors TEXT, notes TEXT,
   parsed TEXT, struck TEXT, fragment TEXT, first_seen TEXT, last_seen TEXT,
   UNIQUE(orcid, hash));
+CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 """
 
 
@@ -485,6 +502,15 @@ def connect(path):
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    # A new hash rule gives every stored entry a new hash, and each would be
+    # reported as changed between reads. So the entries are dropped and read afresh.
+    row = con.execute("SELECT value FROM meta WHERE key='hash_rule'").fetchone()
+    if row is None or row["value"] != HASH_RULE:
+        con.execute("DELETE FROM entries")
+        con.execute("DELETE FROM fetches")
+        con.execute("INSERT INTO meta(key,value) VALUES('hash_rule',?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (HASH_RULE,))
+        con.commit()
     return con
 
 
