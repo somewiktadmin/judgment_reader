@@ -31,7 +31,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.1.03"
+READER_VERSION = "0.2.00"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -659,13 +659,15 @@ def publish(con, out_dir, stamp):
 
 
 PAGE_CSS = """
-:root{--bg:#ffffff;--fg:#272727;--soft:#6b6b6b;--line:#e6e6e6;--panel:#f6f6f6;--accent:#f0523d}
+:root{--bg:#ffffff;--fg:#272727;--soft:#6b6b6b;--line:#e6e6e6;--panel:#f6f6f6;--accent:#f0523d;
+--edge:#d9d9d9;--core:#d63c28;--oncore:#ffffff;--tint:#fdeeeb}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#9a9a9a;
---line:#2e2e2e;--panel:#1c1c1c;--accent:#ff6a52}}
+--line:#2e2e2e;--panel:#1c1c1c;--accent:#ff6a52;--edge:#3a3a3a;--core:#ff6a52;--oncore:#121212;
+--tint:#2b1a17}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.65 "Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:52rem;margin:0 auto;padding:3rem 1.25rem 5rem}
+main{max-width:66rem;margin:0 auto;padding:3rem 1.25rem 5rem}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
@@ -679,25 +681,67 @@ h2{font-weight:600;font-size:1.6rem;margin:0;letter-spacing:-.01em;overflow-wrap
 .none{margin:1.1rem 0 0;padding:.9rem 1.1rem;background:var(--panel);border-radius:6px;
 color:var(--soft);font-size:.95rem}
 .entry{margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid var(--line)}
-.when{font-size:.82rem;font-weight:600;letter-spacing:.03em;color:var(--accent);margin:0 0 .5rem}
-.nucleus{font-size:1.3rem;line-height:1.35;font-weight:600;margin:0;overflow-wrap:anywhere}
-.by{margin:.35rem 0 0;color:var(--soft);font-size:.95rem;overflow-wrap:anywhere}
-.status{display:inline-block;margin-top:.8rem;padding:.12rem .7rem;border-radius:999px;
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin:0 0 1.2rem}
+.when{font-size:.82rem;font-weight:600;letter-spacing:.03em;color:var(--accent);margin:0}
+.status{display:inline-block;padding:.12rem .7rem;border-radius:999px;
 font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
 .status.ok{color:var(--soft);border-color:var(--line)}
 .status.bad{color:var(--accent);border-color:var(--accent)}
-ul{margin:.6rem 0 0;padding-left:1.15rem}
+.tensor{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,1fr);gap:1.5rem 2.75rem;align-items:center}
+.flake{position:relative;width:100%;max-width:25rem;aspect-ratio:1000/1039;margin:0 auto;
+container-type:inline-size}
+.hex{position:absolute;width:38.8%;height:32.3%;transform:translate(-50%,-50%);
+clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+border:0;margin:0;padding:0 7.6cqw;background:var(--edge);color:var(--fg);font:inherit;cursor:pointer;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;text-align:center;
+transition:background .15s}
+.hex::before{content:"";position:absolute;inset:2px;background:var(--panel);
+clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transition:background .15s}
+.hex span{position:relative;max-width:100%;overflow-wrap:anywhere}
+.lab{font-size:max(.66rem,3.5cqw);font-weight:600;letter-spacing:.04em;line-height:1.2}
+.pre{font-size:max(.6rem,2.9cqw);line-height:1.3;color:var(--soft);overflow:hidden;
+display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.hex:hover{background:var(--accent)}
+.hex:focus-visible{background:var(--fg);outline:0}
+.hex[aria-pressed=true]{background:var(--accent)}
+.hex[aria-pressed=true]::before{background:var(--tint);inset:3px}
+.hex.gap .pre,.hex.bad .lab::after{color:var(--accent)}
+.hex.bad .lab::after{content:" \\25CF";font-size:.7em;vertical-align:.15em}
+.hex.gap::before{background:var(--bg)}
+.hn{left:50%;top:50%}.h0{left:50%;top:16.67%}.h1{left:80%;top:33.33%}.h2{left:80%;top:66.67%}
+.h3{left:50%;top:83.33%}.h4{left:20%;top:66.67%}.h5{left:20%;top:33.33%}
+.hex.hn{background:var(--core)}
+.hex.hn::before{background:var(--core)}
+.hex.hn,.hex.hn .pre{color:var(--oncore)}
+.hex.hn .lab{opacity:.85}
+.hex.hn .pre{font-weight:600;-webkit-line-clamp:3}
+.hex.hn:hover,.hex.hn[aria-pressed=true]{background:var(--fg)}
+.hex.hn:focus-visible{background:var(--fg)}
+.hex.hn:focus-visible::before{inset:4px}
+.hex.hn.bad .lab::after{color:var(--oncore)}
+@container (max-width:330px){.hex:not(.hn) .pre{display:none}}
+.panel{padding:1.1rem 1.25rem 1.2rem;background:var(--panel);border-left:3px solid var(--accent);
+border-radius:0 6px 6px 0;margin-top:.9rem}
+.js .panel{margin-top:0}
+h3{margin:0;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--accent)}
+.gloss{margin:.1rem 0 0;color:var(--soft);font-size:.85rem}
+.val{margin:.6rem 0 0;font-size:1.15rem;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.val.empty{color:var(--soft);font-weight:400;font-style:italic}
+ul{margin:.7rem 0 0;padding-left:1.15rem}
 .fix{color:var(--accent)}.notes{color:var(--soft);font-size:.9rem}
-dl{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.15rem 1rem;margin:1rem 0 0;
-padding:.85rem 1rem;background:var(--panel);border-left:3px solid var(--accent);border-radius:0 6px 6px 0}
+dl{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.15rem 1rem;margin:.8rem 0 0}
 dt{color:var(--soft);font-size:.9rem}dd{margin:0;overflow-wrap:anywhere}
 .rel{margin:.7rem 0 0;font-size:.92rem;color:var(--soft)}
-.mark{margin:.9rem 0 0;color:var(--soft);font-size:.82rem}
+.hint{margin:.6rem 0 0;color:var(--soft);font-size:.8rem;text-align:center;display:none}
+.js .hint{display:block}
+.mark{margin:1.2rem 0 0;color:var(--soft);font-size:.82rem}
 details{margin-top:.6rem}summary{cursor:pointer;color:var(--soft);font-size:.9rem}
 pre{white-space:pre-wrap;word-break:break-word;margin:.5rem 0 0;padding:.85rem 1rem;
 background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,monospace;color:var(--fg)}
 footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+@media(max-width:820px){.tensor{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
+@media(prefers-reduced-motion:reduce){.hex,.hex::before{transition:none}}
 """
 
 FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
@@ -705,10 +749,38 @@ FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
              "<link rel=stylesheet href='https://fonts.googleapis.com/css2?"
              "family=Poppins:wght@400;600;700&amp;display=swap'>")
 
-# Fields shown in the facet table when present. Page chrome is lowercased to
-# match the susarb house style; record CONTENT (names, nucleus text, values,
-# hashes) is left exactly as published.
-SHOWN_FIELDS = ("output", "input", "method", "scaling", "transmit", "engagement", "substrate")
+# The entry is drawn as the tensor itself: the nucleus in the middle and the six
+# facets around it, clockwise from the top. Each of the seven is a button that
+# opens its detail. Without JavaScript all seven details are simply listed.
+SNOWFLAKE = ("identity", "input", "method", "output", "scaling", "transmit")
+GLOSS = {"nucleus": "the judgment itself",
+         "identity": "who struck the record",
+         "input": "what the striker took in before judging",
+         "method": "how the striker reasoned from the input to the judgment",
+         "output": "the fuller conclusion",
+         "scaling": "what follows at scale if the judgment is right",
+         "transmit": "how the record is sent out"}
+# Which things-to-fix and notes belong to which facet; the rest go to the nucleus.
+OWNED = {"identity": r"(^|')identity\b|^ORCID\b|^institution\b|^name mismatch",
+         "input": r"(^|')input\b", "method": r"(^|')method\b",
+         "output": r"(^|')output\b", "scaling": r"(^|')scaling\b",
+         "transmit": r"(^|')transmit(ted)?\b"}
+
+PAGE_JS = """
+document.documentElement.classList.add('js');
+document.querySelectorAll('.tensor').forEach(function(t){
+  var hexes=t.querySelectorAll('.hex'),panels=t.querySelectorAll('.panel');
+  function show(id){
+    hexes.forEach(function(h){h.setAttribute('aria-pressed',h.dataset.panel===id?'true':'false')});
+    panels.forEach(function(p){p.hidden=p.id!==id});
+  }
+  hexes.forEach(function(h){h.addEventListener('click',function(){show(h.dataset.panel)})});
+  show(hexes[0].dataset.panel);
+});
+"""
+
+# Page chrome is lowercased to match the susarb house style; record CONTENT
+# (names, nucleus text, values, hashes) is left exactly as published.
 
 
 def render(model, export_hash):
@@ -721,14 +793,27 @@ def render(model, export_hash):
     def plural(n, word):
         return "%d %s" % (n, word if n == 1 else word + "s")
 
+    def lists(errors, notes):
+        bits = ""
+        if errors:
+            bits += "<ul class=fix>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in errors)
+        if notes:
+            bits += "<ul class=notes>%s</ul>" % "".join("<li>%s</li>" % esc(x) for x in notes)
+        return bits
+
+    def clock(stamp):
+        day, _, time = stamp.rstrip("Z").partition("T")
+        return "%s · %s utc" % (esc(day), esc(time))
+
     out = ["<!doctype html><html lang=en><meta charset=utf-8>"
            "<meta name=viewport content='width=device-width,initial-scale=1'>"
            "<title>judgment protocol registry</title>" + FONT_LINK +
            "<style>" + PAGE_CSS + "</style><main>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
-           "published. no ranking, no scores — an entry that scores another is shown "
-           "beside the entry it links to.</p>"
+           "published. each one is drawn as its tensor: the nucleus in the middle, its six "
+           "facets around it. no ranking, no scores — an entry that scores another is "
+           "shown with the entry it links to.</p>"
            "<p class=run>last read %s, reader %s</p>"
            % (esc(model["generated_at"]), esc(model["reader_version"]))]
 
@@ -759,49 +844,109 @@ def render(model, export_hash):
         for e in mine:
             v = e["parsed"]
             fields = v.get("fields", {})
-            ident = v["identity"]["display"] if v.get("identity") else "identity not readable"
-            nucleus = (fields.get("nucleus") or ["(no nucleus given)"])[0]
-            if e["struck"]:
-                day, _, clock = e["struck"].rstrip("Z").partition("T")
-                when = "struck %s · %s utc" % (esc(day), esc(clock))
-            else:
-                when = "no strike time — not a record"
+            eid = "e%d" % e["id"]
+
+            def first(name):
+                return (fields.get(name) or [None])[0]
+
+            # sort things-to-fix and notes onto the facet they are about
+            errors, notes = list(e["errors"]), list(e["notes"])
+            owned = {}
+            for name in SNOWFLAKE:
+                pat = re.compile(OWNED[name], re.I)
+                owned[name] = ([x for x in errors if pat.search(x)],
+                               [x for x in notes if pat.search(x)])
+                errors = [x for x in errors if not pat.search(x)]
+                notes = [x for x in notes if not pat.search(x)]
+            owned["nucleus"] = (errors, notes)
+
+            values = {name: first(name) for name in SNOWFLAKE + ("nucleus",)}
+            if v.get("identity"):
+                values["identity"] = v["identity"].get("name") or v["identity"]["display"]
+
+            when = ("struck " + clock(e["struck"]) if e["struck"]
+                    else "no strike time — not a record")
             if e["conforming"]:
                 status = "<span class='status ok'>conforming</span>"
             else:
                 status = "<span class='status bad'>%s to fix</span>" % plural(
                     len(e["errors"]), "thing")
-            out.append("<article class=entry><p class=when>%s</p>"
-                       "<p class=nucleus>%s</p><p class=by>%s</p>%s" % (
-                           when, esc(nucleus), esc(ident), status))
-            if e["changed_versions"]:
-                out.append("<ul class=fix><li>the text of this entry changed between reads; "
-                           "%d versions are kept, first seen %s.</li></ul>" % (
-                               e["changed_versions"], esc(e["first_seen"])))
-            if e["errors"]:
-                out.append("<ul class=fix>%s</ul>" % "".join(
-                    "<li>%s</li>" % esc(x) for x in e["errors"]))
-            shown = [(n, fields[n][0]) for n in SHOWN_FIELDS if fields.get(n) and fields[n][0]]
-            if shown:
-                out.append("<dl>%s</dl>" % "".join(
-                    "<dt>%s</dt><dd>%s</dd>" % (esc(n), esc(val)) for n, val in shown))
-            for ln in v.get("links", []):
-                out.append("<p class=rel>%s <a href='%s'>%s</a></p>" % (
-                    esc(ln["relation"]), esc(ln["url"]), esc(short(ln["url"]))))
-            for lb in e["linked_by"]:
-                src = by_hash[lb["hash"]]
-                sv = src["parsed"]
-                method = (sv["fields"].get("method") or ["(none)"])[0]
-                out.append("<p class=rel>%s by %s (<code>%s</code>), method: %s</p>" % (
-                    esc(lb["relation"]),
-                    esc(sv["identity"]["display"] if sv.get("identity") else "?"),
-                    src["hash"][:12], esc(method)))
-            if e["notes"]:
-                out.append("<ul class=notes>%s</ul>" % "".join(
-                    "<li>%s</li>" % esc(x) for x in e["notes"]))
+            out.append("<article class=entry id=%s><div class=head><p class=when>%s</p>%s</div>"
+                       "<div class=tensor><div><div class=flake role=group "
+                       "aria-label='nucleus and six facets'>" % (eid, when, status))
+
+            for slot, name in (("n", "nucleus"),) + tuple(enumerate(SNOWFLAKE)):
+                value = values[name]
+                cls = "hex h%s" % slot
+                if not value:
+                    cls += " gap"
+                if owned[name][0]:
+                    cls += " bad"
+                out.append("<button type=button class='%s' aria-pressed=false "
+                           "data-panel=%s-%s><span class=lab>%s</span>"
+                           "<span class=pre>%s</span></button>" % (
+                               cls, eid, name, name,
+                               esc(value) if value else "missing"))
+            out.append("</div><p class=hint>select any of the seven for its detail</p></div>"
+                       "<div class=panels>")
+
+            for name in ("nucleus",) + SNOWFLAKE:
+                value = values[name]
+                body = ["<div class=panel id=%s-%s><h3>%s</h3><p class=gloss>%s</p>" % (
+                    eid, name, name, GLOSS[name])]
+                if name == "identity" and v.get("identity"):
+                    value = v["identity"]["display"]
+                if value:
+                    body.append("<p class=val>%s</p>" % esc(value))
+                else:
+                    body.append("<p class='val empty'>not given</p>")
+                rows = []
+                if name == "identity" and v.get("identity"):
+                    ident = v["identity"]
+                    if ident.get("orcid"):
+                        rows.append(("orcid", "<a href='https://orcid.org/%s'>%s</a>" % (
+                            esc(ident["orcid"]), esc(ident["orcid"]))))
+                    if ident.get("institution"):
+                        rows.append(("institution", esc(ident["institution"])))
+                if name == "transmit" and v.get("transmitted"):
+                    rows.append(("transmitted", clock(v["transmitted"])))
+                if name == "nucleus":
+                    if e["struck"]:
+                        rows.append(("struck", clock(e["struck"])))
+                    if v.get("transmitted"):
+                        rows.append(("transmitted", clock(v["transmitted"])))
+                    for extra in ("engagement", "substrate", "data"):
+                        if first(extra):
+                            rows.append((extra, esc(first(extra))))
+                    if v.get("seq", 1) > 1:
+                        rows.append(("seq", str(v["seq"])))
+                if rows:
+                    body.append("<dl>%s</dl>" % "".join(
+                        "<dt>%s</dt><dd>%s</dd>" % r for r in rows))
+                if name == "nucleus":
+                    for ln in v.get("links", []):
+                        body.append("<p class=rel>%s <a href='%s'>%s</a></p>" % (
+                            esc(ln["relation"]), esc(ln["url"]), esc(short(ln["url"]))))
+                    for lb in e["linked_by"]:
+                        src = by_hash[lb["hash"]]
+                        sv = src["parsed"]
+                        method = (sv["fields"].get("method") or ["(none)"])[0]
+                        body.append(
+                            "<p class=rel>%s by %s (<a href='#e%d'><code>%s</code></a>), "
+                            "method: %s</p>" % (
+                                esc(lb["relation"]),
+                                esc(sv["identity"]["display"] if sv.get("identity") else "?"),
+                                src["id"], src["hash"][:12], esc(method)))
+                    if e["changed_versions"]:
+                        body.append("<ul class=fix><li>the text of this entry changed between "
+                                    "reads; %d versions are kept, first seen %s.</li></ul>" % (
+                                        e["changed_versions"], esc(e["first_seen"])))
+                body.append(lists(*owned[name]) + "</div>")
+                out.append("".join(body))
+
             address = (" · addressed as <code>%s#%s</code>" % (
                 esc(e["page_url"]), esc(e["fragment"])) if e["fragment"] else "")
-            out.append("<p class=mark>sha-256 <code>%s</code>%s</p>"
+            out.append("</div></div><p class=mark>sha-256 <code>%s</code>%s</p>"
                        "<details><summary>entry text as published</summary><pre>%s</pre>"
                        "</details></article>" % (e["hash"], address, esc(e["text"])))
         if p["entry_set_hash"] and mine:
@@ -813,7 +958,8 @@ def render(model, export_hash):
                "(sha-256 <code>%s</code>) · reader source: "
                "<a href='https://github.com/somewiktadmin/judgment_reader'>"
                "github.com/somewiktadmin/judgment_reader</a>, gnu agpl v3</footer>"
-               "</main></html>" % export_hash)
+               "</main>" % export_hash)
+    out.append("<script>" + PAGE_JS + "</script></html>")
     return "\n".join(out)
 
 

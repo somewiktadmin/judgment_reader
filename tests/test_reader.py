@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -345,6 +346,16 @@ class EndToEnd(unittest.TestCase):
         page = open(os.path.join(self.out, "index.html"), encoding="utf-8").read().lower()
         for word in ("top entries", "reputation", "leaderboard", "rank "):
             self.assertNotIn(word, page)
+
+    def test_every_entry_is_drawn_with_seven_clickable_parts(self):
+        page = open(os.path.join(self.out, "index.html"), encoding="utf-8").read()
+        n = len(self.model["entries"])
+        self.assertEqual(page.count("<button type=button class='hex "), 7 * n)
+        self.assertEqual(page.count("<div class=panel id="), 7 * n)
+        for name in ("nucleus", "identity", "input", "method", "output", "scaling", "transmit"):
+            self.assertEqual(page.count("<span class=lab>%s</span>" % name), n)
+        for target in re.findall(r"data-panel=(\S+?)>", page):
+            self.assertIn("<div class=panel id=%s>" % target, page)
 
     def test_second_run_is_idempotent_on_unchanged_pages(self):
         n = len(self.model["entries"])
