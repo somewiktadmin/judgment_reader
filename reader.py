@@ -32,7 +32,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.3.01"
+READER_VERSION = "0.3.02"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -112,10 +112,23 @@ def looks_like_html(body_text, content_type):
     return "<html" in head or "<body" in head or "<p>" in head or "<div" in head
 
 
+CONTROL_REF = re.compile(r"&#(?:[xX]([0-9a-fA-F]{1,2})|([0-9]{1,2}));")
+
+
+def _control_char(m):
+    n = int(m.group(1), 16) if m.group(1) else int(m.group(2))
+    return chr(n) if n in (11, 12) or 14 <= n <= 31 or 1 <= n <= 8 else m.group(0)
+
+
 def to_text(body, content_type=None):
     text = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else body
     if looks_like_html(text, content_type):
         parser = _TextExtractor()
+        # Python's HTML parser throws away a numeric reference to a control
+        # character such as &#11; (vertical tab), where a browser keeps the
+        # character. Blogger writes a pasted vertical tab exactly that way, so
+        # put the character in before parsing and lose nothing the page has.
+        text = CONTROL_REF.sub(_control_char, text)
         parser.feed(text)
         parser.close()
         text = "".join(parser.out)

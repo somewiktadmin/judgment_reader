@@ -68,6 +68,12 @@ class Platforms(unittest.TestCase):
         for name in sorted(set(LAYOUTS) - {CURLED}):
             self.assertEqual(reader.entry_hash(self.read(name)["raw"]), VECTOR, name)
 
+    def test_blogger_keeps_a_vertical_tab_as_a_reference(self):
+        # seen live on blogspot.com, 2 December 2026: a pasted vertical tab is
+        # served as &#11; and must come through as the character itself
+        page = "<body><div class='BLOG_html_snippet'><pre>a: paced it off...&#11; then&#xB;&#9;&#65;</pre></div></body>"
+        self.assertIn("off...\x0b then\x0b\tA", reader.to_text(page.encode("utf-8"), "text/html"))
+
     def test_curly_quote_changes_the_hash(self):
         self.assertNotEqual(reader.entry_hash(self.read(CURLED)["raw"]), VECTOR)
 
