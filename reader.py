@@ -401,6 +401,10 @@ def validate(raw, kind="page", terminated=True, notes_in=None, participant=None,
                 "break between them. put each field on its own line. on a web page, wrap the "
                 "entry in <pre> and </pre>, or end each line with <br>" % (
                     ", ".join("'%s:'" % n for n in inside), name.lower()))
+            if name in fields:   # keep the swallowing field's own value, so it is judged fairly
+                cut = min(re.search(r"(?<![A-Za-z])%s:(\s|$)" % n, values[0], re.I).start()
+                          for n in inside)
+                fields[name][0] = values[0][:cut].strip()
             break
 
     for name in REQUIRED:
