@@ -24,7 +24,7 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 - Identity: `Name+ORCID` (format and checksum checked), `key (institution: X)`, `anonymous (institution: X)`.
 - Hash: SHA-256 of the text between the markers, markers excluded, LF line endings, edges trimmed.
 - Non-conforming entries are kept and shown with the reasons. A changed entry keeps both versions. A failed fetch keeps everything already stored.
-- The registry page draws each entry as page 1 of the chart pack draws the record: a hexagon in outline, the nucleus in a circle at its center, and the six facets named outside the six sides (identity on the upper left, then input, method, output, scaling and transmit clockwise). Black and white only. All seven are buttons that open their detail; things to fix and notes are shown on the part they belong to. Without JavaScript the seven details are listed in full.
+- The registry page draws each entry as page 1 of the chart pack draws the record: a hexagon in outline, the nucleus in a circle at its center, and the six facets named outside the six sides (the hexagon stands on a point, like the tensor symbol; identity is the upper-left slope, and input, method, output, scaling and transmit follow clockwise). Black and white only. All seven are buttons that open their detail; things to fix and notes are shown on the part they belong to. Without JavaScript the seven details are listed in full.
 - Output has no ranking and no scores. An entry that links to another is shown beside the target with its method line.
 
 - The tensor symbol, the mark of the page and the series, heads the registry page and is its tab icon. The reader writes it as `symbol.svg` (red on clear) and `favicon.svg` (white on red).

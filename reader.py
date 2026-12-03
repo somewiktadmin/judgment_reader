@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.05"
+READER_VERSION = "0.2.06"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -742,13 +742,16 @@ footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color
 # The entry is drawn as page 1 of the chart pack draws the record ("One price,
 # one record"): a hexagon in outline, the nucleus in a circle at its center, and
 # the six facets named outside its six sides, identity on the upper left and the
-# rest clockwise. Black and white only. Each of the seven is a button that opens
+# rest clockwise. The hexagon stands on a point. Black and white only. Each of the seven is a button that opens
 # its detail. Without JavaScript all seven details are simply listed.
 FACET_RING = ("identity", "input", "method", "output", "scaling", "transmit")
-RING_ANGLES = (210, 270, 330, 30, 90, 150)   # degrees, y down; 270 is the top side
+# The hexagon stands on a point, to match the tensor symbol (Greg, 2 December
+# 2026, chart pack V1.3; this replaces the flat-topped drawing). The anchor is
+# identity on the upper-left slope; the other five follow clockwise from it.
+RING_ANGLES = (240, 300, 0, 60, 120, 180)   # middle of each side, degrees, y down
 # where each facet's name is written: text-anchor, x, y of the name's baseline
-RING_TEXT = (("end", -190, -100), ("middle", 0, -243), ("start", 190, -100),
-             ("start", 190, 91), ("middle", 0, 229), ("end", -190, 91))
+RING_TEXT = (("end", -120, -196), ("start", 120, -196), ("start", 206, -12),
+             ("start", 120, 187), ("end", -120, 187), ("end", -206, -12))
 GLOSS = {"nucleus": "the judgment itself",
          "identity": "who made the judgment",
          "input": "what they looked at",
@@ -756,6 +759,8 @@ GLOSS = {"nucleus": "the judgment itself",
          "output": "what they concluded",
          "scaling": "what follows at scale",
          "transmit": "who may read the record"}
+# glosses beside the two upright sides are written on two lines, as the chart does
+GLOSS_LINES = {"method": ("how they", "reasoned"), "transmit": ("who may read", "the record")}
 # Which things-to-fix and notes belong to which facet; the rest go to the nucleus.
 # The two times, struck and transmitted, belong to transmit.
 OWNED = {"identity": r"(^|')identity\b|^ORCID\b|^institution\b|^name mismatch",
@@ -914,7 +919,7 @@ def render(model, export_hash):
                 status = "<span class='status bad'>%s to fix</span>" % plural(
                     len(e["errors"]), "thing")
             out.append("<article class=entry id=%s><div class=head><p class=when>%s</p>%s</div>"
-                       "<div class=tensor><div><svg class=gem viewBox='-420 -282 840 566' "
+                       "<div class=tensor><div><svg class=gem viewBox='-420 -240 840 484' "
                        "role=group aria-label='nucleus and six facets'>" % (eid, when, status))
 
             def corner(d):
@@ -929,20 +934,26 @@ def render(model, export_hash):
                 return "<tspan class=dot dy=-6> \u25cf</tspan>" if owned[name][0] else ""
 
             out.append("<polygon class=rim points='%s'/>" % " ".join(
-                corner(d) for d in range(0, 360, 60)))
+                corner(d) for d in range(30, 390, 60)))
             for name, deg, (anchor, x, y) in zip(FACET_RING, RING_ANGLES, RING_TEXT):
-                left = {"end": x - 232, "middle": x - 150, "start": x - 4}[anchor]
+                # the clickable box round the name reaches in to meet the hexagon
+                left = x - 232 if anchor == "end" else x - 34
+                top = y - 50 if y > 100 else y - 30
+                tall = 76 if abs(y) < 100 else 96
                 a, b = corner(deg - 30).split(","), corner(deg + 30).split(",")
                 out.append(
                     "%s<polygon class=hit points='0,0 %s %s'/>"
-                    "<rect class=hit x=%d y=%d width=%d height=76 />"
+                    "<rect class=hit x=%d y=%d width=266 height=%d />"
                     "<line class=side x1=%s y1=%s x2=%s y2=%s />"
                     "<text class=lab text-anchor=%s x=%d y=%d>%s%s</text>"
-                    "<text class=pre text-anchor=%s x=%d y=%d>%s</text></g>" % (
+                    "%s</g>" % (
                         opener(name, "facet"), corner(deg - 30), corner(deg + 30),
-                        left, y - 30, 300 if anchor == "middle" else 236,
+                        left, top, tall,
                         a[0], a[1], b[0], b[1],
-                        anchor, x, y, name.capitalize(), dot(name), anchor, x, y + 34, GLOSS[name]))
+                        anchor, x, y, name.capitalize(), dot(name),
+                        "".join("<text class=pre text-anchor=%s x=%d y=%d>%s</text>" % (
+                            anchor, x, y + 34 + 24 * i, line)
+                            for i, line in enumerate(GLOSS_LINES.get(name, (GLOSS[name],))))))
             wrapped = textwrap.wrap(values["nucleus"] or "not given", 16, max_lines=3,
                                     placeholder="\u2026", break_long_words=True)
             top = -2 - 9 * (len(wrapped) - 1)

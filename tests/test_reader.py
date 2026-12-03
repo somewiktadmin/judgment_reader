@@ -348,9 +348,9 @@ class EndToEnd(unittest.TestCase):
             self.assertNotIn(word, page)
 
     def test_every_entry_is_drawn_with_seven_clickable_parts(self):
-        # identity is the upper-left side; the rest follow clockwise
+        # identity is the upper-left slope of a point-up hexagon; the rest follow clockwise
         self.assertEqual(reader.FACET_RING[0], "identity")
-        self.assertEqual(reader.RING_ANGLES[0], 210)
+        self.assertEqual(reader.RING_ANGLES[0], 240)
         page = open(os.path.join(self.out, "index.html"), encoding="utf-8").read()
         n = len(self.model["entries"])
         self.assertEqual(page.count("<g class='part "), 7 * n)
