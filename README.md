@@ -7,6 +7,7 @@ Python 3, standard library only. Fetches each approved participant's page, extra
     python3 reader.py demo                      # builds demo_site/ from built-in sample pages
     python3 -m unittest discover -s tests       # offline tests
     python3 reader.py run --participants participants.json --db store.sqlite --out site
+    python3 reader.py check https://example.org/judgmentprotocol entry.txt   # does my paste match?
 
 Upload the contents of `site/` (index.html, export.json, export.json.sha256) to any static host. Run daily from cron or a scheduled GitHub Actions workflow.
 

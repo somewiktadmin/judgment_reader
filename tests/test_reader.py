@@ -454,5 +454,37 @@ class StoreWipe(unittest.TestCase):
         self.assertEqual(con.execute("SELECT COUNT(*) FROM entries").fetchone()[0], 1)
 
 
+
+class CheckPaste(unittest.TestCase):
+    ENTRY = "#JudgmentTensor\r\n" + HashRule.TEXT.replace("\n", "\r\n") + "\r\n#JudgmentTensorEnd\r\n"
+
+    def page(self, text):
+        body = ("<html><body><p>%s</p></body></html>" % text.replace("\n", "<br>")).encode("utf-8")
+        return lambda url: (200, "text/html", body, None)
+
+    def test_match(self):
+        ok, lines = reader.check_paste("https://x.example/p", self.ENTRY,
+                                       self.page("#JudgmentTensor\n" + HashRule.TEXT + "\n#JudgmentTensorEnd"))
+        self.assertTrue(ok)
+        self.assertIn("the hashes match", lines)
+
+    def test_difference_is_named(self):
+        curled = HashRule.TEXT.replace("company's", "company\u2019s")
+        ok, lines = reader.check_paste("https://x.example/p", self.ENTRY,
+                                       self.page("#JudgmentTensor\n" + curled + "\n#JudgmentTensorEnd"))
+        self.assertIs(ok, False)
+        report = "\n".join(lines)
+        self.assertIn("line 6 (method)", report)
+        self.assertIn("U+0027 APOSTROPHE", report)
+        self.assertIn("U+2019 RIGHT SINGLE QUOTATION MARK", report)
+
+    def test_unreadable_page_and_empty_page(self):
+        ok, lines = reader.check_paste("https://x.example/p", self.ENTRY,
+                                       lambda url: (None, None, None, "timeout"))
+        self.assertIsNone(ok)
+        ok, lines = reader.check_paste("https://x.example/p", self.ENTRY, self.page("nothing here"))
+        self.assertIsNone(ok)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -32,7 +32,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.3.00"
+READER_VERSION = "0.3.01"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -1077,6 +1077,52 @@ def render(model, export_hash):
     return "\n".join(out)
 
 
+# check a paste 
+
+def _char(c):
+    """A character named so that look-alikes can be told apart."""
+    try:
+        name = unicodedata.name(c)
+    except ValueError:
+        name = {"\n": "LINE FEED", "\t": "TAB", "\x0b": "VERTICAL TAB", "\x0c": "FORM FEED",
+                "\r": "CARRIAGE RETURN", "\x85": "NEXT LINE"}.get(c, "CONTROL CHARACTER")
+    return "U+%04X %s" % (ord(c), name)
+
+
+def check_paste(url, entry_text, fetcher=fetch):
+    """Compare an entry, as written, with what a page shows. Returns
+    (matches, lines): matches is True, False, or None when nothing could be read."""
+    mine = extract(entry_text)[0]
+    want_raw = mine[0]["raw"] if mine else entry_text
+    want, want_hash = normalize(want_raw), entry_hash(want_raw)
+    lines = ["your entry   sha-256 %s" % want_hash]
+    status, ctype, body, err = fetcher(url)
+    if err or body is None or (status and status >= 400):
+        return None, lines + ["the page could not be read: %s" % (err or "HTTP %s" % status)]
+    found, _ = extract(to_text(body, ctype))
+    if not found:
+        return None, lines + ["the page was read and no entry was found on it"]
+    for e in found:
+        if entry_hash(e["raw"]) == want_hash:
+            return True, lines + ["on the page  sha-256 %s" % want_hash, "the hashes match"]
+    got = max((normalize(e["raw"]) for e in found),
+              key=lambda t: difflib.SequenceMatcher(None, want, t, autojunk=False).ratio())
+    lines.append("on the page  sha-256 %s" % hashlib.sha256(got.encode("utf-8")).hexdigest())
+    lines.append("the hashes differ. every place the two texts differ, after section 8:")
+    ops = [op for op in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes()
+           if op[0] != "equal"]
+    for tag, a0, a1, b0, b1 in ops[:40]:
+        line_no = want.count("\n", 0, a0) + 1
+        field = want.split("\n")[line_no - 1].split(":")[0][:20]
+        lines.append("  line %d (%s): yours %s  ->  page %s" % (
+            line_no, field,
+            " + ".join(_char(c) for c in want[a0:a1][:6]) or "(nothing)",
+            " + ".join(_char(c) for c in got[b0:b1][:6]) or "(nothing)"))
+    if len(ops) > 40:
+        lines.append("  and %d more" % (len(ops) - 40))
+    return False, lines
+
+
 # cli 
 
 def main(argv=None):
@@ -1090,6 +1136,9 @@ def main(argv=None):
     r.add_argument("--no-orcid-lookup", action="store_true",
                    help="do not ask orcid.org for names")
     sub.add_parser("demo", help="build a sample site from built-in sample pages")
+    c = sub.add_parser("check", help="compare an entry file with what a page shows")
+    c.add_argument("url", help="the page address")
+    c.add_argument("entry", help="a text file holding the entry, with or without its markers")
     args = ap.parse_args(argv)
     if args.cmd == "run":
         with open(args.participants, encoding="utf-8") as f:
@@ -1099,6 +1148,11 @@ def main(argv=None):
                             orcid_lookup=None if args.no_orcid_lookup else orcid_name)
         print("participants: %d, entries: %d, export sha256: %s" % (
             len(model["participants"]), len(model["entries"]), digest))
+    elif args.cmd == "check":
+        with open(args.entry, encoding="utf-8", newline="") as f:
+            matches, lines = check_paste(args.url, f.read())
+        print("\n".join(lines))
+        return 0 if matches else 1
     else:
         import demo
         demo.build()
