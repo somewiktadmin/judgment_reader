@@ -8,7 +8,7 @@ on:
   workflow_dispatch:         # lets you start a run by hand from the Actions tab
   push:
     branches: [main]
-    paths: [participants.json, reader.py, .github/workflows/registry.yml]
+    paths: [participants.json, reader.py, "mark/**", .github/workflows/registry.yml]
 
 permissions:
   contents: write    # to save store.sqlite on the registry-data branch

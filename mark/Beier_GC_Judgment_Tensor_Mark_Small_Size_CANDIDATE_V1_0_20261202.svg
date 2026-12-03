@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-label="Judgment Tensor mark, small size">
+<g fill="none" stroke="#e3120b" stroke-linecap="butt">
+<polygon points="600.00,215.00 266.58,407.50 266.58,792.50 600.00,985.00 933.42,792.50 933.42,407.50" stroke-width="70" stroke-linejoin="miter"/>
+<line x1="729.90" y1="525.00" x2="846.82" y2="457.50" stroke-width="52"/>
+<line x1="600.00" y1="450.00" x2="600.00" y2="315.00" stroke-width="52"/>
+<line x1="470.10" y1="525.00" x2="353.18" y2="457.50" stroke-width="52"/>
+<line x1="470.10" y1="675.00" x2="353.18" y2="742.50" stroke-width="52"/>
+<line x1="600.00" y1="750.00" x2="600.00" y2="885.00" stroke-width="52"/>
+<line x1="729.90" y1="675.00" x2="846.82" y2="742.50" stroke-width="52"/>
+</g><circle cx="600" cy="600" r="88" fill="#e3120b"/></svg>

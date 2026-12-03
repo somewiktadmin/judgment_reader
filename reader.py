@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.06"
+READER_VERSION = "0.2.07"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -656,9 +656,9 @@ def publish(con, out_dir, stamp):
     with open(os.path.join(out_dir, "export.json.sha256"), "w") as f:
         f.write("%s  export.json\n" % digest)
     with open(os.path.join(out_dir, "symbol.svg"), "w", encoding="utf-8") as f:
-        f.write(symbol_svg())
+        f.write(mark(MARK_RED))
     with open(os.path.join(out_dir, "favicon.svg"), "w", encoding="utf-8") as f:
-        f.write(symbol_svg(ink="#ffffff", ground=SYMBOL_RED))
+        f.write(mark(MARK_WHITE_ON_RED))
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(render(model, digest))
     return model, digest
@@ -789,26 +789,16 @@ document.querySelectorAll('.tensor').forEach(function(t){
 # (names, nucleus text, values, hashes) is left exactly as published.
 
 
-SYMBOL_RED = "#e3120b"
+MARK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mark")
+MARK_RED = "Beier_GC_Judgment_Tensor_Mark_Red_V1_0_20261202.svg"
+MARK_WHITE_ON_RED = "Beier_GC_Judgment_Tensor_Mark_White_On_Red_V1_0_20261202.svg"
 
 
-def symbol_svg(ink=SYMBOL_RED, ground=None, size=None):
-    """The tensor symbol, the mark of the page and the series: a hexagon standing
-    on a point, a disc at its center and eighteen rays, the six toward the
-    corners longer. Traced from the artwork supplied on 2 December 2026."""
-    P = lambda r, d: "%.1f,%.1f" % (600 + r * math.cos(math.radians(d)),
-                                    600 - r * math.sin(math.radians(d)))
-    rays = "".join(
-        "<path d='M%s L%s' stroke-width='%d'/>" % (
-            P(88, d), P(303 if d % 60 == 30 else 217, d), 18 if d % 60 == 30 else 14)
-        for d in range(10, 360, 20))
-    return ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200'%s "
-            "role='img' aria-label='tensor symbol'>%s"
-            "<g fill='none' stroke='%s'><path d='M%s Z' stroke-width='44'/>%s</g>"
-            "<circle cx='600' cy='600' r='55' fill='%s'/></svg>" % (
-                " width='%d' height='%d'" % (size, size) if size else "",
-                "<rect width='1200' height='1200' fill='%s'/>" % ground if ground else "",
-                ink, " L".join(P(398, d) for d in range(30, 390, 60)), rays, ink))
+def mark(name):
+    """The Judgment Tensor mark, read from Greg's own vector files in mark/.
+    Design bible V1.2: the mark comes from the files, unchanged, never redrawn."""
+    with open(os.path.join(MARK_DIR, name), encoding="utf-8") as f:
+        return f.read().strip()
 
 
 PRICE = re.compile(r"[$\u20ac\u00a3\u00a5]\s?\d+(?:,\d{3})*(?:\.\d+)?")
@@ -855,7 +845,7 @@ def render(model, export_hash):
            "<title>judgment protocol registry</title>"
            "<link rel=icon type='image/svg+xml' href=favicon.svg>"
            "<style>" + PAGE_CSS + "</style><main>"
-           "<div class=mark-top>" + symbol_svg() + "</div>"
+           "<div class=mark-top>" + mark(MARK_RED) + "</div>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
            "published. each one is drawn as its record: the nucleus in the middle, a facet "

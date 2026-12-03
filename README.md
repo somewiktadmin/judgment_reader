@@ -27,7 +27,7 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 - The registry page draws each entry as page 1 of the chart pack draws the record: a hexagon in outline, the nucleus in a circle at its center, and the six facets named outside the six sides (the hexagon stands on a point, like the tensor symbol; identity is the upper-left slope, and input, method, output, scaling and transmit follow clockwise). Black and white only. All seven are buttons that open their detail; things to fix and notes are shown on the part they belong to. Without JavaScript the seven details are listed in full.
 - Output has no ranking and no scores. An entry that links to another is shown beside the target with its method line.
 
-- The tensor symbol, the mark of the page and the series, heads the registry page and is its tab icon. The reader writes it as `symbol.svg` (red on clear) and `favicon.svg` (white on red).
+- The tensor symbol, the mark of the page and the series, heads the registry page and is its tab icon. It is Greg's own artwork, kept unchanged in `mark/` (six vector files); the reader copies the red one to `symbol.svg` and the white-on-red one to `favicon.svg`.
 
 ## Known limits of v0.1
 
