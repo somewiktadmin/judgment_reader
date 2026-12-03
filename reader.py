@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.01"
+READER_VERSION = "0.2.02"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -661,16 +661,16 @@ def publish(con, out_dir, stamp):
 
 
 PAGE_CSS = """
-:root{--bg:#ffffff;--fg:#272727;--soft:#6b6b6b;--line:#e6e6e6;--panel:#f6f6f6;--accent:#f0523d;
---edge:#d9d9d9;--core:#d63c28;--oncore:#ffffff;--tint:#fdeeeb}
-@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#9a9a9a;
---line:#2e2e2e;--panel:#1c1c1c;--accent:#ff6a52;--edge:#3a3a3a;--core:#ff6a52;--oncore:#121212;
---tint:#2b1a17}}
+:root{--bg:#ffffff;--fg:#1f1f1f;--soft:#6b6b6b;--line:#e2e2e2;--panel:#f2f2f2;--accent:#1f1f1f;
+--edge:#d9d9d9;--core:#1f1f1f;--oncore:#ffffff;--tint:#d6d6d6}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#a0a0a0;
+--line:#2e2e2e;--panel:#232323;--accent:#ededed;--edge:#3a3a3a;--core:#ededed;--oncore:#121212;
+--tint:#474747}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.65 "Poppins",-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:66rem;margin:0 auto;padding:3rem 1.25rem 5rem}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}a:hover{text-decoration-thickness:2px}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
 h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
@@ -695,15 +695,18 @@ font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
 .part{cursor:pointer;outline:0}
 .facet polygon{fill:var(--panel);stroke:var(--bg);stroke-width:3;stroke-linejoin:round;transition:fill .15s}
 .facet:hover polygon,.facet[aria-pressed=true] polygon{fill:var(--tint)}
-.facet[aria-pressed=true] .lab{fill:var(--accent)}
+.facet[aria-pressed=true] .lab{text-decoration:underline}
 .rim{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;pointer-events:none}
-.core circle{fill:var(--core);stroke:var(--bg);stroke-width:5;transition:stroke .15s}
-.core:hover circle,.core[aria-pressed=true] circle{stroke:var(--fg);stroke-width:3}
+.core .hit{fill:transparent;stroke:none}
+.core .disc{fill:var(--core);stroke:var(--bg);stroke-width:5;transition:stroke-width .15s}
+.core:hover .disc,.core[aria-pressed=true] .disc{stroke-width:9}
+.core:hover .ring,.core[aria-pressed=true] .ring{opacity:1}
+.core .ring{fill:none;stroke:var(--fg);stroke-width:2;opacity:0;pointer-events:none;transition:opacity .15s}
 .part:focus-visible polygon{stroke:var(--accent);stroke-width:4}
-.part:focus-visible circle{stroke:var(--fg);stroke-width:5}
+.part:focus-visible .ring{opacity:1;stroke-width:3}
 .gem .lab{font-size:15px;font-weight:600;letter-spacing:.03em;fill:var(--fg)}
 .gem .pre{font-size:11.5px;fill:var(--soft)}
-.gem .gap .pre,.gem .dot{fill:var(--accent)}
+.gem .gap .pre{font-style:italic}.gem .dot{fill:var(--fg)}
 .gem .dot{font-size:9px}
 .gem .core .lab{font-size:12px;fill:var(--oncore);opacity:.85}
 .gem .core .pre{font-size:13px;font-weight:600;fill:var(--oncore)}
@@ -716,7 +719,7 @@ h3{margin:0;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--ac
 .val{margin:.6rem 0 0;font-size:1.15rem;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
 .val.empty{color:var(--soft);font-weight:400;font-style:italic}
 ul{margin:.7rem 0 0;padding-left:1.15rem}
-.fix{color:var(--accent)}.notes{color:var(--soft);font-size:.9rem}
+.fix{font-weight:600}.notes{color:var(--soft);font-size:.9rem}
 dl{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.15rem 1rem;margin:.8rem 0 0}
 dt{color:var(--soft);font-size:.9rem}dd{margin:0;overflow-wrap:anywhere}
 .rel{margin:.7rem 0 0;font-size:.92rem;color:var(--soft)}
@@ -729,7 +732,7 @@ background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,mon
 footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
 @media(max-width:820px){.tensor{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
-@media(prefers-reduced-motion:reduce){.facet polygon,.core circle{transition:none}}
+@media(prefers-reduced-motion:reduce){.facet polygon,.core .disc,.core .ring{transition:none}}
 """
 
 FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
@@ -899,7 +902,7 @@ def render(model, export_hash):
             wrapped = textwrap.wrap(values["nucleus"] or "missing", 16, max_lines=3,
                                     placeholder="\u2026", break_long_words=True)
             top = 4 - 8 * (len(wrapped) - 1)
-            out.append(part("nucleus", "core", "<circle r=72 />",
+            out.append(part("nucleus", "core", "<circle class=hit r=98 /><circle class=ring r=82 /><circle class=disc r=72 />",
                             [("lab", 0, top - 20, "nucleus")] +
                             [("pre", 0, top + 16 * i, line) for i, line in enumerate(wrapped)]))
             out.append("</svg><p class=hint>select the nucleus or any facet for its detail</p>"
@@ -929,6 +932,8 @@ def render(model, export_hash):
                     if v.get("transmitted"):
                         rows.append(("transmitted", clock(v["transmitted"])))
                 if name == "nucleus":
+                    if e["struck"]:
+                        rows.append(("struck", clock(e["struck"])))
                     for extra in ("engagement", "substrate", "data"):
                         if first(extra):
                             rows.append((extra, esc(first(extra))))
