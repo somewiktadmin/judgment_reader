@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.03"
+READER_VERSION = "0.2.04"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -661,8 +661,8 @@ def publish(con, out_dir, stamp):
 
 
 PAGE_CSS = """
-:root{--bg:#ffffff;--fg:#1f1f1f;--soft:#6b6b6b;--line:#e2e2e2;--panel:#f2f2f2;--accent:#1f1f1f;
---edge:#d9d9d9;--core:#1f1f1f;--oncore:#ffffff;--tint:#d6d6d6}
+:root{--bg:#ffffff;--fg:#1d1d1f;--soft:#6e6e73;--line:#e2e2e2;--panel:#f2f2f2;--accent:#1d1d1f;
+--edge:#d9d9d9;--core:#1d1d1f;--oncore:#ffffff;--tint:#d6d6d6}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#a0a0a0;
 --line:#2e2e2e;--panel:#232323;--accent:#ededed;--edge:#3a3a3a;--core:#ededed;--oncore:#121212;
 --tint:#474747}}
@@ -694,19 +694,20 @@ font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
 .gem text{pointer-events:none}
 .part{cursor:pointer;outline:0}
 .hit{fill:transparent;stroke:none}
-.rim{fill:none;stroke:var(--fg);stroke-width:4;pointer-events:none}
-.side{stroke:var(--fg);stroke-width:10;stroke-linecap:round;opacity:0;pointer-events:none;transition:opacity .15s}
+.rim{fill:none;stroke:var(--fg);stroke-width:4;stroke-linejoin:round;pointer-events:none}
+.side{stroke:var(--fg);stroke-width:10.4;stroke-linecap:butt;opacity:0;pointer-events:none;transition:opacity .15s}
 .facet[aria-pressed=true] .side{opacity:1}
 .facet:focus-visible .side{opacity:.45}
 .facet:hover .lab,.facet:focus-visible .lab,.facet[aria-pressed=true] .lab{text-decoration:underline}
 .gem .lab{font-size:25px;font-weight:600;fill:var(--fg)}
 .gem .pre{font-size:17px;fill:var(--soft)}
 .gem .dot{font-size:.5em}
-.disc{fill:var(--bg);stroke:var(--fg);stroke-width:2.5;transition:stroke-width .15s}
-.core:hover .disc,.core:focus-visible .disc,.core[aria-pressed=true] .disc{stroke-width:6}
+.disc{fill:var(--bg);stroke:var(--fg);stroke-width:1.8;transition:stroke-width .15s}
+.core:hover .disc,.core:focus-visible .disc,.core[aria-pressed=true] .disc{stroke-width:4.7}
 .gem .core .lab{font-size:15px}
 .gem .core .pre{font-size:13px}
 .gem .core .big{font-size:34px}
+.gem .core .thing{font-size:17px;fill:var(--soft)}
 @media(max-width:560px){.gem .lab{font-size:29px}.gem .pre{font-size:19px}
 .gem .core .lab{font-size:16px}.gem .core .pre{font-size:14px}}
 .panel{padding:1.1rem 1.25rem 1.2rem;background:var(--panel);border-left:3px solid var(--accent);
@@ -778,6 +779,23 @@ document.querySelectorAll('.tensor').forEach(function(t){
 # (names, nucleus text, values, hashes) is left exactly as published.
 
 
+PRICE = re.compile(r"[$\u20ac\u00a3\u00a5]\s?\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+def nucleus_price(text):
+    """Split a nucleus line into (thing, price) for the drawing, e.g.
+    '100 IBM at $180, a buy.' -> ('100 IBM', '$180'). Returns ('', '') when the
+    line has no price or does not open with a short quantity-and-thing; the
+    drawing then shows the line itself. Display only: the record is untouched."""
+    m = PRICE.search(text)
+    if not m or len(m.group(0)) > 9:
+        return "", ""
+    thing = re.sub(r"(?i)[\s,:@]*\b(at|for|@)?\s*$", "", text[:m.start()]).strip()
+    if len(thing) > 16:
+        return "", ""
+    return thing, m.group(0).replace(" ", "")
+
+
 def render(model, export_hash):
     esc = html.escape
     by_hash = {e["hash"]: e for e in model["entries"]}
@@ -807,7 +825,7 @@ def render(model, export_hash):
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
            "published. each one is drawn as its record: the nucleus in the middle, a facet "
-           "on each of the six sides. no ranking, no scores — an entry that scores another is "
+           "on each of the six sides. no ranking, no scores. an entry that scores another is "
            "shown with the entry it links to.</p>"
            "<p class=run>last read %s, reader %s</p>"
            % (esc(model["generated_at"]), esc(model["reader_version"]))]
@@ -860,7 +878,7 @@ def render(model, export_hash):
                 values["identity"] = v["identity"].get("name") or v["identity"]["display"]
 
             when = ("struck " + clock(e["struck"]) if e["struck"]
-                    else "no strike time — not a record")
+                    else "no strike time, so not a record")
             if e["conforming"]:
                 status = "<span class='status ok'>conforming</span>"
             else:
@@ -895,19 +913,23 @@ def render(model, export_hash):
                         opener(name, "facet"), corner(deg - 30), corner(deg + 30),
                         left, y - 30, 300 if anchor == "middle" else 236,
                         a[0], a[1], b[0], b[1],
-                        anchor, x, y, name, dot(name), anchor, x, y + 34, GLOSS[name]))
+                        anchor, x, y, name.capitalize(), dot(name), anchor, x, y + 34, GLOSS[name]))
             wrapped = textwrap.wrap(values["nucleus"] or "not given", 16, max_lines=3,
                                     placeholder="\u2026", break_long_words=True)
             top = -2 - 9 * (len(wrapped) - 1)
+            thing, price = nucleus_price(values["nucleus"] or "")
+            if price:   # as the chart draws it: the thing above, the price large
+                inner = ("<text class='pre thing' text-anchor=middle x=0 y=-26>%s</text>"
+                         "<text class='lab big' text-anchor=middle x=0 y=14>%s</text>" % (
+                             esc(thing), esc(price)))
+            else:
+                inner = "".join("<text class=lab text-anchor=middle x=0 y=%d>%s</text>" % (
+                    top + 19 * i, esc(line)) for i, line in enumerate(wrapped))
             out.append(
-                "%s<circle class=hit r=104 /><circle class=disc r=82 />%s"
-                "<text class=pre text-anchor=middle x=0 y=58>the nucleus%s</text></g>" % (
+                "%s<circle class=hit r=104 /><circle class=disc r=80 />%s"
+                "<text class=pre text-anchor=middle x=0 y=58>the Nucleus%s</text></g>" % (
                     opener("nucleus", "core"),
-                    # a nucleus short enough to be a bare price is written large, as in the chart
-                    "<text class='lab big' text-anchor=middle x=0 y=10>%s</text>" % esc(wrapped[0])
-                    if len(wrapped) == 1 and len(wrapped[0]) <= 8 else
-                    "".join("<text class=lab text-anchor=middle x=0 y=%d>%s</text>" % (
-                        top + 19 * i, esc(line)) for i, line in enumerate(wrapped)),
+                    inner,
                     dot("nucleus")))
             out.append("</svg><p class=hint>select the nucleus or any facet for its detail</p>"
                        "</div><div class=panels>")
@@ -931,8 +953,6 @@ def render(model, export_hash):
                     if ident.get("institution"):
                         rows.append(("institution", esc(ident["institution"])))
                 if name == "transmit":
-                    if e["struck"]:
-                        rows.append(("struck", clock(e["struck"])))
                     if v.get("transmitted"):
                         rows.append(("transmitted", clock(v["transmitted"])))
                 if name == "nucleus":

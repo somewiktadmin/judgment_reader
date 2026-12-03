@@ -360,6 +360,17 @@ class EndToEnd(unittest.TestCase):
         for target in re.findall(r"data-panel=(e\d+-\w+)>", page):
             self.assertIn("<div class=panel id=%s>" % target, page)
 
+    def test_nucleus_price_for_the_drawing(self):
+        self.assertEqual(reader.nucleus_price("100 IBM at $180, a buy."), ("100 IBM", "$180"))
+        self.assertEqual(reader.nucleus_price("100 IBM $180, a buy."), ("100 IBM", "$180"))
+        self.assertEqual(reader.nucleus_price("A record with no price in it."), ("", ""))
+        self.assertEqual(reader.nucleus_price(
+            "EXAMPLE Corp shares down about 20 percent, from $50 to $40."), ("", ""))
+
+    def test_no_em_dashes_on_the_page(self):
+        page = open(os.path.join(self.out, "index.html"), encoding="utf-8").read()
+        self.assertNotIn("\u2014", page)
+
     def test_second_run_is_idempotent_on_unchanged_pages(self):
         n = len(self.model["entries"])
         db = os.path.join(self.out, "demo.sqlite")

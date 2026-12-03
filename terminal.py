@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Judgment Terminal v0 — the smallest terminal.
+"""Judgment Terminal v0, the smallest terminal.
 
 Helps one person write one conformant entry under the Judgment Protocol v2.0
 and publish it on their own site. Runs on the user's machine. Stores nothing
@@ -31,7 +31,7 @@ OPTIONAL_SINGLE = ("engagement", "substrate", "data")
 PROMPT_HELP = {
     "nucleus": "the judgment itself, in one line (a price where there is one)",
     "identity": "Name+ORCID, or  key (institution: X), or  anonymous (institution: X)",
-    "input": "what you took in — the evidence read before judging",
+    "input": "what you took in: the evidence read before judging",
     "method": "how you reasoned from the input to the judgment",
     "scaling": "what follows at scale if the judgment is right",
     "transmit": "disposition: public / private / group: <name> / delayed-public: <date or duration>",
@@ -139,7 +139,7 @@ def ask(name, required=False):
 
 
 def gather_interactive():
-    print("\nJudgment Terminal %s — write one entry.\n"
+    print("\nJudgment Terminal %s. Write one entry.\n"
           "Required: nucleus, identity, and the five facets (leave a facet blank\n"
           "to give it a reason: inapplicable / unknown / withheld / default).\n"
           % TERMINAL_VERSION)
