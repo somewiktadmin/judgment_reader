@@ -28,38 +28,24 @@ font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
 .status.ok{color:var(--soft);border-color:var(--line)}
 .status.bad{color:var(--accent);border-color:var(--accent)}
 .tensor{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,1fr);gap:1.5rem 2.75rem;align-items:center}
-.flake{position:relative;width:100%;max-width:25rem;aspect-ratio:1000/1039;margin:0 auto;
-container-type:inline-size}
-.hex{position:absolute;width:38.8%;height:32.3%;transform:translate(-50%,-50%);
-clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
-border:0;margin:0;padding:0 7.6cqw;background:var(--edge);color:var(--fg);font:inherit;cursor:pointer;
-display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;text-align:center;
-transition:background .15s}
-.hex::before{content:"";position:absolute;inset:2px;background:var(--panel);
-clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transition:background .15s}
-.hex span{position:relative;max-width:100%;overflow-wrap:anywhere}
-.lab{font-size:max(.66rem,3.5cqw);font-weight:600;letter-spacing:.04em;line-height:1.2}
-.pre{font-size:max(.6rem,2.9cqw);line-height:1.3;color:var(--soft);overflow:hidden;
-display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.hex:hover{background:var(--accent)}
-.hex:focus-visible{background:var(--fg);outline:0}
-.hex[aria-pressed=true]{background:var(--accent)}
-.hex[aria-pressed=true]::before{background:var(--tint);inset:3px}
-.hex.gap .pre,.hex.bad .lab::after{color:var(--accent)}
-.hex.bad .lab::after{content:" \25CF";font-size:.7em;vertical-align:.15em}
-.hex.gap::before{background:var(--bg)}
-.hn{left:50%;top:50%}.h0{left:50%;top:16.67%}.h1{left:80%;top:33.33%}.h2{left:80%;top:66.67%}
-.h3{left:50%;top:83.33%}.h4{left:20%;top:66.67%}.h5{left:20%;top:33.33%}
-.hex.hn{background:var(--core)}
-.hex.hn::before{background:var(--core)}
-.hex.hn,.hex.hn .pre{color:var(--oncore)}
-.hex.hn .lab{opacity:.85}
-.hex.hn .pre{font-weight:600;-webkit-line-clamp:3}
-.hex.hn:hover,.hex.hn[aria-pressed=true]{background:var(--fg)}
-.hex.hn:focus-visible{background:var(--fg)}
-.hex.hn:focus-visible::before{inset:4px}
-.hex.hn.bad .lab::after{color:var(--oncore)}
-@container (max-width:330px){.hex:not(.hn) .pre{display:none}}
+.gem{display:block;width:100%;max-width:25rem;margin:0 auto;overflow:visible}
+.gem text{text-anchor:middle;pointer-events:none}
+.part{cursor:pointer;outline:0}
+.facet polygon{fill:var(--panel);stroke:var(--bg);stroke-width:3;stroke-linejoin:round;transition:fill .15s}
+.facet:hover polygon,.facet[aria-pressed=true] polygon{fill:var(--tint)}
+.facet[aria-pressed=true] .lab{fill:var(--accent)}
+.rim{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;pointer-events:none}
+.core circle{fill:var(--core);stroke:var(--bg);stroke-width:5;transition:stroke .15s}
+.core:hover circle,.core[aria-pressed=true] circle{stroke:var(--fg);stroke-width:3}
+.part:focus-visible polygon{stroke:var(--accent);stroke-width:4}
+.part:focus-visible circle{stroke:var(--fg);stroke-width:5}
+.gem .lab{font-size:15px;font-weight:600;letter-spacing:.03em;fill:var(--fg)}
+.gem .pre{font-size:11.5px;fill:var(--soft)}
+.gem .gap .pre,.gem .dot{fill:var(--accent)}
+.gem .dot{font-size:9px}
+.gem .core .lab{font-size:12px;fill:var(--oncore);opacity:.85}
+.gem .core .pre{font-size:13px;font-weight:600;fill:var(--oncore)}
+.gem .core .dot{fill:var(--oncore)}
 .panel{padding:1.1rem 1.25rem 1.2rem;background:var(--panel);border-left:3px solid var(--accent);
 border-radius:0 6px 6px 0;margin-top:.9rem}
 .js .panel{margin-top:0}
@@ -81,25 +67,26 @@ background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,mon
 footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
 @media(max-width:820px){.tensor{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
-@media(prefers-reduced-motion:reduce){.hex,.hex::before{transition:none}}
-</style><main><h1>judgment protocol registry</h1><hr class=rule><p class=lede>judgments read from each participant's own page, exactly as published. each one is drawn as its tensor: the nucleus in the middle, its six facets around it. no ranking, no scores — an entry that scores another is shown with the entry it links to.</p><p class=run>last read 2026-11-27 06:00:00 UTC, reader 0.2.00</p>
+@media(prefers-reduced-motion:reduce){.facet polygon,.core circle{transition:none}}
+</style><main><h1>judgment protocol registry</h1><hr class=rule><p class=lede>judgments read from each participant's own page, exactly as published. each one is drawn as its record: the nucleus in the middle, a facet on each of the six sides. no ranking, no scores — an entry that scores another is shown with the entry it links to.</p><p class=run>last read 2026-11-27 06:00:00 UTC, reader 0.2.01</p>
 <section><h2>Gregory Caldwell Beier</h2><p class=who><span>orcid <a href='https://orcid.org/0009-0008-3263-2447'>0009-0008-3263-2447</a></span><span><a href='https://susarb.com/beierprotocol'>susarb.com/beierprotocol</a></span><span>added 2026-11-24</span><span>approved</span></p>
-<article class=entry id=e1><div class=head><p class=when>struck 2026-11-20 · 18:30 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><div class=flake role=group aria-label='nucleus and six facets'>
-<button type=button class='hex hn' aria-pressed=false data-panel=e1-nucleus><span class=lab>nucleus</span><span class=pre>Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)</span></button>
-<button type=button class='hex h0' aria-pressed=false data-panel=e1-identity><span class=lab>identity</span><span class=pre>Gregory Caldwell Beier</span></button>
-<button type=button class='hex h1' aria-pressed=false data-panel=e1-input><span class=lab>input</span><span class=pre>the frozen carrier</span></button>
-<button type=button class='hex h2' aria-pressed=false data-panel=e1-method><span class=lab>method</span><span class=pre>commit-and-reveal routine V1.0</span></button>
-<button type=button class='hex h3' aria-pressed=false data-panel=e1-output><span class=lab>output</span><span class=pre>withheld</span></button>
-<button type=button class='hex h4' aria-pressed=false data-panel=e1-scaling><span class=lab>scaling</span><span class=pre>inapplicable</span></button>
-<button type=button class='hex h5' aria-pressed=false data-panel=e1-transmit><span class=lab>transmit</span><span class=pre>default</span></button>
-</div><p class=hint>select any of the seven for its detail</p></div><div class=panels>
-<div class=panel id=e1-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)</p><dl><dt>struck</dt><dd>2026-11-20 · 18:30 utc</dd><dt>transmitted</dt><dd>2026-11-20 · 18:31 utc</dd><dt>data</dt><dd>https://doi.org/10.5281/zenodo.0000000</dd></dl><p class=rel>references by Jane Smith+0000-0002-1825-0097 (<a href='#e2'><code>6c389d53bd26</code></a>), method: reading of the filings against the company&#x27;s stated margins</p><p class=rel>references by Jane Smith+0000-0002-1825-0097 (<a href='#e5'><code>75fe59c3f4af</code></a>), method: reading of the filings against the company&#x27;s stated margins</p><p class=rel>endorses by Jane Smith+0000-0002-1825-0097 (<a href='#e3'><code>7dafaf2425cc</code></a>), method: checked that the stated hash matches the frozen file</p></div>
-<div class=panel id=e1-identity><h3>identity</h3><p class=gloss>who struck the record</p><p class=val>Gregory Caldwell Beier+0009-0008-3263-2447</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0009-0008-3263-2447'>0009-0008-3263-2447</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
-<div class=panel id=e1-input><h3>input</h3><p class=gloss>what the striker took in before judging</p><p class=val>the frozen carrier</p></div>
-<div class=panel id=e1-method><h3>method</h3><p class=gloss>how the striker reasoned from the input to the judgment</p><p class=val>commit-and-reveal routine V1.0</p></div>
-<div class=panel id=e1-output><h3>output</h3><p class=gloss>the fuller conclusion</p><p class=val>withheld</p></div>
-<div class=panel id=e1-scaling><h3>scaling</h3><p class=gloss>what follows at scale if the judgment is right</p><p class=val>inapplicable</p></div>
-<div class=panel id=e1-transmit><h3>transmit</h3><p class=gloss>how the record is sent out</p><p class=val>default</p><dl><dt>transmitted</dt><dd>2026-11-20 · 18:31 utc</dd></dl></div>
+<article class=entry id=e1><div class=head><p class=when>struck 2026-11-20 · 18:30 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' role=group aria-label='nucleus and six facets'>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='identity' data-panel=e1-identity><polygon points='0,0 -200.0,0.0 -100.0,-173.2'/><text class=lab x=-113 y=-67>identity</text><text class=pre x=-113 y=-50>Gregory Caldwe…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='input' data-panel=e1-input><polygon points='0,0 -100.0,-173.2 100.0,-173.2'/><text class=lab x=-0 y=-132>input</text><text class=pre x=-0 y=-115>the frozen carrier</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='method' data-panel=e1-method><polygon points='0,0 100.0,-173.2 200.0,-0.0'/><text class=lab x=113 y=-67>method</text><text class=pre x=113 y=-50>commit-and-rev…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='output' data-panel=e1-output><polygon points='0,0 200.0,0.0 100.0,173.2'/><text class=lab x=113 y=63>output</text><text class=pre x=113 y=80>withheld</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='scaling' data-panel=e1-scaling><polygon points='0,0 100.0,173.2 -100.0,173.2'/><text class=lab x=0 y=128>scaling</text><text class=pre x=0 y=145>inapplicable</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='transmit' data-panel=e1-transmit><polygon points='0,0 -100.0,173.2 -200.0,0.0'/><text class=lab x=-113 y=63>transmit</text><text class=pre x=-113 y=80>default</text></g>
+<polygon class=rim points='200.0,0.0 100.0,173.2 -100.0,173.2 -200.0,0.0 -100.0,-173.2 100.0,-173.2'/>
+<g class='part core' role=button tabindex=0 aria-pressed=false aria-label='nucleus' data-panel=e1-nucleus><circle r=72 /><text class=lab x=0 y=-32>nucleus</text><text class=pre x=0 y=-12>Commitment to</text><text class=pre x=0 y=4>the frozen Price</text><text class=pre x=0 y=20>Libertarian…</text></g>
+</svg><p class=hint>select the nucleus or any facet for its detail</p></div><div class=panels>
+<div class=panel id=e1-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>Commitment to the frozen Price Libertarian carrier, SHA-256 0000000000000000000000000000000000000000000000000000000000000000 (sample value)</p><dl><dt>data</dt><dd>https://doi.org/10.5281/zenodo.0000000</dd></dl><p class=rel>references by Jane Smith+0000-0002-1825-0097 (<a href='#e2'><code>6c389d53bd26</code></a>), method: reading of the filings against the company&#x27;s stated margins</p><p class=rel>references by Jane Smith+0000-0002-1825-0097 (<a href='#e5'><code>75fe59c3f4af</code></a>), method: reading of the filings against the company&#x27;s stated margins</p><p class=rel>endorses by Jane Smith+0000-0002-1825-0097 (<a href='#e3'><code>7dafaf2425cc</code></a>), method: checked that the stated hash matches the frozen file</p></div>
+<div class=panel id=e1-identity><h3>identity</h3><p class=gloss>who made the judgment</p><p class=val>Gregory Caldwell Beier+0009-0008-3263-2447</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0009-0008-3263-2447'>0009-0008-3263-2447</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
+<div class=panel id=e1-input><h3>input</h3><p class=gloss>what they looked at</p><p class=val>the frozen carrier</p></div>
+<div class=panel id=e1-method><h3>method</h3><p class=gloss>how they reasoned</p><p class=val>commit-and-reveal routine V1.0</p></div>
+<div class=panel id=e1-output><h3>output</h3><p class=gloss>what they concluded</p><p class=val>withheld</p></div>
+<div class=panel id=e1-scaling><h3>scaling</h3><p class=gloss>what follows at scale</p><p class=val>inapplicable</p></div>
+<div class=panel id=e1-transmit><h3>transmit</h3><p class=gloss>who may read the record, and its two times</p><p class=val>default</p><dl><dt>struck</dt><dd>2026-11-20 · 18:30 utc</dd><dt>transmitted</dt><dd>2026-11-20 · 18:31 utc</dd></dl></div>
 </div></div><p class=mark>sha-256 <code>eb966206c98cbb7f13d7d60efe61f450a4277b6d74bc4af3340e3e3e860a4757</code> · addressed as <code>https://susarb.com/beierprotocol#2026-11-20T18:30Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-20 18:30 UTC
  
 transmitted: 2026-11-20 18:31 UTC
@@ -122,22 +109,23 @@ data: https://doi.org/10.5281/zenodo.0000000</pre></details></article>
 <p class=mark>entry-set hash <code>8af5ee1ee523176ad2e42ccf65d6384cc262d7ef628bd6b3fb771bd2270204df</code></p>
 </section>
 <section><h2>Jane Smith (sample)</h2><p class=who><span>orcid <a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></span><span><a href='https://example.org/judgmentprotocol'>example.org/judgmentprotocol</a></span><span>added 2026-11-25</span><span>approved</span></p>
-<article class=entry id=e2><div class=head><p class=when>struck 2026-11-21 · 02:15:30 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><div class=flake role=group aria-label='nucleus and six facets'>
-<button type=button class='hex hn' aria-pressed=false data-panel=e2-nucleus><span class=lab>nucleus</span><span class=pre>EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.</span></button>
-<button type=button class='hex h0' aria-pressed=false data-panel=e2-identity><span class=lab>identity</span><span class=pre>Jane Smith</span></button>
-<button type=button class='hex h1' aria-pressed=false data-panel=e2-input><span class=lab>input</span><span class=pre>two quarters of public filings</span></button>
-<button type=button class='hex h2' aria-pressed=false data-panel=e2-method><span class=lab>method</span><span class=pre>reading of the filings against the company&#x27;s stated margins</span></button>
-<button type=button class='hex h3' aria-pressed=false data-panel=e2-output><span class=lab>output</span><span class=pre>Margins fell in both quarters.</span></button>
-<button type=button class='hex h4' aria-pressed=false data-panel=e2-scaling><span class=lab>scaling</span><span class=pre>inapplicable</span></button>
-<button type=button class='hex h5' aria-pressed=false data-panel=e2-transmit><span class=lab>transmit</span><span class=pre>default</span></button>
-</div><p class=hint>select any of the seven for its detail</p></div><div class=panels>
-<div class=panel id=e2-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.</p><dl><dt>struck</dt><dd>2026-11-21 · 02:15:30 utc</dd><dt>transmitted</dt><dd>2026-11-21 · 02:16 utc</dd></dl><p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p><ul class=fix><li>the text of this entry changed between reads; 2 versions are kept, first seen 2026-11-26 06:00:00 UTC.</li></ul></div>
-<div class=panel id=e2-identity><h3>identity</h3><p class=gloss>who struck the record</p><p class=val>Jane Smith+0000-0002-1825-0097</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
-<div class=panel id=e2-input><h3>input</h3><p class=gloss>what the striker took in before judging</p><p class=val>two quarters of public filings</p></div>
-<div class=panel id=e2-method><h3>method</h3><p class=gloss>how the striker reasoned from the input to the judgment</p><p class=val>reading of the filings against the company&#x27;s stated margins</p></div>
-<div class=panel id=e2-output><h3>output</h3><p class=gloss>the fuller conclusion</p><p class=val>Margins fell in both quarters.</p></div>
-<div class=panel id=e2-scaling><h3>scaling</h3><p class=gloss>what follows at scale if the judgment is right</p><p class=val>inapplicable</p></div>
-<div class=panel id=e2-transmit><h3>transmit</h3><p class=gloss>how the record is sent out</p><p class=val>default</p><dl><dt>transmitted</dt><dd>2026-11-21 · 02:16 utc</dd></dl></div>
+<article class=entry id=e2><div class=head><p class=when>struck 2026-11-21 · 02:15:30 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' role=group aria-label='nucleus and six facets'>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='identity' data-panel=e2-identity><polygon points='0,0 -200.0,0.0 -100.0,-173.2'/><text class=lab x=-113 y=-67>identity</text><text class=pre x=-113 y=-50>Jane Smith</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='input' data-panel=e2-input><polygon points='0,0 -100.0,-173.2 100.0,-173.2'/><text class=lab x=-0 y=-132>input</text><text class=pre x=-0 y=-115>two quarters of p…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='method' data-panel=e2-method><polygon points='0,0 100.0,-173.2 200.0,-0.0'/><text class=lab x=113 y=-67>method</text><text class=pre x=113 y=-50>reading of the…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='output' data-panel=e2-output><polygon points='0,0 200.0,0.0 100.0,173.2'/><text class=lab x=113 y=63>output</text><text class=pre x=113 y=80>Margins fell i…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='scaling' data-panel=e2-scaling><polygon points='0,0 100.0,173.2 -100.0,173.2'/><text class=lab x=0 y=128>scaling</text><text class=pre x=0 y=145>inapplicable</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='transmit' data-panel=e2-transmit><polygon points='0,0 -100.0,173.2 -200.0,0.0'/><text class=lab x=-113 y=63>transmit</text><text class=pre x=-113 y=80>default</text></g>
+<polygon class=rim points='200.0,0.0 100.0,173.2 -100.0,173.2 -200.0,0.0 -100.0,-173.2 100.0,-173.2'/>
+<g class='part core' role=button tabindex=0 aria-pressed=false aria-label='nucleus' data-panel=e2-nucleus><circle r=72 /><text class=lab x=0 y=-32>nucleus</text><text class=pre x=0 y=-12>EXAMPLE Corp</text><text class=pre x=0 y=4>shares down</text><text class=pre x=0 y=20>about 20…</text></g>
+</svg><p class=hint>select the nucleus or any facet for its detail</p></div><div class=panels>
+<div class=panel id=e2-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.</p><p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p><ul class=fix><li>the text of this entry changed between reads; 2 versions are kept, first seen 2026-11-26 06:00:00 UTC.</li></ul></div>
+<div class=panel id=e2-identity><h3>identity</h3><p class=gloss>who made the judgment</p><p class=val>Jane Smith+0000-0002-1825-0097</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
+<div class=panel id=e2-input><h3>input</h3><p class=gloss>what they looked at</p><p class=val>two quarters of public filings</p></div>
+<div class=panel id=e2-method><h3>method</h3><p class=gloss>how they reasoned</p><p class=val>reading of the filings against the company&#x27;s stated margins</p></div>
+<div class=panel id=e2-output><h3>output</h3><p class=gloss>what they concluded</p><p class=val>Margins fell in both quarters.</p></div>
+<div class=panel id=e2-scaling><h3>scaling</h3><p class=gloss>what follows at scale</p><p class=val>inapplicable</p></div>
+<div class=panel id=e2-transmit><h3>transmit</h3><p class=gloss>who may read the record, and its two times</p><p class=val>default</p><dl><dt>struck</dt><dd>2026-11-21 · 02:15:30 utc</dd><dt>transmitted</dt><dd>2026-11-21 · 02:16 utc</dd></dl></div>
 </div></div><p class=mark>sha-256 <code>6c389d53bd262da94a929d20b4a97bd885427229506086271378d3c690fc2a2b</code> · addressed as <code>https://example.org/judgmentprotocol#2026-11-21T02:15:30Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-21 02:15:30 UTC
 transmitted: 2026-11-21 02:16 UTC
 identity: Jane Smith+0000-0002-1825-0097
@@ -148,22 +136,23 @@ scaling: inapplicable
 transmit: default
 output: Margins fell in both quarters.
 links: references https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></article>
-<article class=entry id=e5><div class=head><p class=when>struck 2026-11-21 · 02:15:30 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><div class=flake role=group aria-label='nucleus and six facets'>
-<button type=button class='hex hn' aria-pressed=false data-panel=e5-nucleus><span class=lab>nucleus</span><span class=pre>EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.</span></button>
-<button type=button class='hex h0' aria-pressed=false data-panel=e5-identity><span class=lab>identity</span><span class=pre>Jane Smith</span></button>
-<button type=button class='hex h1' aria-pressed=false data-panel=e5-input><span class=lab>input</span><span class=pre>two quarters of public filings</span></button>
-<button type=button class='hex h2' aria-pressed=false data-panel=e5-method><span class=lab>method</span><span class=pre>reading of the filings against the company&#x27;s stated margins</span></button>
-<button type=button class='hex h3' aria-pressed=false data-panel=e5-output><span class=lab>output</span><span class=pre>Margins fell in both quarters.</span></button>
-<button type=button class='hex h4' aria-pressed=false data-panel=e5-scaling><span class=lab>scaling</span><span class=pre>inapplicable</span></button>
-<button type=button class='hex h5' aria-pressed=false data-panel=e5-transmit><span class=lab>transmit</span><span class=pre>default</span></button>
-</div><p class=hint>select any of the seven for its detail</p></div><div class=panels>
-<div class=panel id=e5-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.</p><dl><dt>struck</dt><dd>2026-11-21 · 02:15:30 utc</dd><dt>transmitted</dt><dd>2026-11-21 · 02:16 utc</dd></dl><p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p><ul class=fix><li>the text of this entry changed between reads; 2 versions are kept, first seen 2026-11-27 06:00:00 UTC.</li></ul></div>
-<div class=panel id=e5-identity><h3>identity</h3><p class=gloss>who struck the record</p><p class=val>Jane Smith+0000-0002-1825-0097</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
-<div class=panel id=e5-input><h3>input</h3><p class=gloss>what the striker took in before judging</p><p class=val>two quarters of public filings</p></div>
-<div class=panel id=e5-method><h3>method</h3><p class=gloss>how the striker reasoned from the input to the judgment</p><p class=val>reading of the filings against the company&#x27;s stated margins</p></div>
-<div class=panel id=e5-output><h3>output</h3><p class=gloss>the fuller conclusion</p><p class=val>Margins fell in both quarters.</p></div>
-<div class=panel id=e5-scaling><h3>scaling</h3><p class=gloss>what follows at scale if the judgment is right</p><p class=val>inapplicable</p></div>
-<div class=panel id=e5-transmit><h3>transmit</h3><p class=gloss>how the record is sent out</p><p class=val>default</p><dl><dt>transmitted</dt><dd>2026-11-21 · 02:16 utc</dd></dl></div>
+<article class=entry id=e5><div class=head><p class=when>struck 2026-11-21 · 02:15:30 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' role=group aria-label='nucleus and six facets'>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='identity' data-panel=e5-identity><polygon points='0,0 -200.0,0.0 -100.0,-173.2'/><text class=lab x=-113 y=-67>identity</text><text class=pre x=-113 y=-50>Jane Smith</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='input' data-panel=e5-input><polygon points='0,0 -100.0,-173.2 100.0,-173.2'/><text class=lab x=-0 y=-132>input</text><text class=pre x=-0 y=-115>two quarters of p…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='method' data-panel=e5-method><polygon points='0,0 100.0,-173.2 200.0,-0.0'/><text class=lab x=113 y=-67>method</text><text class=pre x=113 y=-50>reading of the…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='output' data-panel=e5-output><polygon points='0,0 200.0,0.0 100.0,173.2'/><text class=lab x=113 y=63>output</text><text class=pre x=113 y=80>Margins fell i…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='scaling' data-panel=e5-scaling><polygon points='0,0 100.0,173.2 -100.0,173.2'/><text class=lab x=0 y=128>scaling</text><text class=pre x=0 y=145>inapplicable</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='transmit' data-panel=e5-transmit><polygon points='0,0 -100.0,173.2 -200.0,0.0'/><text class=lab x=-113 y=63>transmit</text><text class=pre x=-113 y=80>default</text></g>
+<polygon class=rim points='200.0,0.0 100.0,173.2 -100.0,173.2 -200.0,0.0 -100.0,-173.2 100.0,-173.2'/>
+<g class='part core' role=button tabindex=0 aria-pressed=false aria-label='nucleus' data-panel=e5-nucleus><circle r=72 /><text class=lab x=0 y=-32>nucleus</text><text class=pre x=0 y=-12>EXAMPLE Corp</text><text class=pre x=0 y=4>shares down</text><text class=pre x=0 y=20>about 25…</text></g>
+</svg><p class=hint>select the nucleus or any facet for its detail</p></div><div class=panels>
+<div class=panel id=e5-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.</p><p class=rel>references <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p><ul class=fix><li>the text of this entry changed between reads; 2 versions are kept, first seen 2026-11-27 06:00:00 UTC.</li></ul></div>
+<div class=panel id=e5-identity><h3>identity</h3><p class=gloss>who made the judgment</p><p class=val>Jane Smith+0000-0002-1825-0097</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
+<div class=panel id=e5-input><h3>input</h3><p class=gloss>what they looked at</p><p class=val>two quarters of public filings</p></div>
+<div class=panel id=e5-method><h3>method</h3><p class=gloss>how they reasoned</p><p class=val>reading of the filings against the company&#x27;s stated margins</p></div>
+<div class=panel id=e5-output><h3>output</h3><p class=gloss>what they concluded</p><p class=val>Margins fell in both quarters.</p></div>
+<div class=panel id=e5-scaling><h3>scaling</h3><p class=gloss>what follows at scale</p><p class=val>inapplicable</p></div>
+<div class=panel id=e5-transmit><h3>transmit</h3><p class=gloss>who may read the record, and its two times</p><p class=val>default</p><dl><dt>struck</dt><dd>2026-11-21 · 02:15:30 utc</dd><dt>transmitted</dt><dd>2026-11-21 · 02:16 utc</dd></dl></div>
 </div></div><p class=mark>sha-256 <code>75fe59c3f4afc364e96e6ac15f84a10282b59c49d1af73c2e48649379f1e19bd</code> · addressed as <code>https://example.org/judgmentprotocol#2026-11-21T02:15:30Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-21 02:15:30 UTC
 transmitted: 2026-11-21 02:16 UTC
 identity: Jane Smith+0000-0002-1825-0097
@@ -174,22 +163,23 @@ scaling: inapplicable
 transmit: default
 output: Margins fell in both quarters.
 links: references https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></article>
-<article class=entry id=e3><div class=head><p class=when>struck 2026-11-22 · 03:00 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><div class=flake role=group aria-label='nucleus and six facets'>
-<button type=button class='hex hn' aria-pressed=false data-panel=e3-nucleus><span class=lab>nucleus</span><span class=pre>Scores the 20 November record as well formed.</span></button>
-<button type=button class='hex h0' aria-pressed=false data-panel=e3-identity><span class=lab>identity</span><span class=pre>Jane Smith</span></button>
-<button type=button class='hex h1' aria-pressed=false data-panel=e3-input><span class=lab>input</span><span class=pre>the record and its commitment</span></button>
-<button type=button class='hex h2' aria-pressed=false data-panel=e3-method><span class=lab>method</span><span class=pre>checked that the stated hash matches the frozen file</span></button>
-<button type=button class='hex h3' aria-pressed=false data-panel=e3-output><span class=lab>output</span><span class=pre>inapplicable</span></button>
-<button type=button class='hex h4' aria-pressed=false data-panel=e3-scaling><span class=lab>scaling</span><span class=pre>unknown</span></button>
-<button type=button class='hex h5' aria-pressed=false data-panel=e3-transmit><span class=lab>transmit</span><span class=pre>default</span></button>
-</div><p class=hint>select any of the seven for its detail</p></div><div class=panels>
-<div class=panel id=e3-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>Scores the 20 November record as well formed.</p><dl><dt>struck</dt><dd>2026-11-22 · 03:00 utc</dd><dt>transmitted</dt><dd>2026-11-22 · 03:00 utc</dd></dl><p class=rel>endorses <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p></div>
-<div class=panel id=e3-identity><h3>identity</h3><p class=gloss>who struck the record</p><p class=val>Jane Smith+0000-0002-1825-0097</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
-<div class=panel id=e3-input><h3>input</h3><p class=gloss>what the striker took in before judging</p><p class=val>the record and its commitment</p></div>
-<div class=panel id=e3-method><h3>method</h3><p class=gloss>how the striker reasoned from the input to the judgment</p><p class=val>checked that the stated hash matches the frozen file</p></div>
-<div class=panel id=e3-output><h3>output</h3><p class=gloss>the fuller conclusion</p><p class=val>inapplicable</p></div>
-<div class=panel id=e3-scaling><h3>scaling</h3><p class=gloss>what follows at scale if the judgment is right</p><p class=val>unknown</p></div>
-<div class=panel id=e3-transmit><h3>transmit</h3><p class=gloss>how the record is sent out</p><p class=val>default</p><dl><dt>transmitted</dt><dd>2026-11-22 · 03:00 utc</dd></dl></div>
+<article class=entry id=e3><div class=head><p class=when>struck 2026-11-22 · 03:00 utc</p><span class='status ok'>conforming</span></div><div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' role=group aria-label='nucleus and six facets'>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='identity' data-panel=e3-identity><polygon points='0,0 -200.0,0.0 -100.0,-173.2'/><text class=lab x=-113 y=-67>identity</text><text class=pre x=-113 y=-50>Jane Smith</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='input' data-panel=e3-input><polygon points='0,0 -100.0,-173.2 100.0,-173.2'/><text class=lab x=-0 y=-132>input</text><text class=pre x=-0 y=-115>the record and it…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='method' data-panel=e3-method><polygon points='0,0 100.0,-173.2 200.0,-0.0'/><text class=lab x=113 y=-67>method</text><text class=pre x=113 y=-50>checked that t…</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='output' data-panel=e3-output><polygon points='0,0 200.0,0.0 100.0,173.2'/><text class=lab x=113 y=63>output</text><text class=pre x=113 y=80>inapplicable</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='scaling' data-panel=e3-scaling><polygon points='0,0 100.0,173.2 -100.0,173.2'/><text class=lab x=0 y=128>scaling</text><text class=pre x=0 y=145>unknown</text></g>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='transmit' data-panel=e3-transmit><polygon points='0,0 -100.0,173.2 -200.0,0.0'/><text class=lab x=-113 y=63>transmit</text><text class=pre x=-113 y=80>default</text></g>
+<polygon class=rim points='200.0,0.0 100.0,173.2 -100.0,173.2 -200.0,0.0 -100.0,-173.2 100.0,-173.2'/>
+<g class='part core' role=button tabindex=0 aria-pressed=false aria-label='nucleus' data-panel=e3-nucleus><circle r=72 /><text class=lab x=0 y=-32>nucleus</text><text class=pre x=0 y=-12>Scores the 20</text><text class=pre x=0 y=4>November record</text><text class=pre x=0 y=20>as well formed.</text></g>
+</svg><p class=hint>select the nucleus or any facet for its detail</p></div><div class=panels>
+<div class=panel id=e3-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>Scores the 20 November record as well formed.</p><p class=rel>endorses <a href='https://susarb.com/beierprotocol#2026-11-20T18:30Z'>susarb.com/beierprotocol#2026-11-20T18:30Z</a></p></div>
+<div class=panel id=e3-identity><h3>identity</h3><p class=gloss>who made the judgment</p><p class=val>Jane Smith+0000-0002-1825-0097</p><dl><dt>orcid</dt><dd><a href='https://orcid.org/0000-0002-1825-0097'>0000-0002-1825-0097</a></dd></dl><ul class=notes><li>ORCID checked for format and checksum only; existence and control are not verified</li></ul></div>
+<div class=panel id=e3-input><h3>input</h3><p class=gloss>what they looked at</p><p class=val>the record and its commitment</p></div>
+<div class=panel id=e3-method><h3>method</h3><p class=gloss>how they reasoned</p><p class=val>checked that the stated hash matches the frozen file</p></div>
+<div class=panel id=e3-output><h3>output</h3><p class=gloss>what they concluded</p><p class=val>inapplicable</p></div>
+<div class=panel id=e3-scaling><h3>scaling</h3><p class=gloss>what follows at scale</p><p class=val>unknown</p></div>
+<div class=panel id=e3-transmit><h3>transmit</h3><p class=gloss>who may read the record, and its two times</p><p class=val>default</p><dl><dt>struck</dt><dd>2026-11-22 · 03:00 utc</dd><dt>transmitted</dt><dd>2026-11-22 · 03:00 utc</dd></dl></div>
 </div></div><p class=mark>sha-256 <code>7dafaf2425cca5a63f42afa2925bd2156be43a8b936e6dc69f02b233cacf9de5</code> · addressed as <code>https://example.org/judgmentprotocol#2026-11-22T03:00Z</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-22 03:00 UTC
 transmitted: 2026-11-22 03:00 UTC
 identity: Jane Smith+0000-0002-1825-0097
@@ -200,22 +190,23 @@ scaling: unknown
 transmit: default
 output: inapplicable
 links: endorses https://susarb.com/beierprotocol#2026-11-20T18:30Z</pre></details></article>
-<article class=entry id=e4><div class=head><p class=when>struck 2026-11-22 · 04:00 utc</p><span class='status bad'>7 things to fix</span></div><div class=tensor><div><div class=flake role=group aria-label='nucleus and six facets'>
-<button type=button class='hex hn' aria-pressed=false data-panel=e4-nucleus><span class=lab>nucleus</span><span class=pre>A record with problems, kept and shown anyway.</span></button>
-<button type=button class='hex h0 bad' aria-pressed=false data-panel=e4-identity><span class=lab>identity</span><span class=pre>anonymous</span></button>
-<button type=button class='hex h1 gap bad' aria-pressed=false data-panel=e4-input><span class=lab>input</span><span class=pre>missing</span></button>
-<button type=button class='hex h2 gap bad' aria-pressed=false data-panel=e4-method><span class=lab>method</span><span class=pre>missing</span></button>
-<button type=button class='hex h3 gap bad' aria-pressed=false data-panel=e4-output><span class=lab>output</span><span class=pre>missing</span></button>
-<button type=button class='hex h4 gap bad' aria-pressed=false data-panel=e4-scaling><span class=lab>scaling</span><span class=pre>missing</span></button>
-<button type=button class='hex h5 gap bad' aria-pressed=false data-panel=e4-transmit><span class=lab>transmit</span><span class=pre>missing</span></button>
-</div><p class=hint>select any of the seven for its detail</p></div><div class=panels>
-<div class=panel id=e4-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>A record with problems, kept and shown anyway.</p><dl><dt>struck</dt><dd>2026-11-22 · 04:00 utc</dd></dl></div>
-<div class=panel id=e4-identity><h3>identity</h3><p class=gloss>who struck the record</p><p class=val>anonymous</p><ul class=fix><li>identity: anonymous needs an institution: anonymous (institution: X)</li></ul></div>
-<div class=panel id=e4-input><h3>input</h3><p class=gloss>what the striker took in before judging</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;input:&#x27; must be present as a line</li></ul></div>
-<div class=panel id=e4-method><h3>method</h3><p class=gloss>how the striker reasoned from the input to the judgment</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;method:&#x27; must be present as a line</li></ul></div>
-<div class=panel id=e4-output><h3>output</h3><p class=gloss>the fuller conclusion</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;output:&#x27; must be present as a line</li></ul></div>
-<div class=panel id=e4-scaling><h3>scaling</h3><p class=gloss>what follows at scale if the judgment is right</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;scaling:&#x27; must be present as a line</li></ul></div>
-<div class=panel id=e4-transmit><h3>transmit</h3><p class=gloss>how the record is sent out</p><p class='val empty'>not given</p><ul class=fix><li>required field &#x27;transmitted:&#x27; is missing or empty</li><li>facet &#x27;transmit:&#x27; must be present as a line</li></ul></div>
+<article class=entry id=e4><div class=head><p class=when>struck 2026-11-22 · 04:00 utc</p><span class='status bad'>7 things to fix</span></div><div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' role=group aria-label='nucleus and six facets'>
+<g class='part facet' role=button tabindex=0 aria-pressed=false aria-label='identity' data-panel=e4-identity><polygon points='0,0 -200.0,0.0 -100.0,-173.2'/><text class=lab x=-113 y=-67>identity<tspan class=dot> ●</tspan></text><text class=pre x=-113 y=-50>anonymous</text></g>
+<g class='part facet gap' role=button tabindex=0 aria-pressed=false aria-label='input' data-panel=e4-input><polygon points='0,0 -100.0,-173.2 100.0,-173.2'/><text class=lab x=-0 y=-132>input<tspan class=dot> ●</tspan></text><text class=pre x=-0 y=-115>missing</text></g>
+<g class='part facet gap' role=button tabindex=0 aria-pressed=false aria-label='method' data-panel=e4-method><polygon points='0,0 100.0,-173.2 200.0,-0.0'/><text class=lab x=113 y=-67>method<tspan class=dot> ●</tspan></text><text class=pre x=113 y=-50>missing</text></g>
+<g class='part facet gap' role=button tabindex=0 aria-pressed=false aria-label='output' data-panel=e4-output><polygon points='0,0 200.0,0.0 100.0,173.2'/><text class=lab x=113 y=63>output<tspan class=dot> ●</tspan></text><text class=pre x=113 y=80>missing</text></g>
+<g class='part facet gap' role=button tabindex=0 aria-pressed=false aria-label='scaling' data-panel=e4-scaling><polygon points='0,0 100.0,173.2 -100.0,173.2'/><text class=lab x=0 y=128>scaling<tspan class=dot> ●</tspan></text><text class=pre x=0 y=145>missing</text></g>
+<g class='part facet gap' role=button tabindex=0 aria-pressed=false aria-label='transmit' data-panel=e4-transmit><polygon points='0,0 -100.0,173.2 -200.0,0.0'/><text class=lab x=-113 y=63>transmit<tspan class=dot> ●</tspan></text><text class=pre x=-113 y=80>missing</text></g>
+<polygon class=rim points='200.0,0.0 100.0,173.2 -100.0,173.2 -200.0,0.0 -100.0,-173.2 100.0,-173.2'/>
+<g class='part core' role=button tabindex=0 aria-pressed=false aria-label='nucleus' data-panel=e4-nucleus><circle r=72 /><text class=lab x=0 y=-32>nucleus</text><text class=pre x=0 y=-12>A record with</text><text class=pre x=0 y=4>problems, kept</text><text class=pre x=0 y=20>and shown…</text></g>
+</svg><p class=hint>select the nucleus or any facet for its detail</p></div><div class=panels>
+<div class=panel id=e4-nucleus><h3>nucleus</h3><p class=gloss>the judgment itself</p><p class=val>A record with problems, kept and shown anyway.</p></div>
+<div class=panel id=e4-identity><h3>identity</h3><p class=gloss>who made the judgment</p><p class=val>anonymous</p><ul class=fix><li>identity: anonymous needs an institution: anonymous (institution: X)</li></ul></div>
+<div class=panel id=e4-input><h3>input</h3><p class=gloss>what they looked at</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;input:&#x27; must be present as a line</li></ul></div>
+<div class=panel id=e4-method><h3>method</h3><p class=gloss>how they reasoned</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;method:&#x27; must be present as a line</li></ul></div>
+<div class=panel id=e4-output><h3>output</h3><p class=gloss>what they concluded</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;output:&#x27; must be present as a line</li></ul></div>
+<div class=panel id=e4-scaling><h3>scaling</h3><p class=gloss>what follows at scale</p><p class='val empty'>not given</p><ul class=fix><li>facet &#x27;scaling:&#x27; must be present as a line</li></ul></div>
+<div class=panel id=e4-transmit><h3>transmit</h3><p class=gloss>who may read the record, and its two times</p><p class='val empty'>not given</p><dl><dt>struck</dt><dd>2026-11-22 · 04:00 utc</dd></dl><ul class=fix><li>required field &#x27;transmitted:&#x27; is missing or empty</li><li>facet &#x27;transmit:&#x27; must be present as a line</li></ul></div>
 </div></div><p class=mark>sha-256 <code>33e24061678dfac32cd7f9aedcad60edb08955ed9d0eecf0d0b1c6702321e3f8</code></p><details><summary>entry text as published</summary><pre>struck: 2026-11-22 04:00 UTC
 identity: anonymous
 nucleus: A record with problems, kept and shown anyway.</pre></details></article>
@@ -224,16 +215,20 @@ nucleus: A record with problems, kept and shown anyway.</pre></details></article
 <section><h2>Awaiting approval (sample)</h2><p class=who><span>orcid <a href='https://orcid.org/0000-0001-2345-6789'>0000-0001-2345-6789</a></span><span><a href='https://example.net/beierprotocol'>example.net/beierprotocol</a></span><span>added 2026-11-26</span><span>pending</span></p>
 <p class=none>this page has not been read yet.</p>
 </section>
-<footer>full store: <a href=export.json>export.json</a> (sha-256 <code>c6ee5cface1267a224025f1f97b9bc137b1f49bbaa5c4a3a5a07ed6aed2c8575</code>) · reader source: <a href='https://github.com/somewiktadmin/judgment_reader'>github.com/somewiktadmin/judgment_reader</a>, gnu agpl v3</footer></main>
+<footer>full store: <a href=export.json>export.json</a> (sha-256 <code>59c402aba6dbd3484efaf55734b184d7044adb119ebc76b02c77457b5e3db826</code>) · reader source: <a href='https://github.com/somewiktadmin/judgment_reader'>github.com/somewiktadmin/judgment_reader</a>, gnu agpl v3</footer></main>
 <script>
 document.documentElement.classList.add('js');
 document.querySelectorAll('.tensor').forEach(function(t){
-  var hexes=t.querySelectorAll('.hex'),panels=t.querySelectorAll('.panel');
+  var hexes=t.querySelectorAll('.part'),panels=t.querySelectorAll('.panel');
   function show(id){
     hexes.forEach(function(h){h.setAttribute('aria-pressed',h.dataset.panel===id?'true':'false')});
     panels.forEach(function(p){p.hidden=p.id!==id});
   }
-  hexes.forEach(function(h){h.addEventListener('click',function(){show(h.dataset.panel)})});
-  show(hexes[0].dataset.panel);
+  hexes.forEach(function(h){
+    h.addEventListener('click',function(){show(h.dataset.panel)});
+    h.addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(h.dataset.panel)}});
+  });
+  show(t.querySelector('.core').dataset.panel);
 });
 </script></html>

@@ -24,7 +24,7 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 - Identity: `Name+ORCID` (format and checksum checked), `key (institution: X)`, `anonymous (institution: X)`.
 - Hash: SHA-256 of the text between the markers, markers excluded, LF line endings, edges trimmed.
 - Non-conforming entries are kept and shown with the reasons. A changed entry keeps both versions. A failed fetch keeps everything already stored.
-- The registry page draws each entry as its tensor: the nucleus in the centre and the six facets (identity, input, method, output, scaling, transmit) as hexagons around it. All seven are buttons that open their detail; things to fix and notes are shown on the part they belong to. Without JavaScript the seven details are listed in full.
+- The registry page draws each entry as one hexagon with the nucleus as a circle in the centre and a facet on each of the six sides: identity on the upper left, then input, method, output, scaling and transmit clockwise. All seven are buttons that open their detail; the struck and transmitted times are shown with transmit. Things to fix and notes are shown on the part they belong to. Without JavaScript the seven details are listed in full.
 - Output has no ranking and no scores. An entry that links to another is shown beside the target with its method line.
 
 ## Known limits of v0.1

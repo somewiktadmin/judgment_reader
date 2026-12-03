@@ -21,17 +21,19 @@ import difflib
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import sqlite3
 import sys
+import textwrap
 import unicodedata
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.2.00"
+READER_VERSION = "0.2.01"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -688,38 +690,24 @@ font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1.5px solid}
 .status.ok{color:var(--soft);border-color:var(--line)}
 .status.bad{color:var(--accent);border-color:var(--accent)}
 .tensor{display:grid;grid-template-columns:minmax(0,25rem) minmax(0,1fr);gap:1.5rem 2.75rem;align-items:center}
-.flake{position:relative;width:100%;max-width:25rem;aspect-ratio:1000/1039;margin:0 auto;
-container-type:inline-size}
-.hex{position:absolute;width:38.8%;height:32.3%;transform:translate(-50%,-50%);
-clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
-border:0;margin:0;padding:0 7.6cqw;background:var(--edge);color:var(--fg);font:inherit;cursor:pointer;
-display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;text-align:center;
-transition:background .15s}
-.hex::before{content:"";position:absolute;inset:2px;background:var(--panel);
-clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);transition:background .15s}
-.hex span{position:relative;max-width:100%;overflow-wrap:anywhere}
-.lab{font-size:max(.66rem,3.5cqw);font-weight:600;letter-spacing:.04em;line-height:1.2}
-.pre{font-size:max(.6rem,2.9cqw);line-height:1.3;color:var(--soft);overflow:hidden;
-display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.hex:hover{background:var(--accent)}
-.hex:focus-visible{background:var(--fg);outline:0}
-.hex[aria-pressed=true]{background:var(--accent)}
-.hex[aria-pressed=true]::before{background:var(--tint);inset:3px}
-.hex.gap .pre,.hex.bad .lab::after{color:var(--accent)}
-.hex.bad .lab::after{content:" \\25CF";font-size:.7em;vertical-align:.15em}
-.hex.gap::before{background:var(--bg)}
-.hn{left:50%;top:50%}.h0{left:50%;top:16.67%}.h1{left:80%;top:33.33%}.h2{left:80%;top:66.67%}
-.h3{left:50%;top:83.33%}.h4{left:20%;top:66.67%}.h5{left:20%;top:33.33%}
-.hex.hn{background:var(--core)}
-.hex.hn::before{background:var(--core)}
-.hex.hn,.hex.hn .pre{color:var(--oncore)}
-.hex.hn .lab{opacity:.85}
-.hex.hn .pre{font-weight:600;-webkit-line-clamp:3}
-.hex.hn:hover,.hex.hn[aria-pressed=true]{background:var(--fg)}
-.hex.hn:focus-visible{background:var(--fg)}
-.hex.hn:focus-visible::before{inset:4px}
-.hex.hn.bad .lab::after{color:var(--oncore)}
-@container (max-width:330px){.hex:not(.hn) .pre{display:none}}
+.gem{display:block;width:100%;max-width:25rem;margin:0 auto;overflow:visible}
+.gem text{text-anchor:middle;pointer-events:none}
+.part{cursor:pointer;outline:0}
+.facet polygon{fill:var(--panel);stroke:var(--bg);stroke-width:3;stroke-linejoin:round;transition:fill .15s}
+.facet:hover polygon,.facet[aria-pressed=true] polygon{fill:var(--tint)}
+.facet[aria-pressed=true] .lab{fill:var(--accent)}
+.rim{fill:none;stroke:var(--fg);stroke-width:3;stroke-linejoin:round;pointer-events:none}
+.core circle{fill:var(--core);stroke:var(--bg);stroke-width:5;transition:stroke .15s}
+.core:hover circle,.core[aria-pressed=true] circle{stroke:var(--fg);stroke-width:3}
+.part:focus-visible polygon{stroke:var(--accent);stroke-width:4}
+.part:focus-visible circle{stroke:var(--fg);stroke-width:5}
+.gem .lab{font-size:15px;font-weight:600;letter-spacing:.03em;fill:var(--fg)}
+.gem .pre{font-size:11.5px;fill:var(--soft)}
+.gem .gap .pre,.gem .dot{fill:var(--accent)}
+.gem .dot{font-size:9px}
+.gem .core .lab{font-size:12px;fill:var(--oncore);opacity:.85}
+.gem .core .pre{font-size:13px;font-weight:600;fill:var(--oncore)}
+.gem .core .dot{fill:var(--oncore)}
 .panel{padding:1.1rem 1.25rem 1.2rem;background:var(--panel);border-left:3px solid var(--accent);
 border-radius:0 6px 6px 0;margin-top:.9rem}
 .js .panel{margin-top:0}
@@ -741,7 +729,7 @@ background:var(--panel);border-radius:6px;font:.8rem/1.55 ui-monospace,Menlo,mon
 footer{margin-top:4rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
 @media(max-width:820px){.tensor{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){dl{grid-template-columns:1fr;gap:0}dt{margin-top:.4rem}}
-@media(prefers-reduced-motion:reduce){.hex,.hex::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.facet polygon,.core circle{transition:none}}
 """
 
 FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
@@ -749,33 +737,40 @@ FONT_LINK = ("<link rel=preconnect href='https://fonts.googleapis.com'>"
              "<link rel=stylesheet href='https://fonts.googleapis.com/css2?"
              "family=Poppins:wght@400;600;700&amp;display=swap'>")
 
-# The entry is drawn as the tensor itself: the nucleus in the middle and the six
-# facets around it, clockwise from the top. Each of the seven is a button that
-# opens its detail. Without JavaScript all seven details are simply listed.
-SNOWFLAKE = ("identity", "input", "method", "output", "scaling", "transmit")
+# The entry is drawn as the record itself: one hexagon whose six sides are the
+# facets, with the nucleus as a circle in the middle. Identity is the upper-left
+# side and the rest follow clockwise. Each of the seven is a button that opens
+# its detail. Without JavaScript all seven details are simply listed.
+FACET_RING = ("identity", "input", "method", "output", "scaling", "transmit")
+RING_ANGLES = (210, 270, 330, 30, 90, 150)   # degrees, y down; 270 is the top side
 GLOSS = {"nucleus": "the judgment itself",
-         "identity": "who struck the record",
-         "input": "what the striker took in before judging",
-         "method": "how the striker reasoned from the input to the judgment",
-         "output": "the fuller conclusion",
-         "scaling": "what follows at scale if the judgment is right",
-         "transmit": "how the record is sent out"}
+         "identity": "who made the judgment",
+         "input": "what they looked at",
+         "method": "how they reasoned",
+         "output": "what they concluded",
+         "scaling": "what follows at scale",
+         "transmit": "who may read the record, and its two times"}
 # Which things-to-fix and notes belong to which facet; the rest go to the nucleus.
+# The two times, struck and transmitted, belong to transmit.
 OWNED = {"identity": r"(^|')identity\b|^ORCID\b|^institution\b|^name mismatch",
          "input": r"(^|')input\b", "method": r"(^|')method\b",
          "output": r"(^|')output\b", "scaling": r"(^|')scaling\b",
-         "transmit": r"(^|')transmit(ted)?\b"}
+         "transmit": r"(^|')(transmit(ted)?|struck)\b"}
 
 PAGE_JS = """
 document.documentElement.classList.add('js');
 document.querySelectorAll('.tensor').forEach(function(t){
-  var hexes=t.querySelectorAll('.hex'),panels=t.querySelectorAll('.panel');
+  var hexes=t.querySelectorAll('.part'),panels=t.querySelectorAll('.panel');
   function show(id){
     hexes.forEach(function(h){h.setAttribute('aria-pressed',h.dataset.panel===id?'true':'false')});
     panels.forEach(function(p){p.hidden=p.id!==id});
   }
-  hexes.forEach(function(h){h.addEventListener('click',function(){show(h.dataset.panel)})});
-  show(hexes[0].dataset.panel);
+  hexes.forEach(function(h){
+    h.addEventListener('click',function(){show(h.dataset.panel)});
+    h.addEventListener('keydown',function(ev){
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(h.dataset.panel)}});
+  });
+  show(t.querySelector('.core').dataset.panel);
 });
 """
 
@@ -811,8 +806,8 @@ def render(model, export_hash):
            "<style>" + PAGE_CSS + "</style><main>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
-           "published. each one is drawn as its tensor: the nucleus in the middle, its six "
-           "facets around it. no ranking, no scores — an entry that scores another is "
+           "published. each one is drawn as its record: the nucleus in the middle, a facet "
+           "on each of the six sides. no ranking, no scores — an entry that scores another is "
            "shown with the entry it links to.</p>"
            "<p class=run>last read %s, reader %s</p>"
            % (esc(model["generated_at"]), esc(model["reader_version"]))]
@@ -852,7 +847,7 @@ def render(model, export_hash):
             # sort things-to-fix and notes onto the facet they are about
             errors, notes = list(e["errors"]), list(e["notes"])
             owned = {}
-            for name in SNOWFLAKE:
+            for name in FACET_RING:
                 pat = re.compile(OWNED[name], re.I)
                 owned[name] = ([x for x in errors if pat.search(x)],
                                [x for x in notes if pat.search(x)])
@@ -860,7 +855,7 @@ def render(model, export_hash):
                 notes = [x for x in notes if not pat.search(x)]
             owned["nucleus"] = (errors, notes)
 
-            values = {name: first(name) for name in SNOWFLAKE + ("nucleus",)}
+            values = {name: first(name) for name in FACET_RING + ("nucleus",)}
             if v.get("identity"):
                 values["identity"] = v["identity"].get("name") or v["identity"]["display"]
 
@@ -872,25 +867,45 @@ def render(model, export_hash):
                 status = "<span class='status bad'>%s to fix</span>" % plural(
                     len(e["errors"]), "thing")
             out.append("<article class=entry id=%s><div class=head><p class=when>%s</p>%s</div>"
-                       "<div class=tensor><div><div class=flake role=group "
-                       "aria-label='nucleus and six facets'>" % (eid, when, status))
+                       "<div class=tensor><div><svg class=gem viewBox='-210 -186 420 372' "
+                       "role=group aria-label='nucleus and six facets'>" % (eid, when, status))
 
-            for slot, name in (("n", "nucleus"),) + tuple(enumerate(SNOWFLAKE)):
+            def part(name, cls, shape, lines):
                 value = values[name]
-                cls = "hex h%s" % slot
                 if not value:
                     cls += " gap"
-                if owned[name][0]:
-                    cls += " bad"
-                out.append("<button type=button class='%s' aria-pressed=false "
-                           "data-panel=%s-%s><span class=lab>%s</span>"
-                           "<span class=pre>%s</span></button>" % (
-                               cls, eid, name, name,
-                               esc(value) if value else "missing"))
-            out.append("</div><p class=hint>select any of the seven for its detail</p></div>"
-                       "<div class=panels>")
+                dot = "<tspan class=dot> \u25cf</tspan>" if owned[name][0] else ""
+                return ("<g class='part %s' role=button tabindex=0 aria-pressed=false "
+                        "aria-label='%s' data-panel=%s-%s>%s%s</g>" % (
+                            cls, name, eid, name, shape,
+                            "".join("<text class=%s x=%.0f y=%.0f>%s%s</text>" % (
+                                c, x, y, esc(t), dot if c == "lab" else "")
+                                for c, x, y, t in lines)))
 
-            for name in ("nucleus",) + SNOWFLAKE:
+            for name, deg in zip(FACET_RING, RING_ANGLES):
+                pts = ["0,0"] + ["%.1f,%.1f" % (200 * math.cos(math.radians(d)),
+                                                200 * math.sin(math.radians(d)))
+                                 for d in (deg - 30, deg + 30)]
+                x, y = 130 * math.cos(math.radians(deg)), 130 * math.sin(math.radians(deg))
+                text = values[name] or "missing"
+                room = 18 if deg in (90, 270) else 15   # the slanted sides are narrower
+                if len(text) > room:
+                    text = text[:room - 1].rstrip() + "\u2026"
+                out.append(part(name, "facet", "<polygon points='%s'/>" % " ".join(pts),
+                                [("lab", x, y - 2, name), ("pre", x, y + 15, text)]))
+            out.append("<polygon class=rim points='%s'/>" % " ".join(
+                "%.1f,%.1f" % (200 * math.cos(math.radians(d)), 200 * math.sin(math.radians(d)))
+                for d in range(0, 360, 60)))
+            wrapped = textwrap.wrap(values["nucleus"] or "missing", 16, max_lines=3,
+                                    placeholder="\u2026", break_long_words=True)
+            top = 4 - 8 * (len(wrapped) - 1)
+            out.append(part("nucleus", "core", "<circle r=72 />",
+                            [("lab", 0, top - 20, "nucleus")] +
+                            [("pre", 0, top + 16 * i, line) for i, line in enumerate(wrapped)]))
+            out.append("</svg><p class=hint>select the nucleus or any facet for its detail</p>"
+                       "</div><div class=panels>")
+
+            for name in ("nucleus",) + FACET_RING:
                 value = values[name]
                 body = ["<div class=panel id=%s-%s><h3>%s</h3><p class=gloss>%s</p>" % (
                     eid, name, name, GLOSS[name])]
@@ -908,13 +923,12 @@ def render(model, export_hash):
                             esc(ident["orcid"]), esc(ident["orcid"]))))
                     if ident.get("institution"):
                         rows.append(("institution", esc(ident["institution"])))
-                if name == "transmit" and v.get("transmitted"):
-                    rows.append(("transmitted", clock(v["transmitted"])))
-                if name == "nucleus":
+                if name == "transmit":
                     if e["struck"]:
                         rows.append(("struck", clock(e["struck"])))
                     if v.get("transmitted"):
                         rows.append(("transmitted", clock(v["transmitted"])))
+                if name == "nucleus":
                     for extra in ("engagement", "substrate", "data"):
                         if first(extra):
                             rows.append((extra, esc(first(extra))))
