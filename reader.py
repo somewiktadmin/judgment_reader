@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.3.04"
+READER_VERSION = "0.3.05"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -558,6 +558,57 @@ def now_utc():
 
 # fetch 
 
+# People paste whatever is in the address bar. These query tags are added by
+# advertising and analytics tools to follow a visit from site to site; they are
+# no part of the page's address, and the page is the same without them.
+TRACKING_EXACT = {"_gl", "_ga", "_gac", "gclid", "gclsrc", "gbraid", "wbraid", "dclid", "fbclid",
+                  "msclkid", "yclid", "twclid", "ttclid", "igshid", "mc_cid", "mc_eid", "mkt_tok",
+                  "_hsenc", "_hsmi", "__hssc", "__hstc", "__hsfp", "hsctatracking", "li_fat_id",
+                  "oly_enc_id", "oly_anon_id", "vero_id", "vero_conv", "s_cid", "_openstat",
+                  "ref_src", "ref_url"}
+TRACKING_PREFIX = ("utm_", "_gcl_", "pk_", "mtm_", "hsa_")
+
+
+def clean_url(url, keep_fragment=False):
+    """Return (address, what_was_removed). Strips surrounding space and the
+    well-known tracking tags. A page address also loses its #fragment, which
+    is never sent to the site and would collide with an entry's own
+    #struck-time; a links: target keeps it, because there it names the entry."""
+    url = (url or "").strip()
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in ("http", "https"):
+        return url, []
+    removed, kept = [], []
+    for pair in parts.query.split("&") if parts.query else []:
+        name = urllib.parse.unquote_plus(pair.split("=", 1)[0]).lower()
+        if name in TRACKING_EXACT or name.startswith(TRACKING_PREFIX):
+            removed.append(pair.split("=", 1)[0])
+        else:
+            kept.append(pair)
+    fragment = parts.fragment if keep_fragment else ""
+    if parts.fragment and not keep_fragment:
+        removed.append("#" + parts.fragment)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path,
+                                    "&".join(kept), fragment)), removed
+
+
+def url_advice(url):
+    """A plain sentence when an address is one the reader cannot use, else None."""
+    parts = urllib.parse.urlsplit(url)
+    host, path = parts.netloc.lower(), parts.path
+    if host in ("wordpress.com", "www.wordpress.com") and path.startswith(("/reader", "/read/")):
+        return ("this is WordPress.com's Reader view, which the reader is not allowed to fetch. "
+                "open the post on your own site and use that address; it has the date in it, "
+                "like https://yoursite.wordpress.com/2026/12/03/title/")
+    if host in ("wordpress.com", "www.wordpress.com") and path.startswith(("/post/", "/posts/", "/home/", "/view/")):
+        return ("this is WordPress.com's editing side, which only you can see. use the address "
+                "of the published post on your own site")
+    if host.endswith(("blogger.com",)) and "/blog/" in path:
+        return ("this is Blogger's editing side, which only you can see. use the address of "
+                "the published post, on blogspot.com or your own domain")
+    return None
+
+
 def robots_allow(url, parts, opener=urllib.request.urlopen):
     """Ask the site's robots.txt under the reader's own name. The standard
     library's reader asks as "Python-urllib", which some hosts (Carrd is one)
@@ -631,6 +682,8 @@ def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
                 seen_names[orcid] = orcid_lookup(orcid)
             return seen_names[orcid]
     stamp = now or now_utc()
+    for p in participants:
+        p["url"], _ = clean_url(p["url"])   # tracking tags and fragments never reach the registry
     for p in participants:
         con.execute(
             "INSERT INTO participants(orcid,name,url,kind,added,status) "
@@ -1199,8 +1252,14 @@ def main(argv=None):
         print("participants: %d, entries: %d, export sha256: %s" % (
             len(model["participants"]), len(model["entries"]), digest))
     elif args.cmd == "check":
+        url, removed = clean_url(args.url)
+        if removed:
+            print("address used: %s\n  (left off: %s)" % (url, ", ".join(removed)))
+        if url_advice(url):
+            print(url_advice(url))
+            return 1
         with open(args.entry, encoding="utf-8", newline="") as f:
-            matches, lines = check_paste(args.url, f.read())
+            matches, lines = check_paste(url, f.read())
         print("\n".join(lines))
         return 0 if matches else 1
     else:

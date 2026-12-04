@@ -81,5 +81,19 @@ class Terminal(unittest.TestCase):
         self.assertTrue(res[3]["conforming"])
 
 
+
+class Addresses(unittest.TestCase):
+    def test_links_lose_tracking_tags_and_keep_the_entry_fragment(self):
+        fields = {"links": ["references https://example.org/judgmentprotocol?fbclid=abc#2026-11-01T12:00Z",
+                            "endorses https://example.org/jp#2026-11-02T08:00Z"]}
+        out = terminal.clean_links(fields)
+        self.assertEqual(out["links"], ["references https://example.org/judgmentprotocol#2026-11-01T12:00Z",
+                                        "endorses https://example.org/jp#2026-11-02T08:00Z"])
+
+    def test_page_address_that_cannot_work_stops_the_terminal(self):
+        code = terminal.main(["--page-url", "https://wordpress.com/reader/feeds/1/posts/2", "--field", "nucleus=x"])
+        self.assertEqual(code, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

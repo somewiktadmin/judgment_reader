@@ -522,5 +522,37 @@ class Robots(unittest.TestCase):
         self.assertFalse(self.ask(self.failing(403)))
 
 
+
+class Addresses(unittest.TestCase):
+    """People paste whatever is in the address bar (seen 3 December 2026)."""
+    POST = "https://fantastic-meerkat-balloon.wordpress.com/2026/12/03/b0f2e0b/"
+
+    def test_tracking_tags_come_off(self):
+        url, removed = reader.clean_url("  " + self.POST + "?_gl=1*x4sos5*_gcl_au*OTU4MjY3MTU5LjE3OTYzNTQyMTc.  ")
+        self.assertEqual(url, self.POST)
+        self.assertEqual(removed, ["_gl"])
+        url, removed = reader.clean_url("https://x.example/p?utm_source=a&id=7&fbclid=zz&UTM_Medium=b")
+        self.assertEqual(url, "https://x.example/p?id=7")
+        self.assertEqual(len(removed), 3)
+
+    def test_real_query_is_kept(self):
+        thread = "https://b0f2e0b.proboards.com/thread/1/welcome-new-forum?page=1&scrollTo=3"
+        self.assertEqual(reader.clean_url(thread), (thread, []))
+        self.assertEqual(reader.clean_url("not an address")[0], "not an address")
+
+    def test_fragment_goes_from_a_page_address_and_stays_in_a_link(self):
+        topic = "https://b0f2e0b.forumotion.com/t2-b0f2e0b-first#3"
+        self.assertEqual(reader.clean_url(topic), ("https://b0f2e0b.forumotion.com/t2-b0f2e0b-first", ["#3"]))
+        link = "https://example.org/judgmentprotocol?utm_campaign=x#2026-11-01T12:00Z"
+        self.assertEqual(reader.clean_url(link, keep_fragment=True),
+                         ("https://example.org/judgmentprotocol#2026-11-01T12:00Z", ["utm_campaign"]))
+
+    def test_advice_for_addresses_the_reader_cannot_use(self):
+        self.assertIn("Reader view", reader.url_advice("https://wordpress.com/reader/feeds/183596447/posts/6266321316"))
+        self.assertIn("editing side", reader.url_advice("https://wordpress.com/post/fantastic-meerkat-balloon.wordpress.com/7"))
+        self.assertIsNone(reader.url_advice(self.POST))
+        self.assertIsNone(reader.url_advice("https://b0f2e0b.blogspot.com/2026/12/b0f2e0b.html"))
+
+
 if __name__ == "__main__":
     unittest.main()

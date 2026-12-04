@@ -31,6 +31,8 @@ Upload the contents of `site/` (index.html, export.json, export.json.sha256) to 
 
 - The tensor symbol, the mark of the page and the series, heads the registry page and is its tab icon. It is Greg's own artwork, kept unchanged in `mark/` (six vector files); the reader copies the red one to `symbol.svg` and the white-on-red one to `favicon.svg`.
 
+- Addresses are cleaned wherever one is given (a registered page, the terminal's page address, a `links:` target, `reader.py check`): the well-known tracking tags such as `utm_...`, `_gl` and `fbclid` are left off, and a page address loses its `#fragment`. An address the reader cannot use, such as a WordPress.com Reader link, gets a plain sentence saying which address to use.
+
 ## Known limits of v0.1
 
 - Archive: the earliest capture of the page is recorded, which shows when the page was first captured, not that a given entry was on it then. To prove a strike time the reader should look for the earliest capture containing the entry's text. Not built.

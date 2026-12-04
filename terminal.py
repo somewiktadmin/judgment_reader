@@ -169,6 +169,21 @@ def gather_interactive():
     return fields
 
 
+def clean_links(fields):
+    """Take tracking tags off the addresses in links: lines. The #fragment stays:
+    in a link it is the address of the entry pointed at."""
+    out = []
+    for ln in fields.get("links", []):
+        relation, _, target = ln.strip().partition(" ")
+        cleaned, removed = reader.clean_url(target, keep_fragment=True)
+        if removed:
+            print("Link address used: %s\n  (left off: %s)" % (cleaned, ", ".join(removed)))
+        out.append((relation + " " + cleaned).strip())
+    if out:
+        fields["links"] = out
+    return fields
+
+
 # ---- the run ---------------------------------------------------------------
 
 def produce(fields, record_path, page_url, precision, out_file,
@@ -282,7 +297,17 @@ def main(argv=None):
                     help="strike and publish without prompting (non-interactive)")
     args = ap.parse_args(argv)
 
+    if args.page_url:
+        args.page_url, removed = reader.clean_url(args.page_url)
+        if removed:
+            print("Page address used: %s\n  (left off: %s)" % (args.page_url, ", ".join(removed)))
+        advice = reader.url_advice(args.page_url)
+        if advice:
+            print("That page address will not work: " + advice + ".")
+            return 1
+
     fields = parse_field_args(args.field) if args.field else gather_interactive()
+    fields = clean_links(fields)
     result = produce(fields, args.record, args.page_url, args.precision,
                      args.out, not args.no_clipboard, args.yes)
     return 0 if result else 1
