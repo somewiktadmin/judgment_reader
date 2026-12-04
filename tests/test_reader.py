@@ -432,6 +432,13 @@ class HashRule(unittest.TestCase):
         self.assertEqual(reader.normalize("\u201cq\u201d \u2018s\u2019 940\u2032 7\u2033 `x` can't"),
                          "\"q\" 's' 940' 7\" 'x' can't")
 
+    def test_low_9_quotes_map_to_the_quote_they_stand_in_for(self):
+        # Greg's clarification, 4 December 2026: German-style opening quotes
+        self.assertEqual(reader.normalize("\u201eq\u201c \u201as\u2018"), "\"q\" 's'")
+        self.assertEqual(reader.entry_hash("nucleus: a \u201ebuy\u201c"), reader.entry_hash("nucleus: a \"buy\""))
+        self.assertEqual(reader.entry_hash("nucleus: a \u201abuy\u2018"), reader.entry_hash("nucleus: a 'buy'"))
+        self.assertNotEqual(reader.entry_hash("nucleus: a \u201abuy"), reader.entry_hash("nucleus: a ,buy"))
+
     def test_wordpress_substitutions_hash_the_same_as_what_was_typed(self):
         typed = "nucleus: vent, 940' 7\" away -- a silly estimate... a 2x4, a 3 - 4 split --- done."
         shown = ("nucleus: vent, 940\u2032 7\u2033 away \u2014 a silly estimate\u2026 a 2\u00d74, "

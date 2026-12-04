@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.02"
+READER_VERSION = "0.4.03"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -188,7 +188,7 @@ def extract(text):
     return entries, warnings
 
 
-HASH_RULE = "section-8-r4"   # stored with the entries; a change of rule empties the store
+HASH_RULE = "section-8-r5"   # stored with the entries; a change of rule empties the store
 
 
 def tidy(raw):
@@ -206,8 +206,9 @@ def tidy(raw):
 # Quote-like characters are mapped to their plain ASCII form before hashing,
 # never deleted: hosts curl quotes, they do not remove them, and "can't" must
 # not hash the same as "cant".
-HASH_QUOTES = {ord(c): "'" for c in "\u2018\u2019`\u2032\u02bb"}       # curly singles, backtick, prime, okina
-HASH_QUOTES.update({ord(c): '"' for c in "\u201c\u201d\u2033"})      # curly doubles, double prime
+# Each goes to the ASCII character it stands in for (Greg, 4 December 2026).
+HASH_QUOTES = {ord(c): "'" for c in "\u2018\u2019\u201a`\u2032\u02bb"}   # curly singles, single low-9, backtick, prime, okina
+HASH_QUOTES.update({ord(c): '"' for c in "\u201c\u201d\u201e\u2033"})   # curly doubles, double low-9, double prime
 HASH_DASH = re.compile("[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]")
 
 
@@ -217,9 +218,10 @@ def normalize(raw):
     substance of an entry has to change for its hash to change. In order:
       1. line endings to LF;
       2. non-breaking space, vertical tab and form feed to a space;
-      3. every quote-like character to its plain ASCII form: curly double
-         quotes and the double prime to ", and curly single quotes, the
-         backtick, the prime and the okina to '. Straight quotes and the
+      3. every quote-like character to the ASCII character it stands in for:
+         curly double quotes, the double low-9 quote and the double prime
+         to ", and curly single quotes, the single low-9 quote, the backtick,
+         the prime and the okina to '. Straight quotes and the
          apostrophe are already plain. Nothing is deleted, so "can't" is not
          "cant", "he'll" is not "hell" and "won't" is not "wont";
       4. the ellipsis character to three periods; every dash to a hyphen, and a
