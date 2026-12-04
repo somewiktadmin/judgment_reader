@@ -1,9 +1,8 @@
 """The same entry as different hosts lay it out. Each layout below copies the
 markup a platform wraps a post in (made-up pages, no one's real content).
 
-Every layout is found, conforms, and gives the test vector's hash under the
-section 8 rule, except the one where a straight quote was turned curly: that
-changes the hash, by ruling.
+Every layout is found, conforms, and gives the test vector's hash under
+section 8, the one where a straight quote was turned curly included.
 """
 import html
 import os
@@ -18,7 +17,7 @@ LINES = ["struck: 2026-12-02 22:00 UTC", "transmitted: 2026-12-02 22:01 UTC",
          "input: two quarters of public filings",
          "method: reading of the filings against the company's stated margins",
          "scaling: inapplicable", "transmit: public", "output: Margins rose in both quarters."]
-VECTOR = "d9aba5bd693475da98215a0a8be760b1958375c8e7b88ed912a2dfbaef76442f"
+VECTOR = "2ed88249eef39fe6d42e001fb947bb99d4e3805b7c785b71dd6737501efb6932"
 E = ["#JudgmentTensor"] + LINES + ["#JudgmentTensorEnd"]
 CURLY = [l.replace("'", "’") for l in E]
 esc = html.escape
@@ -48,9 +47,6 @@ LAYOUTS = {
     "marker as hashtag link": "<body><div class='message'><a href='/tag/JudgmentTensor'>#JudgmentTensor</a><br>%s<br>"
                               "<a href='/tag/JudgmentTensorEnd'>#JudgmentTensorEnd</a></div></body>" % joined("<br>", LINES),
 }
-CURLED = "wordpress paragraph, curly quote"
-
-
 class Platforms(unittest.TestCase):
     def read(self, name):
         found, _ = reader.extract(reader.to_text(LAYOUTS[name].encode("utf-8"), "text/html"))
@@ -65,7 +61,7 @@ class Platforms(unittest.TestCase):
             self.assertEqual(v["struck"], "2026-12-02T22:00Z", name)
 
     def test_every_layout_gives_the_vector_hash(self):
-        for name in sorted(set(LAYOUTS) - {CURLED}):
+        for name in sorted(LAYOUTS):
             self.assertEqual(reader.entry_hash(self.read(name)["raw"]), VECTOR, name)
 
     def test_blogger_keeps_a_vertical_tab_as_a_reference(self):
@@ -85,9 +81,6 @@ class Platforms(unittest.TestCase):
         self.assertEqual(len(v["errors"]), 1, v["errors"])
         self.assertIn("run together on one line", v["errors"][0])
         self.assertIn("<pre>", v["errors"][0])
-
-    def test_curly_quote_changes_the_hash(self):
-        self.assertNotEqual(reader.entry_hash(self.read(CURLED)["raw"]), VECTOR)
 
 
 if __name__ == "__main__":

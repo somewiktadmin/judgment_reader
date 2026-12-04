@@ -5,108 +5,9 @@
    "conforming": true,
    "entry_key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
    "errors": [],
-   "first_seen": "2026-11-26 06:00:00 UTC",
-   "fragment": "2026-11-21T02:15:30Z",
-   "hash": "6c389d53bd262da94a929d20b4a97bd885427229506086271378d3c690fc2a2b",
-   "id": 2,
-   "last_seen": "2026-11-26 06:00:00 UTC",
-   "linked_by": [],
-   "notes": [
-    "ORCID checked for format and checksum only; existence and control are not verified"
-   ],
-   "orcid": "0000-0002-1825-0097",
-   "page_url": "https://example.org/judgmentprotocol",
-   "parsed": {
-    "conforming": true,
-    "errors": [],
-    "facets": {
-     "input": {
-      "typed_null": false,
-      "value": "two quarters of public filings"
-     },
-     "method": {
-      "typed_null": false,
-      "value": "reading of the filings against the company's stated margins"
-     },
-     "output": {
-      "typed_null": false,
-      "value": "Margins fell in both quarters."
-     },
-     "scaling": {
-      "typed_null": true,
-      "value": "inapplicable"
-     },
-     "transmit": {
-      "typed_null": true,
-      "value": "default"
-     }
-    },
-    "fields": {
-     "identity": [
-      "Jane Smith+0000-0002-1825-0097"
-     ],
-     "input": [
-      "two quarters of public filings"
-     ],
-     "links": [
-      "references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
-     ],
-     "method": [
-      "reading of the filings against the company's stated margins"
-     ],
-     "nucleus": [
-      "EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months."
-     ],
-     "output": [
-      "Margins fell in both quarters."
-     ],
-     "scaling": [
-      "inapplicable"
-     ],
-     "struck": [
-      "2026-11-21 02:15:30 UTC"
-     ],
-     "transmit": [
-      "default"
-     ],
-     "transmitted": [
-      "2026-11-21 02:16 UTC"
-     ]
-    },
-    "fragment": "2026-11-21T02:15:30Z",
-    "free": [],
-    "identity": {
-     "display": "Jane Smith+0000-0002-1825-0097",
-     "form": "orcid",
-     "key": "orcid:0000-0002-1825-0097",
-     "name": "Jane Smith",
-     "orcid": "0000-0002-1825-0097"
-    },
-    "key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
-    "links": [
-     {
-      "relation": "references",
-      "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
-     }
-    ],
-    "notes": [
-     "ORCID checked for format and checksum only; existence and control are not verified"
-    ],
-    "seq": 1,
-    "struck": "2026-11-21T02:15:30Z",
-    "transmitted": "2026-11-21T02:16Z"
-   },
-   "struck": "2026-11-21T02:15:30Z",
-   "text": "struck: 2026-11-21 02:15:30 UTC\ntransmitted: 2026-11-21 02:16 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: default\noutput: Margins fell in both quarters.\nlinks: references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
-  },
-  {
-   "changed_versions": 2,
-   "conforming": true,
-   "entry_key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
-   "errors": [],
    "first_seen": "2026-11-27 06:00:00 UTC",
    "fragment": "2026-11-21T02:15:30Z",
-   "hash": "75fe59c3f4afc364e96e6ac15f84a10282b59c49d1af73c2e48649379f1e19bd",
+   "hash": "ecba93e97a3616186a3c8a073abb400c24e2e12c1d463f02947ab4dc771e2be3",
    "id": 5,
    "last_seen": "2026-11-27 06:00:00 UTC",
    "linked_by": [],
@@ -197,6 +98,105 @@
    },
    "struck": "2026-11-21T02:15:30Z",
    "text": "struck: 2026-11-21 02:15:30 UTC\ntransmitted: 2026-11-21 02:16 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: EXAMPLE Corp shares down about 25 percent, from 50 to 37, within six months.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: default\noutput: Margins fell in both quarters.\nlinks: references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+  },
+  {
+   "changed_versions": 2,
+   "conforming": true,
+   "entry_key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
+   "errors": [],
+   "first_seen": "2026-11-26 06:00:00 UTC",
+   "fragment": "2026-11-21T02:15:30Z",
+   "hash": "f7f82b167b43808dbf38ec50089196218ec50fa9ff2a9b20b38cc31e1673d348",
+   "id": 2,
+   "last_seen": "2026-11-26 06:00:00 UTC",
+   "linked_by": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "orcid": "0000-0002-1825-0097",
+   "page_url": "https://example.org/judgmentprotocol",
+   "parsed": {
+    "conforming": true,
+    "errors": [],
+    "facets": {
+     "input": {
+      "typed_null": false,
+      "value": "two quarters of public filings"
+     },
+     "method": {
+      "typed_null": false,
+      "value": "reading of the filings against the company's stated margins"
+     },
+     "output": {
+      "typed_null": false,
+      "value": "Margins fell in both quarters."
+     },
+     "scaling": {
+      "typed_null": true,
+      "value": "inapplicable"
+     },
+     "transmit": {
+      "typed_null": true,
+      "value": "default"
+     }
+    },
+    "fields": {
+     "identity": [
+      "Jane Smith+0000-0002-1825-0097"
+     ],
+     "input": [
+      "two quarters of public filings"
+     ],
+     "links": [
+      "references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     ],
+     "method": [
+      "reading of the filings against the company's stated margins"
+     ],
+     "nucleus": [
+      "EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months."
+     ],
+     "output": [
+      "Margins fell in both quarters."
+     ],
+     "scaling": [
+      "inapplicable"
+     ],
+     "struck": [
+      "2026-11-21 02:15:30 UTC"
+     ],
+     "transmit": [
+      "default"
+     ],
+     "transmitted": [
+      "2026-11-21 02:16 UTC"
+     ]
+    },
+    "fragment": "2026-11-21T02:15:30Z",
+    "free": [],
+    "identity": {
+     "display": "Jane Smith+0000-0002-1825-0097",
+     "form": "orcid",
+     "key": "orcid:0000-0002-1825-0097",
+     "name": "Jane Smith",
+     "orcid": "0000-0002-1825-0097"
+    },
+    "key": "orcid:0000-0002-1825-0097|2026-11-21T02:15:30Z|1",
+    "links": [
+     {
+      "relation": "references",
+      "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
+     }
+    ],
+    "notes": [
+     "ORCID checked for format and checksum only; existence and control are not verified"
+    ],
+    "seq": 1,
+    "struck": "2026-11-21T02:15:30Z",
+    "transmitted": "2026-11-21T02:16Z"
+   },
+   "struck": "2026-11-21T02:15:30Z",
+   "text": "struck: 2026-11-21 02:15:30 UTC\ntransmitted: 2026-11-21 02:16 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: default\noutput: Margins fell in both quarters.\nlinks: references https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
   {
    "changed_versions": 0,
@@ -367,11 +367,11 @@
    "last_seen": "2026-11-27 06:00:00 UTC",
    "linked_by": [
     {
-     "hash": "6c389d53bd262da94a929d20b4a97bd885427229506086271378d3c690fc2a2b",
+     "hash": "ecba93e97a3616186a3c8a073abb400c24e2e12c1d463f02947ab4dc771e2be3",
      "relation": "references"
     },
     {
-     "hash": "75fe59c3f4afc364e96e6ac15f84a10282b59c49d1af73c2e48649379f1e19bd",
+     "hash": "f7f82b167b43808dbf38ec50089196218ec50fa9ff2a9b20b38cc31e1673d348",
      "relation": "references"
     },
     {
@@ -466,7 +466,7 @@
  "generated_at": "2026-11-27 06:00:00 UTC",
  "links": [
   {
-   "from_hash": "6c389d53bd262da94a929d20b4a97bd885427229506086271378d3c690fc2a2b",
+   "from_hash": "ecba93e97a3616186a3c8a073abb400c24e2e12c1d463f02947ab4dc771e2be3",
    "relation": "references",
    "to_hashes": [
     "e71fe8b7f26693d544a89e2c5e9265275b4cb04d2946ace3eafef9fea19c2a2f"
@@ -474,7 +474,7 @@
    "url": "https://susarb.com/beierprotocol#2026-11-20T18:30Z"
   },
   {
-   "from_hash": "75fe59c3f4afc364e96e6ac15f84a10282b59c49d1af73c2e48649379f1e19bd",
+   "from_hash": "f7f82b167b43808dbf38ec50089196218ec50fa9ff2a9b20b38cc31e1673d348",
    "relation": "references",
    "to_hashes": [
     "e71fe8b7f26693d544a89e2c5e9265275b4cb04d2946ace3eafef9fea19c2a2f"
@@ -508,7 +508,7 @@
    "added": "2026-11-25",
    "archive_earliest": null,
    "archive_url": null,
-   "entry_set_hash": "ac8eec31e732b66bc8d1a69a509147714f96c94036643230b2db73f29258ae5e",
+   "entry_set_hash": "82a7cc03a64810dd2cf6999da2c36942167043f304ca3b0b916fc3f6a47d4524",
    "kind": "page",
    "last_fetch": "2026-11-27 06:00:00 UTC",
    "last_result": "ok",
@@ -531,5 +531,5 @@
    "url": "https://example.net/beierprotocol"
   }
  ],
- "reader_version": "0.3.05"
+ "reader_version": "0.4.00"
 }

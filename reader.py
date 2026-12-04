@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.3.05"
+READER_VERSION = "0.4.00"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -188,19 +188,51 @@ def extract(text):
     return entries, warnings
 
 
-HASH_RULE = "section-8"   # stored with the entries; a change of rule empties the store
+HASH_RULE = "section-8-r2"   # stored with the entries; a change of rule empties the store
+
+
+def tidy(raw):
+    """The layout half of section 8, used to read and to show an entry: line
+    endings to LF; non-breaking space, vertical tab and form feed to a space;
+    each line trimmed of spaces and tabs; runs of spaces and tabs to one space;
+    empty lines dropped; joined with LF, no trailing newline. No character of
+    substance is touched, so this is the text as published."""
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace("\u00a0", " ").replace("\x0b", " ").replace("\x0c", " ")
+    lines = (re.sub(r"[ \t]+", " ", line.strip(" \t")) for line in text.split("\n"))
+    return "\n".join(line for line in lines if line)
+
+
+# What is dropped before hashing: marks that hosts and editors swap, add or lose
+# without changing what an entry says. Straight and curly quotes, apostrophe,
+# backtick, primes, the okina; and the trade mark, copyright and registered
+# signs, both as symbols and as typed.
+HASH_DROP = dict.fromkeys(map(ord, "'\"`\u2018\u2019\u201c\u201d\u2032\u2033\u02bb\u2122\u00a9\u00ae"))
+HASH_TYPED = re.compile(r"\((?:tm|c|r)\)", re.I)
+HASH_DASH = re.compile("[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]")
 
 
 def normalize(raw):
-    """Section 8 of the specification: line endings to LF; non-breaking spaces
-    to ordinary spaces; each line trimmed of spaces and tabs; runs of spaces and
-    tabs inside a line become one space; empty lines dropped; joined with LF and
-    no trailing newline. Whitespace means the space and the tab and nothing
-    else, so that Python and JavaScript cannot disagree. Changed characters,
-    such as a straight quote turned curly, are not normalized."""
-    text = raw.replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
-    lines = (re.sub(r"[ \t]+", " ", line.strip(" \t")) for line in text.split("\n"))
-    return "\n".join(line for line in lines if line)
+    """Section 8, second ruling (Connel, 3 December 2026; Greg's blessing
+    pending): the text that is hashed. The substance of an entry has to change
+    for its hash to change. In order:
+      1. line endings to LF;
+      2. non-breaking space, vertical tab and form feed to a space;
+      3. deleted: quotes straight and curly, apostrophe, backtick, primes, the
+         okina, and the signs for trade mark, copyright and registered, as
+         symbols and as typed: (tm), (c), (r), in either case;
+      4. the ellipsis character to three periods; every dash to a hyphen, and a
+         run of hyphens to one; the multiplication sign to x;
+      5. each line trimmed, runs of spaces and tabs to one space, empty lines
+         dropped, joined with LF and no trailing newline.
+    The lists are explicit so that Python and JavaScript cannot disagree. This
+    is for hashing only: what is read and shown is tidy(raw)."""
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    text = text.translate(HASH_DROP)
+    text = HASH_TYPED.sub("", text)
+    text = text.replace("\u2026", "...").replace("\u00d7", "x")
+    text = re.sub("-{2,}", "-", HASH_DASH.sub("-", text))
+    return tidy(text)
 
 
 def entry_hash(raw):
@@ -212,7 +244,7 @@ NAME_OK = re.compile(r"^[A-Za-z][A-Za-z0-9 _\-]{0,39}$")
 
 def parse_fields(raw):
     fields, free, stray = {}, [], []
-    for line in normalize(raw).split("\n"):
+    for line in tidy(raw).split("\n"):
         line = line.strip()
         if not line:
             continue
@@ -721,7 +753,7 @@ def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
                     "INSERT INTO entries(orcid,page_url,hash,entry_key,text,conforming,"
                     "errors,notes,parsed,struck,fragment,first_seen,last_seen)"
                     " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (p["orcid"], p["url"], h, v["key"], normalize(e["raw"]),
+                    (p["orcid"], p["url"], h, v["key"], tidy(e["raw"]),
                      int(v["conforming"]), json.dumps(v["errors"]), json.dumps(v["notes"]),
                      json.dumps(v, default=str), v["struck"], v["fragment"], stamp, stamp))
         esh = hashlib.sha256("\n".join(sorted(set(seen))).encode()).hexdigest()
@@ -1211,7 +1243,7 @@ def check_paste(url, entry_text, fetcher=fetch):
     got = max((normalize(e["raw"]) for e in found),
               key=lambda t: difflib.SequenceMatcher(None, want, t, autojunk=False).ratio())
     lines.append("on the page  sha-256 %s" % hashlib.sha256(got.encode("utf-8")).hexdigest())
-    lines.append("the hashes differ. every place the two texts differ, after section 8:")
+    lines.append("the hashes differ. every place the two texts still differ, after section 8:")
     ops = [op for op in difflib.SequenceMatcher(None, want, got, autojunk=False).get_opcodes()
            if op[0] != "equal"]
     for tag, a0, a1, b0, b1 in ops[:40]:

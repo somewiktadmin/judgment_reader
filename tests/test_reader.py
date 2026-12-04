@@ -392,7 +392,7 @@ class EndToEnd(unittest.TestCase):
 
 class HashRule(unittest.TestCase):
     """Section 8. The vector and the awkward cases the site plan names."""
-    VECTOR = "d9aba5bd693475da98215a0a8be760b1958375c8e7b88ed912a2dfbaef76442f"
+    VECTOR = "2ed88249eef39fe6d42e001fb947bb99d4e3805b7c785b71dd6737501efb6932"
     TEXT = ("struck: 2026-12-02 22:00 UTC\ntransmitted: 2026-12-02 22:01 UTC\n"
             "identity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\n"
             "input: two quarters of public filings\n"
@@ -411,8 +411,37 @@ class HashRule(unittest.TestCase):
         for text in same:
             self.assertEqual(reader.entry_hash(text), self.VECTOR, repr(text[:60]))
 
-    def test_changed_characters_change_the_hash(self):
-        different = [self.TEXT.replace("company's", "company\u2019s"),
+    def test_marks_that_hosts_swap_do_not_change_the_hash(self):
+        t = self.TEXT
+        same = [t.replace("company's", "company\u2019s"), t.replace("company's", "companys"),
+                t.replace("company's", "company`s"), t.replace("company's", "company\u02bbs"),
+                t.replace("a buy.", "a \"buy\"."), t.replace("a buy.", "a \u201cbuy\u201d."),
+                t.replace("public filings", "public filings (tm)"), t.replace("public filings", "public filings \u2122"),
+                t.replace("IBM", "IBM\u00ae").replace("filings\n", "filings (C)\n"),
+                t.replace("public filings", "public\x0b\x0c filings")]
+        for text in same:
+            self.assertEqual(reader.entry_hash(text), self.VECTOR, repr(text[90:200]))
+
+    def test_wordpress_substitutions_hash_the_same_as_what_was_typed(self):
+        typed = "nucleus: vent, 940' 7\" away -- a silly estimate... a 2x4, a 3 - 4 split --- done (tm)."
+        shown = ("nucleus: vent, 940\u2032 7\u2033 away \u2014 a silly estimate\u2026 a 2\u00d74, "
+                 "a 3 \u2013 4 split \u2014 done \u2122.")
+        self.assertEqual(reader.entry_hash(typed), reader.entry_hash(shown))
+        self.assertEqual(reader.normalize(typed), "nucleus: vent, 940 7 away - a silly estimate... a 2x4, a 3 - 4 split - done .")
+
+    def test_one_person_three_spellings(self):
+        spellings = ["Hawaii", "Hawai'i", "Hawai`i", "Hawai\u02bbi", "Hawai\u2018i", "Hawai\u2019i"]
+        self.assertEqual({reader.normalize(s) for s in spellings}, {"Hawaii"})
+
+    def test_what_is_shown_keeps_every_mark(self):
+        raw = "nucleus: Don't (c) trust \u201cHawai\u02bbi\u201d -- 940' 7\"\x0b\tok"
+        self.assertEqual(reader.tidy(raw), "nucleus: Don't (c) trust \u201cHawai\u02bbi\u201d -- 940' 7\" ok")
+        fields, _, _ = reader.parse_fields(raw)
+        self.assertEqual(fields["nucleus"], ["Don't (c) trust \u201cHawai\u02bbi\u201d -- 940' 7\" ok"])
+
+    def test_substance_still_changes_the_hash(self):
+        different = [self.TEXT.replace("company's", "companies"), self.TEXT.replace("$180", "$181"),
+                     self.TEXT.replace("Jane", "Jos\u00e9"),
                      self.TEXT + "\u0085", self.TEXT + "\ufeff",
                      self.TEXT.replace("a buy.", "a  buy!"), self.TEXT.replace("\n", " ", 1)]
         for text in different:
@@ -469,14 +498,14 @@ class CheckPaste(unittest.TestCase):
         self.assertIn("the hashes match", lines)
 
     def test_difference_is_named(self):
-        curled = HashRule.TEXT.replace("company's", "company\u2019s")
+        curled = HashRule.TEXT.replace("stated margins", "stated margin")
         ok, lines = reader.check_paste("https://x.example/p", self.ENTRY,
                                        self.page("#JudgmentTensor\n" + curled + "\n#JudgmentTensorEnd"))
         self.assertIs(ok, False)
         report = "\n".join(lines)
         self.assertIn("line 6 (method)", report)
-        self.assertIn("U+0027 APOSTROPHE", report)
-        self.assertIn("U+2019 RIGHT SINGLE QUOTATION MARK", report)
+        self.assertIn("U+0073 LATIN SMALL LETTER S", report)
+        self.assertIn("(nothing)", report)
 
     def test_unreadable_page_and_empty_page(self):
         ok, lines = reader.check_paste("https://x.example/p", self.ENTRY,
