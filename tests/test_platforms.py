@@ -17,7 +17,7 @@ LINES = ["struck: 2026-12-02 22:00 UTC", "transmitted: 2026-12-02 22:01 UTC",
          "input: two quarters of public filings",
          "method: reading of the filings against the company's stated margins",
          "scaling: inapplicable", "transmit: public", "output: Margins rose in both quarters."]
-VECTOR = "2ed88249eef39fe6d42e001fb947bb99d4e3805b7c785b71dd6737501efb6932"
+VECTOR = "d9aba5bd693475da98215a0a8be760b1958375c8e7b88ed912a2dfbaef76442f"
 E = ["#JudgmentTensor"] + LINES + ["#JudgmentTensorEnd"]
 CURLY = [l.replace("'", "’") for l in E]
 esc = html.escape

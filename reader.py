@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.01"
+READER_VERSION = "0.4.02"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -188,7 +188,7 @@ def extract(text):
     return entries, warnings
 
 
-HASH_RULE = "section-8-r3"   # stored with the entries; a change of rule empties the store
+HASH_RULE = "section-8-r4"   # stored with the entries; a change of rule empties the store
 
 
 def tidy(raw):
@@ -203,21 +203,25 @@ def tidy(raw):
     return "\n".join(line for line in lines if line)
 
 
-# What is dropped before hashing: marks that hosts and editors swap, add or lose
-# without changing what an entry says. Straight and curly quotes, apostrophe,
-# backtick, primes, the okina. Nothing else is dropped.
-HASH_DROP = dict.fromkeys(map(ord, "'\"`\u2018\u2019\u201c\u201d\u2032\u2033\u02bb"))
+# Quote-like characters are mapped to their plain ASCII form before hashing,
+# never deleted: hosts curl quotes, they do not remove them, and "can't" must
+# not hash the same as "cant".
+HASH_QUOTES = {ord(c): "'" for c in "\u2018\u2019`\u2032\u02bb"}       # curly singles, backtick, prime, okina
+HASH_QUOTES.update({ord(c): '"' for c in "\u201c\u201d\u2033"})      # curly doubles, double prime
 HASH_DASH = re.compile("[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]")
 
 
 def normalize(raw):
-    """Section 8, second ruling (Connel, 3 December 2026; Greg's blessing
-    pending): the text that is hashed. The substance of an entry has to change
-    for its hash to change. In order:
+    """Section 8, second ruling, as blessed by Greg on 4 December 2026 with
+    step 3 changed from deleting to mapping: the text that is hashed. The
+    substance of an entry has to change for its hash to change. In order:
       1. line endings to LF;
       2. non-breaking space, vertical tab and form feed to a space;
-      3. deleted: quotes straight and curly, apostrophe, backtick, primes and
-         the okina;
+      3. every quote-like character to its plain ASCII form: curly double
+         quotes and the double prime to ", and curly single quotes, the
+         backtick, the prime and the okina to '. Straight quotes and the
+         apostrophe are already plain. Nothing is deleted, so "can't" is not
+         "cant", "he'll" is not "hell" and "won't" is not "wont";
       4. the ellipsis character to three periods; every dash to a hyphen, and a
          run of hyphens to one; the multiplication sign to x;
       5. each line trimmed, runs of spaces and tabs to one space, empty lines
@@ -237,7 +241,7 @@ def normalize(raw):
     The lists are explicit so that Python and JavaScript cannot disagree. This
     is for hashing only: what is read and shown is tidy(raw)."""
     text = raw.replace("\r\n", "\n").replace("\r", "\n")
-    text = text.translate(HASH_DROP)
+    text = text.translate(HASH_QUOTES)
     text = text.replace("\u2026", "...").replace("\u00d7", "x")
     text = re.sub("-{2,}", "-", HASH_DASH.sub("-", text))
     return tidy(text)

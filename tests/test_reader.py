@@ -392,7 +392,7 @@ class EndToEnd(unittest.TestCase):
 
 class HashRule(unittest.TestCase):
     """Section 8. The vector and the awkward cases the site plan names."""
-    VECTOR = "2ed88249eef39fe6d42e001fb947bb99d4e3805b7c785b71dd6737501efb6932"
+    VECTOR = "d9aba5bd693475da98215a0a8be760b1958375c8e7b88ed912a2dfbaef76442f"
     TEXT = ("struck: 2026-12-02 22:00 UTC\ntransmitted: 2026-12-02 22:01 UTC\n"
             "identity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\n"
             "input: two quarters of public filings\n"
@@ -413,19 +413,32 @@ class HashRule(unittest.TestCase):
 
     def test_marks_that_hosts_swap_do_not_change_the_hash(self):
         t = self.TEXT
-        same = [t.replace("company's", "company\u2019s"), t.replace("company's", "companys"),
+        same = [t.replace("company's", "company\u2019s"), t.replace("company's", "company\u2018s"),
                 t.replace("company's", "company`s"), t.replace("company's", "company\u02bbs"),
-                t.replace("a buy.", "a \"buy\"."), t.replace("a buy.", "a \u201cbuy\u201d."),
+                t.replace("company's", "company\u2032s"),
                 t.replace("public filings", "public\x0b\x0c filings")]
         for text in same:
             self.assertEqual(reader.entry_hash(text), self.VECTOR, repr(text[90:200]))
+        quoted = t.replace("a buy.", "a \"buy\".")
+        for text in (t.replace("a buy.", "a \u201cbuy\u201d."), t.replace("a buy.", "a \u2033buy\u2033.")):
+            self.assertEqual(reader.entry_hash(text), reader.entry_hash(quoted))
+
+    def test_quotes_are_mapped_and_never_deleted(self):
+        # Greg's change to step 3, 4 December 2026
+        for a, b in (("can't", "cant"), ("he'll", "hell"), ("won't", "wont"),
+                     ("the \"safe\" asset", "the safe asset"), ("5'", "5\"")):
+            self.assertNotEqual(reader.entry_hash("nucleus: " + a), reader.entry_hash("nucleus: " + b), (a, b))
+        self.assertNotEqual(reader.entry_hash(self.TEXT.replace("company's", "companys")), self.VECTOR)
+        self.assertEqual(reader.normalize("\u201cq\u201d \u2018s\u2019 940\u2032 7\u2033 `x` can't"),
+                         "\"q\" 's' 940' 7\" 'x' can't")
 
     def test_wordpress_substitutions_hash_the_same_as_what_was_typed(self):
         typed = "nucleus: vent, 940' 7\" away -- a silly estimate... a 2x4, a 3 - 4 split --- done."
         shown = ("nucleus: vent, 940\u2032 7\u2033 away \u2014 a silly estimate\u2026 a 2\u00d74, "
                  "a 3 \u2013 4 split \u2014 done.")
         self.assertEqual(reader.entry_hash(typed), reader.entry_hash(shown))
-        self.assertEqual(reader.normalize(typed), "nucleus: vent, 940 7 away - a silly estimate... a 2x4, a 3 - 4 split - done.")
+        self.assertEqual(reader.normalize(typed), "nucleus: vent, 940' 7\" away - a silly estimate... a 2x4, a 3 - 4 split - done.")
+        self.assertEqual(reader.normalize(shown), reader.normalize(typed))
 
     def test_trade_mark_copyright_and_registered_are_left_alone(self):
         # the one WordPress substitution the rule does not undo, by decision
@@ -444,8 +457,9 @@ class HashRule(unittest.TestCase):
             self.assertNotEqual(reader.entry_hash("nucleus: " + a), reader.entry_hash("nucleus: " + b), (a, b))
 
     def test_one_person_three_spellings(self):
-        spellings = ["Hawaii", "Hawai'i", "Hawai`i", "Hawai\u02bbi", "Hawai\u2018i", "Hawai\u2019i"]
-        self.assertEqual({reader.normalize(s) for s in spellings}, {"Hawaii"})
+        marked = ["Hawai'i", "Hawai`i", "Hawai\u02bbi", "Hawai\u2018i", "Hawai\u2019i"]
+        self.assertEqual({reader.normalize(s) for s in marked}, {"Hawai'i"})
+        self.assertEqual(reader.normalize("Hawaii"), "Hawaii")   # no mark at all is a different spelling
 
     def test_what_is_shown_keeps_every_mark(self):
         raw = "nucleus: Don't (c) trust \u201cHawai\u02bbi\u201d -- 940' 7\"\x0b\tok"
