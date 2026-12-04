@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.00"
+READER_VERSION = "0.4.01"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -188,7 +188,7 @@ def extract(text):
     return entries, warnings
 
 
-HASH_RULE = "section-8-r2"   # stored with the entries; a change of rule empties the store
+HASH_RULE = "section-8-r3"   # stored with the entries; a change of rule empties the store
 
 
 def tidy(raw):
@@ -205,10 +205,8 @@ def tidy(raw):
 
 # What is dropped before hashing: marks that hosts and editors swap, add or lose
 # without changing what an entry says. Straight and curly quotes, apostrophe,
-# backtick, primes, the okina; and the trade mark, copyright and registered
-# signs, both as symbols and as typed.
-HASH_DROP = dict.fromkeys(map(ord, "'\"`\u2018\u2019\u201c\u201d\u2032\u2033\u02bb\u2122\u00a9\u00ae"))
-HASH_TYPED = re.compile(r"\((?:tm|c|r)\)", re.I)
+# backtick, primes, the okina. Nothing else is dropped.
+HASH_DROP = dict.fromkeys(map(ord, "'\"`\u2018\u2019\u201c\u201d\u2032\u2033\u02bb"))
 HASH_DASH = re.compile("[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]")
 
 
@@ -218,18 +216,28 @@ def normalize(raw):
     for its hash to change. In order:
       1. line endings to LF;
       2. non-breaking space, vertical tab and form feed to a space;
-      3. deleted: quotes straight and curly, apostrophe, backtick, primes, the
-         okina, and the signs for trade mark, copyright and registered, as
-         symbols and as typed: (tm), (c), (r), in either case;
+      3. deleted: quotes straight and curly, apostrophe, backtick, primes and
+         the okina;
       4. the ellipsis character to three periods; every dash to a hyphen, and a
          run of hyphens to one; the multiplication sign to x;
       5. each line trimmed, runs of spaces and tabs to one space, empty lines
          dropped, joined with LF and no trailing newline.
+
+    Everything else passes through untouched, by design. In particular these
+    are financially relevant and are never changed, folded or removed:
+        ! ? , . ; : [ ] ~ / \\ | { } * & ^ % $ # @ ( ) + = < >
+    so 1.5 is not 15, -5% is not 5, 3/4 is not 34 and $180 is not 180. Only
+    hyphens collapse; periods as typed are left alone, however many. The trade
+    mark, copyright and registered signs, and their typed forms (tm), (c) and
+    (r), are left alone too: "(c)" can carry meaning, as in "option (c)". The
+    known cost is that an entry containing "(tm)" does not survive a WordPress
+    paragraph block, which turns it into the sign. Accents and letters are
+    never touched.
+
     The lists are explicit so that Python and JavaScript cannot disagree. This
     is for hashing only: what is read and shown is tidy(raw)."""
     text = raw.replace("\r\n", "\n").replace("\r", "\n")
     text = text.translate(HASH_DROP)
-    text = HASH_TYPED.sub("", text)
     text = text.replace("\u2026", "...").replace("\u00d7", "x")
     text = re.sub("-{2,}", "-", HASH_DASH.sub("-", text))
     return tidy(text)

@@ -416,18 +416,32 @@ class HashRule(unittest.TestCase):
         same = [t.replace("company's", "company\u2019s"), t.replace("company's", "companys"),
                 t.replace("company's", "company`s"), t.replace("company's", "company\u02bbs"),
                 t.replace("a buy.", "a \"buy\"."), t.replace("a buy.", "a \u201cbuy\u201d."),
-                t.replace("public filings", "public filings (tm)"), t.replace("public filings", "public filings \u2122"),
-                t.replace("IBM", "IBM\u00ae").replace("filings\n", "filings (C)\n"),
                 t.replace("public filings", "public\x0b\x0c filings")]
         for text in same:
             self.assertEqual(reader.entry_hash(text), self.VECTOR, repr(text[90:200]))
 
     def test_wordpress_substitutions_hash_the_same_as_what_was_typed(self):
-        typed = "nucleus: vent, 940' 7\" away -- a silly estimate... a 2x4, a 3 - 4 split --- done (tm)."
+        typed = "nucleus: vent, 940' 7\" away -- a silly estimate... a 2x4, a 3 - 4 split --- done."
         shown = ("nucleus: vent, 940\u2032 7\u2033 away \u2014 a silly estimate\u2026 a 2\u00d74, "
-                 "a 3 \u2013 4 split \u2014 done \u2122.")
+                 "a 3 \u2013 4 split \u2014 done.")
         self.assertEqual(reader.entry_hash(typed), reader.entry_hash(shown))
-        self.assertEqual(reader.normalize(typed), "nucleus: vent, 940 7 away - a silly estimate... a 2x4, a 3 - 4 split - done .")
+        self.assertEqual(reader.normalize(typed), "nucleus: vent, 940 7 away - a silly estimate... a 2x4, a 3 - 4 split - done.")
+
+    def test_trade_mark_copyright_and_registered_are_left_alone(self):
+        # the one WordPress substitution the rule does not undo, by decision
+        for typed, sign in (("(tm)", "\u2122"), ("(c)", "\u00a9"), ("(r)", "\u00ae")):
+            self.assertIn(typed, reader.normalize("option " + typed + " stands"))
+            self.assertIn(sign, reader.normalize("brand " + sign + " stands"))
+            self.assertNotEqual(reader.entry_hash("a " + typed + " b"), reader.entry_hash("a " + sign + " b"))
+            self.assertNotEqual(reader.entry_hash("a " + typed + " b"), reader.entry_hash("a b"))
+
+    def test_financially_relevant_marks_pass_through_untouched(self):
+        line = "really!? yes?! wait.... 1.5 vs 15; -5% [x] {y} a/b c\\d e|f ~g *h &i ^j $180 #k @l (m) n+o=p <q>"
+        self.assertEqual(reader.normalize(line), line)
+        pairs = [("1.5", "15"), ("-5%", "5"), ("3/4", "34"), ("$180", "180"), ("$180", "\u20ac180"),
+                 ("up!", "up?"), ("a, b", "a b"), ("12:30", "1230"), ("a...", "a....")]
+        for a, b in pairs:
+            self.assertNotEqual(reader.entry_hash("nucleus: " + a), reader.entry_hash("nucleus: " + b), (a, b))
 
     def test_one_person_three_spellings(self):
         spellings = ["Hawaii", "Hawai'i", "Hawai`i", "Hawai\u02bbi", "Hawai\u2018i", "Hawai\u2019i"]
