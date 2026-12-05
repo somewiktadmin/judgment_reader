@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.04"
+READER_VERSION = "0.4.05"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -781,10 +781,10 @@ def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
 
 # publish 
 
-IDENTITY_DIFFERS = ("identity is not the participant registered for this page; "
-                    "the entry is shown as found and is not attributed to them")
-IDENTITY_UNREAD = ("identity could not be read, so this entry is shown as found "
-                   "and is not attributed to the participant registered for this page")
+# Wording of the first is Greg's, 5 December 2026; the second follows it.
+IDENTITY_DIFFERS = "identity is not this page's registrant; shown here, not attributed to them."
+IDENTITY_UNREAD = ("identity could not be read; shown here, not attributed to "
+                   "this page's registrant.")
 
 
 def norm_url(u):

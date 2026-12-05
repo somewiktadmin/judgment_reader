@@ -661,7 +661,7 @@ class IdentityOfPage(unittest.TestCase):
     def test_same_orcid_is_the_participants_and_has_no_note(self):
         e = self.by["own entry."]
         self.assertFalse(e["identity_differs"])
-        self.assertFalse(any("registered for this page" in n for n in e["notes"]))
+        self.assertFalse(any("registrant" in n for n in e["notes"]))
 
     def test_other_orcid_and_anonymous_are_flagged_not_rejected(self):
         for nucleus in ("a visitor's entry.", "an anonymous entry."):
@@ -688,7 +688,7 @@ class IdentityOfPage(unittest.TestCase):
             self.assertGreater(html.index(text), divider, text)
         self.assertEqual(html.count("also found on this page"), 1)
         self.assertIn("Jane Smith+0000-0002-1825-0097", html)
-        self.assertIn("is not the participant registered for this page", html)
+        self.assertIn("identity is not this page&#x27;s registrant; shown here, not attributed to them.", html)
         self.assertNotIn("—", html)
 
     def test_a_page_of_only_the_participants_entries_has_no_divider(self):
