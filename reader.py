@@ -33,7 +33,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.03"
+READER_VERSION = "0.4.04"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -781,6 +781,12 @@ def run(participants, db_path, out_dir, fetcher=fetch, archive=earliest_capture,
 
 # publish 
 
+IDENTITY_DIFFERS = ("identity is not the participant registered for this page; "
+                    "the entry is shown as found and is not attributed to them")
+IDENTITY_UNREAD = ("identity could not be read, so this entry is shown as found "
+                   "and is not attributed to the participant registered for this page")
+
+
 def norm_url(u):
     s = urllib.parse.urlsplit(u)
     return urllib.parse.urlunsplit((s.scheme.lower(), s.netloc.lower(), s.path,
@@ -797,6 +803,22 @@ def build_model(con, stamp):
         d["parsed"] = json.loads(d["parsed"])
         d["conforming"] = bool(d["conforming"])
         entries.append(d)
+
+    # Greg's ruling of 4 December 2026: a page that takes comments or replies
+    # can carry an entry its owner did not write. An entry whose identity is
+    # not the ORCID this page is listed under is kept and shown with a note,
+    # and is not attributed to the page's participant. The reader flags; it
+    # does not hide and it does not decide.
+    for e in entries:
+        ident = e["parsed"].get("identity")
+        if not ident:
+            e["identity_differs"] = True
+            e["notes"] = e["notes"] + [IDENTITY_UNREAD]
+        elif (ident.get("orcid") or "").upper() != (e["orcid"] or "").upper():
+            e["identity_differs"] = True
+            e["notes"] = e["notes"] + [IDENTITY_DIFFERS]
+        else:
+            e["identity_differs"] = False
 
     by_key = {}
     for e in entries:
@@ -1045,7 +1067,11 @@ def render(model, export_hash):
            % (esc(model["generated_at"]), esc(model["reader_version"]))]
 
     for p in model["participants"]:
-        mine = [x for x in model["entries"] if x["orcid"] == p["orcid"]]
+        found = [x for x in model["entries"] if x["orcid"] == p["orcid"]]
+        # the participant's own entries first, then anything else found on the page
+        mine = ([x for x in found if not x.get("identity_differs")]
+                + [x for x in found if x.get("identity_differs")])
+        others_at = len([x for x in found if not x.get("identity_differs")])
         # participant name keeps its case (it must match the ORCID record)
         out.append("<section><h2>%s</h2><p class=who>"
                    "<span>orcid <a href='https://orcid.org/%s'>%s</a></span>"
@@ -1068,7 +1094,11 @@ def render(model, export_hash):
                        "an entry runs from <code>#JudgmentTensor</code> to "
                        "<code>#JudgmentTensorEnd</code>.</p>" % esc(p["last_fetch"]))
 
-        for e in mine:
+        for place, e in enumerate(mine):
+            if place == others_at and e.get("identity_differs"):
+                out.append("<p class=none>also found on this page, under another identity. "
+                           "shown as found, not attributed to %s.</p>"
+                           % esc(p["name"] or p["orcid"]))
             v = e["parsed"]
             fields = v.get("fields", {})
             eid = "e%d" % e["id"]
@@ -1093,6 +1123,9 @@ def render(model, export_hash):
 
             when = ("struck " + clock(e["struck"]) if e["struck"]
                     else "no strike time, so not a record")
+            if e.get("identity_differs"):   # listed under the identity it claims
+                when += " · " + esc(v["identity"]["display"] if v.get("identity")
+                                    else "identity not read")
             if e["conforming"]:
                 status = "<span class='status ok'>conforming</span>"
             else:

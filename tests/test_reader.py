@@ -618,5 +618,89 @@ class Addresses(unittest.TestCase):
         self.assertIsNone(reader.url_advice("https://b0f2e0b.blogspot.com/2026/12/b0f2e0b.html"))
 
 
+class IdentityOfPage(unittest.TestCase):
+    """Greg's ruling of 4 December 2026: an entry whose identity is not the
+    page's registered participant is kept, shown with a note and not
+    attributed to them."""
+    GREG = "0009-0008-3263-2447"
+
+    def entry(self, identity, nucleus):
+        return ("#JudgmentTensor\nstruck: 2026-12-04 20:30 UTC\n"
+                "transmitted: 2026-12-04 20:31 UTC\nidentity: %s\nnucleus: %s\n"
+                "input: i\nmethod: m\nscaling: inapplicable\ntransmit: public\n"
+                "output: o\n#JudgmentTensorEnd\n" % (identity, nucleus))
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        page = "<pre>%s</pre><pre>%s</pre><pre>%s</pre><pre>%s</pre>" % (
+            self.entry("Gregory Caldwell Beier+" + self.GREG, "own entry."),
+            self.entry("Jane Smith+0000-0002-1825-0097", "a visitor's entry."),
+            self.entry("anonymous (institution: paste test)", "an anonymous entry."),
+            self.entry("nobody in particular", "an unreadable identity."))
+        people = [{"orcid": self.GREG, "name": "Gregory Caldwell Beier",
+                   "url": "https://example.org/jp", "added": "2026-11-30",
+                   "status": "approved", "kind": "page"}]
+        self.out = os.path.join(self.tmp.name, "site")
+        self.model, _ = reader.run(
+            people, os.path.join(self.tmp.name, "s.db"), self.out,
+            fetcher=lambda url: (200, "text/html", page.encode(), None),
+            archive=lambda url: (None, None), now="2026-12-04T21:00:00Z")
+        self.by = {e["parsed"]["fields"]["nucleus"][0]: e for e in self.model["entries"]}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    @staticmethod
+    def read(path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+
+    def test_all_four_are_kept(self):
+        self.assertEqual(len(self.model["entries"]), 4)
+
+    def test_same_orcid_is_the_participants_and_has_no_note(self):
+        e = self.by["own entry."]
+        self.assertFalse(e["identity_differs"])
+        self.assertFalse(any("registered for this page" in n for n in e["notes"]))
+
+    def test_other_orcid_and_anonymous_are_flagged_not_rejected(self):
+        for nucleus in ("a visitor's entry.", "an anonymous entry."):
+            e = self.by[nucleus]
+            self.assertTrue(e["identity_differs"], nucleus)
+            self.assertTrue(e["conforming"], nucleus)
+            self.assertIn(reader.IDENTITY_DIFFERS, e["notes"])
+
+    def test_unreadable_identity_is_flagged_too(self):
+        e = self.by["an unreadable identity."]
+        self.assertTrue(e["identity_differs"])
+        self.assertIn(reader.IDENTITY_UNREAD, e["notes"])
+
+    def test_export_carries_the_flag(self):
+        data = json.loads(self.read(os.path.join(self.out, "export.json")))
+        flags = sorted(e["identity_differs"] for e in data["entries"])
+        self.assertEqual(flags, [False, True, True, True])
+
+    def test_page_lists_own_entry_first_and_says_whose_the_others_are(self):
+        html = self.read(os.path.join(self.out, "index.html"))
+        divider = html.index("also found on this page, under another identity")
+        self.assertLess(html.index("own entry."), divider)
+        for text in ("a visitor&#x27;s entry.", "an anonymous entry.", "an unreadable identity."):
+            self.assertGreater(html.index(text), divider, text)
+        self.assertEqual(html.count("also found on this page"), 1)
+        self.assertIn("Jane Smith+0000-0002-1825-0097", html)
+        self.assertIn("is not the participant registered for this page", html)
+        self.assertNotIn("—", html)
+
+    def test_a_page_of_only_the_participants_entries_has_no_divider(self):
+        out = os.path.join(self.tmp.name, "solo")
+        reader.run([{"orcid": self.GREG, "name": "Gregory Caldwell Beier",
+                     "url": "https://example.org/jp", "status": "approved"}],
+                   os.path.join(self.tmp.name, "solo.db"), out,
+                   fetcher=lambda url: (200, "text/html", ("<pre>%s</pre>" % self.entry(
+                       "Gregory Caldwell Beier+" + self.GREG, "own entry.")).encode(), None),
+                   archive=lambda url: (None, None), now="2026-12-04T21:00:00Z")
+        self.assertNotIn("also found on this page", self.read(os.path.join(out, "index.html")))
+
+
 if __name__ == "__main__":
     unittest.main()
