@@ -34,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.5.01"
+READER_VERSION = "0.5.02"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -897,16 +897,18 @@ def publish(con, out_dir, stamp):
 
 
 PAGE_CSS = """
-:root{--bg:#ffffff;--fg:#1d1d1f;--soft:#6e6e73;--line:#e2e2e2;--panel:#f2f2f2;--accent:#1d1d1f;
+:root{--bg:#ffffff;--fg:#1d1d1f;--soft:#6e6e73;--line:#e2e2e2;--panel:#f2f2f2;--accent:#1d1d1f;--link:#e3120b;
 --edge:#d9d9d9;--core:#1d1d1f;--oncore:#ffffff;--tint:#d6d6d6}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--fg:#ededed;--soft:#a0a0a0;
---line:#2e2e2e;--panel:#232323;--accent:#ededed;--edge:#3a3a3a;--core:#ededed;--oncore:#121212;
+--line:#2e2e2e;--panel:#232323;--accent:#ededed;--link:#ff6a52;--edge:#3a3a3a;--core:#ededed;--oncore:#121212;
 --tint:#474747}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
 font:16px/1.65 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:66rem;margin:0 auto;padding:3rem 1.25rem 5rem}
-a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}a:hover{text-decoration-thickness:2px}
+/* black, white and grey, with the mark's red where it earns its place: the mark and the links
+   (Greg, 8 December 2026). the two reds are his stylesheet's own */
+a{color:var(--link);text-decoration:none;text-underline-offset:2px}a:hover{text-decoration:underline}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
 h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
