@@ -119,6 +119,15 @@
       (v.fragment ? ". addressed as [your page]#" + v.fragment : "");
     var notes = $("result-notes");
     notes.textContent = "";
+    if (v.identity && v.identity.form === "orcid") {
+      // one click to see that the number typed is the writer's own record
+      var own = document.createElement("li"), a = document.createElement("a");
+      a.href = "https://orcid.org/" + v.identity.orcid;
+      a.textContent = "orcid.org/" + v.identity.orcid;
+      own.appendChild(document.createTextNode("check that this is your record: "));
+      own.appendChild(a);
+      notes.appendChild(own);
+    }
     v.notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; notes.appendChild(li); });
     $("result").hidden = false;
     $("publish").hidden = true;

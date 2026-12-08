@@ -187,6 +187,10 @@ class TerminalDraft(unittest.TestCase):
         self.assertNotIn("XMLHttpRequest", self.draft)
         self.assertNotIn("\u2014", build_site.read_source(os.path.join("terminal", "form.html")))
 
+    def test_orcid_is_linked_where_it_is_named(self):
+        self.assertIn('from <a href="https://orcid.org">orcid.org</a>', self.draft)
+        self.assertIn('a.href = "https://orcid.org/" + v.identity.orcid', self.draft)
+
     def test_the_form_has_the_seven_fields_in_the_ruled_order(self):
         at = [self.draft.index("<label for=f-%s>" % n) for n in
               ("nucleus", "identity", "input", "method", "scaling", "output", "transmit")]
