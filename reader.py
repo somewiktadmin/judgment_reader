@@ -225,8 +225,11 @@ def normalize(raw):
          the prime and the okina to '. Straight quotes and the
          apostrophe are already plain. Nothing is deleted, so "can't" is not
          "cant", "he'll" is not "hell" and "won't" is not "wont";
-      4. the ellipsis character to three periods; every dash to a hyphen, and a
-         run of hyphens to one; the multiplication sign to x;
+      4. the ellipsis character to three periods; each of seven dashes to a
+         hyphen (U+2010 hyphen, U+2011 non-breaking hyphen, U+2012 figure
+         dash, U+2013 en dash, U+2014 em dash, U+2015 horizontal bar, U+2212
+         minus sign), and a run of hyphens to one; the multiplication sign
+         to x. No other dash is touched;
       5. each line trimmed, runs of spaces and tabs to one space, empty lines
          dropped, joined with LF and no trailing newline.
 
