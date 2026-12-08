@@ -1040,10 +1040,13 @@ def mark(name):
 
 def favicon():
     """The little picture a browser shows on the tab and beside a bookmark: the
-    red mark on a clear ground (Greg, 8 December 2026). The drawing is the file's,
-    untouched. Only the empty border around it is trimmed, so that at 16 pixels
-    the mark fills 14 of them and not 11."""
-    svg = mark(MARK_RED)
+    red mark on a clear ground (Greg, 8 December 2026). The shapes are the
+    file's. Two things are fitted to the size it is shown at, which is 16 pixels:
+    the empty border is trimmed, so the mark fills 14 of them and not 11, and
+    every line is twice as heavy, so it does not fade to a smudge (Greg and
+    Connel, 8 December). The mark on the pages themselves is the file, unchanged."""
+    svg = re.sub(r'stroke-width="([\d.]+)"',
+                 lambda m: 'stroke-width="%g"' % (float(m.group(1)) * 2), mark(MARK_RED))
     box = re.search(r'viewBox="0 0 1200 1200"', svg)
     if not box:   # a different file: use it as it is
         return svg

@@ -95,14 +95,19 @@ class Site(unittest.TestCase):
                                       "terminal/index.html"])
         self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "favicon.svg")))
 
-    def test_the_favicon_is_the_red_mark_with_its_border_trimmed(self):
+    def test_the_favicon_is_the_red_mark_trimmed_with_lines_twice_as_heavy(self):
         with open(os.path.join(self.tmp.name, "favicon.svg"), encoding="utf-8") as f:
             icon = f.read()
         whole = reader.mark(reader.MARK_RED)
         self.assertIn('viewBox="145.1 145.1 909.7 909.7"', icon)   # 796 units of mark in 909.7: 14 of 16
         self.assertNotIn("<rect", icon)                             # a clear ground, no red square
-        # nothing of the drawing itself is changed
-        self.assertEqual(icon.replace('viewBox="145.1 145.1 909.7 909.7"', 'viewBox="0 0 1200 1200"'), whole)
+        # the shapes are the file's: put the border and the line weights back and it is the file
+        back = icon.replace('viewBox="145.1 145.1 909.7 909.7"', 'viewBox="0 0 1200 1200"')
+        back = re.sub(r'stroke-width="([\d.]+)"',
+                      lambda m: 'stroke-width="%g"' % (float(m.group(1)) / 2), back)
+        self.assertEqual(back, whole)
+        self.assertEqual(sorted(set(re.findall(r'stroke-width="([\d.]+)"', icon))), ["27", "36", "76"])
+        self.assertNotIn("stroke-width=\"76\"", whole)   # the mark on the pages is not thickened
 
     def test_no_page_asks_another_host_for_anything(self):
         for path, page in self.pages.items():
