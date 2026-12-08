@@ -67,5 +67,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # The publish step sometimes looks for the page bundle before GitHub has
+      # finished listing it, and fails with "no artifacts found". Give it a moment.
+      - name: Wait for the page bundle to be listed
+        run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@v5
