@@ -250,7 +250,11 @@ button.ghost{background:transparent;color:var(--fg)}
 #problems .status{margin:0}
 #problems ul{margin:.6rem 0 0;padding-left:1.2rem}
 #state{margin:1.1rem 0 0;color:var(--soft);font-size:.95rem}
-#result{margin-top:2.6rem;padding-top:.4rem;border-top:1px solid var(--line)}
+#result,#preview{margin-top:2.6rem;padding-top:.4rem;border-top:1px solid var(--line)}
+.prose .band{margin:.9rem 0;padding:.45rem .9rem;border:1.5px solid var(--line);border-radius:6px;
+color:var(--soft);font-size:.88rem;font-weight:600}
+.struck .band{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+pre.unpublished{color:var(--soft)}
 @media(max-width:560px){.field{grid-template-columns:1fr;gap:.2rem}
 .field>label{padding-top:0}
 .field>textarea,.field>input,.field>select,.field>.pair,.field>.tip,.field>.why{grid-column:1}}

@@ -58,6 +58,24 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].disabled = on;
   }
 
+  // The preview: the entry as it would read, with "unpublished: " in front of
+  // every line, markers included, until it is published. A preview pasted by
+  // mistake can then never pass as an entry: the reader finds no field in it.
+  var UNPUBLISHED = "unpublished: ";
+  function preview() {
+    var inner = R.compose(read(), struck || "(not yet struck)", "(not yet published)", struck ? seq : 1);
+    $("preview-text").textContent = R.wrap(inner).split("\n").map(function (line) {
+      return UNPUBLISHED + line;
+    }).join("\n");
+    var band = struck ? "struck, not published. press publish to finish. do not paste this yet."
+                      : "not struck, not published. this is how the entry will read.";
+    $("band-top").textContent = band;
+    $("band-bottom").textContent = band;
+    $("preview").className = struck ? "struck" : "";
+  }
+  $("terminal").addEventListener("input", preview);
+  $("terminal").addEventListener("change", preview);
+
   function reasonsFollowText() {
     // a reason is for an empty field: with text in the field the list is switched off
     FACET_TEXT.forEach(function (name) {
@@ -100,6 +118,7 @@
     $("state").textContent = "struck " + struck.toLowerCase() + (seq > 1 ? ", seq " + seq : "") +
       ". the strike time is fixed and the fields can no longer be changed. publish when you are ready. " +
       "keep this page open until you do: this draft does not yet remember a struck entry once the page is closed.";
+    preview();
     $("publish").focus();
   });
 
@@ -130,6 +149,7 @@
     }
     v.notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; notes.appendChild(li); });
     $("result").hidden = false;
+    $("preview").hidden = true;
     $("publish").hidden = true;
     $("state").textContent = "published. the entry is below, ready to paste.";
     $("copied").textContent = "";
@@ -145,9 +165,11 @@
     $("publish").hidden = true;
     $("again").hidden = true;
     $("result").hidden = true;
+    $("preview").hidden = false;
     $("state").textContent = "";
     show($("problems"), "", []);
     reasonsFollowText();
+    preview();
     $("f-nucleus").focus();
   });
 
@@ -171,4 +193,5 @@
   });
 
   reasonsFollowText();
+  preview();
 })();

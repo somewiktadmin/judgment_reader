@@ -187,6 +187,18 @@ class TerminalDraft(unittest.TestCase):
         self.assertNotIn("XMLHttpRequest", self.draft)
         self.assertNotIn("\u2014", build_site.read_source(os.path.join("terminal", "form.html")))
 
+    def test_the_preview_marks_every_line_until_it_is_published(self):
+        self.assertIn("<pre id=preview-text class=unpublished></pre>", self.draft)
+        self.assertIn('var UNPUBLISHED = "unpublished: ";', self.draft)
+        # what the page shows before publishing, pasted by mistake, is never a good entry
+        inner = "struck: 2026-12-08 03:36 UTC\ntransmitted: (not yet published)\n" \
+                "identity: anonymous (institution: X)\nnucleus: n\ninput: i\nmethod: m\n" \
+                "scaling: inapplicable\ntransmit: public\noutput: o"
+        shown = "\n".join("unpublished: " + line for line in
+                          ("#JudgmentTensor\n" + inner + "\n#JudgmentTensorEnd").split("\n"))
+        for found in reader.extract(shown)[0]:
+            self.assertFalse(reader.validate(found["raw"], "page", found["terminated"])["conforming"])
+
     def test_orcid_is_linked_where_it_is_named(self):
         self.assertIn('from <a href="https://orcid.org">orcid.org</a>', self.draft)
         self.assertIn('a.href = "https://orcid.org/" + v.identity.orcid', self.draft)
