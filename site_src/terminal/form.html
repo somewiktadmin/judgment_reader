@@ -1,0 +1,110 @@
+<h1>write an entry</h1><hr class=rule>
+<p class=lede>one entry, written on your own machine. nothing you type leaves this page: there is no account, no upload and no request to any other host. each field is one line, so a line break you type becomes a space.</p>
+<noscript><p class=none>this page needs scripts to check an entry and take its hash. the terminal also runs from the command line; see the reader's source.</p></noscript>
+
+<form id=terminal class=terminal novalidate autocomplete=off>
+  <div class=field>
+    <label for=f-nucleus>nucleus</label>
+    <textarea id=f-nucleus rows=2 spellcheck=false></textarea>
+    <p class=tip>the judgment itself: the price, where the judgment is a transaction or a quote; otherwise the judgment event in one line.</p>
+  </div>
+  <div class=field>
+    <label for=f-identity>identity</label>
+    <input type=text id=f-identity spellcheck=false>
+    <p class=tip>one of three forms: <code>Name+ORCID</code>, <code>key (institution: X)</code> or <code>anonymous (institution: X)</code>.</p>
+  </div>
+  <div class=field>
+    <label for=f-input>input</label>
+    <textarea id=f-input rows=2></textarea>
+    <p class=tip>what the striker took in, the evidence read before judging.</p>
+    <p class=why><label for=r-input>left empty because</label> <select id=r-input data-reason=input></select></p>
+  </div>
+  <div class=field>
+    <label for=f-method>method</label>
+    <textarea id=f-method rows=2></textarea>
+    <p class=tip>how the striker reasoned from the input to the judgment.</p>
+    <p class=why><label for=r-method>left empty because</label> <select id=r-method data-reason=method></select></p>
+  </div>
+  <div class=field>
+    <label for=f-scaling>scaling</label>
+    <textarea id=f-scaling rows=2></textarea>
+    <p class=tip>the risk and reward of scaling; what follows at scale if the judgment is right. inapplicable where nothing scales.</p>
+    <p class=why><label for=r-scaling>left empty because</label> <select id=r-scaling data-reason=scaling></select></p>
+  </div>
+  <div class=field>
+    <label for=f-output>output</label>
+    <textarea id=f-output rows=2></textarea>
+    <p class=tip>the fuller statement of what the striker concluded.</p>
+    <p class=why><label for=r-output>left empty because</label> <select id=r-output data-reason=output></select></p>
+  </div>
+  <div class=field>
+    <label for=f-transmit>transmit</label>
+    <div class=pair>
+      <select id=f-transmit>
+        <option value=public>public</option>
+        <option value=private>private</option>
+        <option value=group>group</option>
+        <option value=delayed-public>delayed-public</option>
+      </select>
+      <input type=text id=f-transmit-detail hidden aria-label="group name, or date or duration">
+    </div>
+    <p class=tip>the disposition of the entry: who may read it. a reader shows every entry it finds on a registered page, with the disposition beside it.</p>
+  </div>
+
+  <details id=optional>
+    <summary>optional lines</summary>
+    <div class=field>
+      <label for=f-links>links</label>
+      <textarea id=f-links rows=2 spellcheck=false></textarea>
+      <p class=tip>one per line: <code>builds-on</code>, <code>endorses</code>, <code>refutes</code> or <code>references</code>, then the address of an earlier entry.</p>
+    </div>
+    <div class=field>
+      <label for=f-data>data</label>
+      <input type=text id=f-data spellcheck=false>
+      <p class=tip>a zenodo doi or url for the detailed material.</p>
+    </div>
+    <div class=field>
+      <label for=f-engagement>engagement</label>
+      <select id=f-engagement><option value="">not given</option></select>
+      <p class=tip>how long the judgment took.</p>
+    </div>
+    <div class=field>
+      <label for=f-substrate>substrate</label>
+      <select id=f-substrate>
+        <option value="">not given</option><option>person</option><option>model</option><option>hybrid</option>
+      </select>
+      <p class=tip>what produced the judgment.</p>
+    </div>
+    <div class=field>
+      <label for=f-precision>time precision</label>
+      <select id=f-precision>
+        <option value=minute>minute</option><option value=second>second</option><option value=centisecond>centisecond</option>
+      </select>
+      <p class=tip>how finely the two times are written. most writers need nothing finer than the minute.</p>
+    </div>
+  </details>
+
+  <div id=problems role=status aria-live=polite></div>
+
+  <p class=actions>
+    <button type=button id=strike>strike</button>
+    <button type=button id=publish hidden>publish</button>
+    <button type=button id=again class=ghost hidden>start a new entry</button>
+  </p>
+</form>
+
+<div id=state role=status aria-live=polite></div>
+
+<section id=result hidden>
+  <h2>your entry</h2>
+  <p class=who><span id=result-when></span></p>
+  <pre id=result-text tabindex=0></pre>
+  <p class=mark>sha-256 <code id=result-hash></code></p>
+  <p class=actions><button type=button id=copy>copy the entry</button> <span id=copied class=tip role=status aria-live=polite></span></p>
+  <ol class=next>
+    <li>paste it on your own page, as it is, markers included. a page at <code>[yourdomain]/judgmentprotocol</code> is the usual place.</li>
+    <li>within 24 hours, save that page at <a href="https://web.archive.org/save">web.archive.org/save</a>. the archive's earliest capture is the public record of when the entry existed.</li>
+    <li>the reader will show this hash beside the entry if the page kept the text as written.</li>
+  </ol>
+  <ul class=notes id=result-notes></ul>
+</section>

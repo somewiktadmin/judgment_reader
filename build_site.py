@@ -148,7 +148,7 @@ def to_html(md):
 
 # pages
 
-def shell(title, body, depth, prose=False):
+def shell(title, body, depth, prose=False, css="", tail="", noindex=None):
     """One page. depth is how many folders below the site's top the page sits,
     so that every link is relative and the site works at any address."""
     up = "../" * depth or "./"
@@ -165,9 +165,11 @@ def shell(title, body, depth, prose=False):
             "<a href='%s'>github.com/somewiktadmin/judgment_reader</a>, "
             "copyright 2026 susarb llc, gnu agpl v3</footer></main></html>\n" % (
                 html.escape(title), up,
-                "<meta name=robots content='noindex, nofollow'>" if reader.NOINDEX else "",
-                reader.PAGE_CSS, EXTRA_CSS, " class=prose" if prose else "",
-                up, reader.mark(reader.MARK_RED), nav, body, REPO))
+                "<meta name=robots content='noindex, nofollow'>"
+                if (reader.NOINDEX if noindex is None else noindex) else "",
+                reader.PAGE_CSS, EXTRA_CSS + css, " class=prose" if prose else "",
+                up, reader.mark(reader.MARK_RED), nav, body, REPO)).replace(
+                    "</main></html>", "</main>%s</html>" % tail)
 
 
 def home():
@@ -224,9 +226,53 @@ def terminal():
         "be written by hand.</p>") % REPO, 1, prose=True)
 
 
+FORM_CSS = """
+[hidden]{display:none!important}
+form.terminal{display:flex;flex-direction:column;gap:1.15rem;margin:1.8rem 0 0}
+.field{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.3rem .9rem;align-items:start}
+.field>label{font-weight:600;font-size:.95rem;padding-top:.45rem}
+.field>textarea,.field>input,.field>select,.field>.pair,.field>.tip,.field>.why{grid-column:2}
+.prose .tip,.prose .why{color:var(--soft);font-size:.82rem;margin:0}
+input[type=text],select,textarea{font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg);
+border:1px solid var(--edge);border-radius:6px;padding:.45rem .6rem;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.45}
+select{width:auto;max-width:100%}
+.pair{display:flex;flex-wrap:wrap;gap:.6rem}.pair input{flex:1 1 12rem;width:auto}
+input:disabled,select:disabled,textarea:disabled{background:var(--panel);color:var(--soft)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,pre:focus-visible{
+outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:600;font-size:.95rem;background:var(--fg);color:var(--bg);
+border:1.5px solid var(--fg);border-radius:6px;padding:.5rem 1.3rem;cursor:pointer}
+button.ghost{background:transparent;color:var(--fg)}
+.prose .actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:.3rem 0 0}
+#optional{border-top:1px solid var(--line);padding-top:.9rem;margin-top:.2rem}
+#optional .field{margin-top:1.1rem}
+#problems .status{margin:0}
+#problems ul{margin:.6rem 0 0;padding-left:1.2rem}
+#state{margin:1.1rem 0 0;color:var(--soft);font-size:.95rem}
+#result{margin-top:2.6rem;padding-top:.4rem;border-top:1px solid var(--line)}
+@media(max-width:560px){.field{grid-template-columns:1fr;gap:.2rem}
+.field>label{padding-top:0}
+.field>textarea,.field>input,.field>select,.field>.pair,.field>.tip,.field>.why{grid-column:1}}
+"""
+
+
+def terminal_draft():
+    """The terminal as a page, in progress, at an address nothing links to.
+    Its rules are site_src/terminal/rules.js, which must pass tests/vectors.json
+    exactly as reader.py does. Always asks not to be indexed."""
+    form = read_source(os.path.join("terminal", "form.html"))
+    script = "<script>%s\n%s</script>" % (read_source(os.path.join("terminal", "rules.js")),
+                                          read_source(os.path.join("terminal", "page.js")))
+    assert "</script" not in script[8:-9].lower()
+    return shell("write an entry (draft)", form, 1, prose=True, css=FORM_CSS, tail=script,
+                 noindex=True)
+
+
 def build(out_dir):
     pages = {"index.html": home(), "spec/index.html": spec(),
-             "archive/v1.2/index.html": archive(), "terminal/index.html": terminal()}
+             "archive/v1.2/index.html": archive(), "terminal/index.html": terminal(),
+             "terminal-draft/index.html": terminal_draft()}
     for path, page in pages.items():
         full = os.path.join(out_dir, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)

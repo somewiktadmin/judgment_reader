@@ -90,13 +90,15 @@ class Site(unittest.TestCase):
         cls.tmp.cleanup()
 
     def test_the_four_addresses(self):
-        self.assertEqual(self.paths, ["archive/v1.2/index.html", "index.html",
-                                      "spec/index.html", "terminal/index.html"])
+        self.assertEqual(self.paths, ["archive/v1.2/index.html", "index.html", "spec/index.html",
+                                      "terminal-draft/index.html", "terminal/index.html"])
         self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "favicon.svg")))
 
     def test_no_page_asks_another_host_for_anything(self):
         for path, page in self.pages.items():
-            self.assertNotIn("<script", page, path)
+            self.assertNotIn("<script src", page, path)
+            if path != "terminal-draft/index.html":   # only the terminal needs a script
+                self.assertNotIn("<script", page, path)
             self.assertNotIn("<link rel=stylesheet", page, path)
             self.assertNotIn("<img", page, path)
             self.assertNotIn("@import", page, path)
@@ -110,7 +112,7 @@ class Site(unittest.TestCase):
 
     def test_house_rules(self):
         for path, page in self.pages.items():
-            self.assertNotIn("—", page, path)
+            self.assertNotIn("\u2014", page, path)
             self.assertIn("copyright 2026 susarb llc, gnu agpl v3", page, path)
         for path in ("index.html", "terminal/index.html"):   # chrome is lowercase
             text = " ".join(words_of_page(self.pages[path]))
@@ -146,6 +148,52 @@ class Site(unittest.TestCase):
         self.assertIn("position*entry*date", page)
         self.assertIn("https://judgmentprotocol.org/spec", page)
         self.assertNotIn("judgementprotocol.org", page)
+
+
+class TerminalDraft(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        build_site.build(cls.tmp.name)
+        cls.pages = {}
+        for folder, _, files in os.walk(cls.tmp.name):
+            for name in files:
+                if name.endswith(".html"):
+                    with open(os.path.join(folder, name), encoding="utf-8") as f:
+                        cls.pages[os.path.relpath(os.path.join(folder, name), cls.tmp.name)] = f.read()
+        cls.draft = cls.pages[os.path.join("terminal-draft", "index.html")]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_nothing_links_to_the_draft(self):
+        for path, page in self.pages.items():
+            self.assertNotIn("terminal-draft", page, path)
+
+    def test_the_draft_always_asks_not_to_be_indexed(self):
+        was = reader.NOINDEX
+        try:
+            reader.NOINDEX = False   # as on the day the site goes live
+            self.assertIn("noindex", build_site.terminal_draft())
+            self.assertNotIn("noindex", build_site.home())
+        finally:
+            reader.NOINDEX = was
+
+    def test_the_page_carries_the_rules_it_is_tested_with(self):
+        self.assertIn(build_site.read_source(os.path.join("terminal", "rules.js")), self.draft)
+        self.assertEqual(self.draft.count("<script>"), 1)
+        self.assertNotIn("fetch(", self.draft)
+        self.assertNotIn("XMLHttpRequest", self.draft)
+        self.assertNotIn("\u2014", build_site.read_source(os.path.join("terminal", "form.html")))
+
+    def test_the_form_has_the_seven_fields_in_the_ruled_order(self):
+        at = [self.draft.index("<label for=f-%s>" % n) for n in
+              ("nucleus", "identity", "input", "method", "scaling", "output", "transmit")]
+        self.assertEqual(at, sorted(at))
+        for name in ("links", "data", "engagement", "substrate"):
+            self.assertGreater(self.draft.index("<label for=f-%s>" % name),
+                               self.draft.index("<details id=optional>"))
 
 
 class RegistryInTheSite(unittest.TestCase):

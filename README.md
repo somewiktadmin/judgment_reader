@@ -19,6 +19,8 @@ Upload the contents of the output folder (index.html, export.json, export.json.s
 
 The two long pages are documents and are served as written; a test checks them word for word against their sources. Every page uses the registry page's stylesheet and makes no request to any other host. Links are relative, so the site works at any address.
 
+The terminal as a page is in progress at `/terminal-draft/`, an address nothing links to. Its rules are `site_src/terminal/rules.js`, a second writing of the reader's rules in JavaScript. `tests/vectors.json` is the one file of cases that both must pass: hashes, whole entries with their exact messages, and assembled entries. `python3 tests/make_vectors.py` rewrites it from the reader's answers, on purpose, when a rule changes; `node tests/test_rules.js` checks the JavaScript against it, and the Python tests run that too when node is installed.
+
 On the day the site goes live: fill `[GO-LIVE DATE]` in `site_src/spec.md` (two places) and `[go-live date]` in `site_src/archive_v1_2.md` (two places), set `NOINDEX = False` in `reader.py`, and set the custom domain under the repository's Settings, Pages.
 
 ## Rules built in

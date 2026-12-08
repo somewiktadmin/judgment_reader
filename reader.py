@@ -34,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.5.00"
+READER_VERSION = "0.5.01"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -285,16 +285,37 @@ TS = re.compile(r"^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})"
                 r"(?::(\d{2})(?:\.(\d+))?)?\s*(?:UTC|Z)$", re.I)
 
 
+def date_problem(y, mo, d, h, mi, s):
+    """Why these numbers are not a date and time, in the reader's own words, or
+    None. Spelled out here so that the terminal page, which is JavaScript, gives
+    the same message word for word."""
+    if y < 1:
+        return "the year must be 0001 or later"
+    if not 1 <= mo <= 12:
+        return "the month must be 01 to 12"
+    leap = y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+    days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[mo - 1]
+    if not 1 <= d <= days:
+        return "that month has no day %02d" % d
+    if h > 23:
+        return "the hour must be 00 to 23"
+    if mi > 59:
+        return "the minute must be 00 to 59"
+    if s > 59:
+        return "the second must be 00 to 59"
+    return None
+
+
 def parse_ts(value):
     """Return (info, error). info: canon (fragment form), prec, when, note."""
     m = TS.match(value.strip())
     if not m:
         return None, "not a UTC time (YYYY-MM-DD HH:MM[:SS[.CC]] UTC)"
     y, mo, d, h, mi, s, frac = m.groups()
-    try:
-        when = dt.datetime(int(y), int(mo), int(d), int(h), int(mi), int(s or 0))
-    except ValueError as exc:
-        return None, "invalid date or time (%s)" % exc
+    problem = date_problem(int(y), int(mo), int(d), int(h), int(mi), int(s or 0))
+    if problem:
+        return None, "invalid date or time (%s)" % problem
+    when = dt.datetime(int(y), int(mo), int(d), int(h), int(mi), int(s or 0))
     note, canon = None, "%s-%s-%sT%s:%s" % (y, mo, d, h, mi)
     if s is None:
         prec = "minute"

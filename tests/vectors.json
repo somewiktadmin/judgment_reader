@@ -1,0 +1,1122 @@
+{
+ "about": "Shared cases for reader.py and site_src/terminal/rules.js. Written by tests/make_vectors.py from the reader's own answers.",
+ "hash_rule": "section-8-r5",
+ "hash": [
+  {
+   "case": "the site plan's vector",
+   "text": "struck: 2026-12-02 22:00 UTC\ntransmitted: 2026-12-02 22:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: public\noutput: Margins rose in both quarters.",
+   "sha256": "d9aba5bd693475da98215a0a8be760b1958375c8e7b88ed912a2dfbaef76442f"
+  },
+  {
+   "case": "plain",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "CRLF line endings",
+   "text": "struck: 2026-12-07 20:00 UTC\r\ntransmitted: 2026-12-07 20:01 UTC\r\nidentity: anonymous (institution: test vectors)\r\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\r\ninput: one board\r\nmethod: a tape measure\r\nscaling: inapplicable\r\ntransmit: public\r\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "CR line endings",
+   "text": "struck: 2026-12-07 20:00 UTC\rtransmitted: 2026-12-07 20:01 UTC\ridentity: anonymous (institution: test vectors)\rnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\rinput: one board\rmethod: a tape measure\rscaling: inapplicable\rtransmit: public\routput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "non-breaking space for a space",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one\u00a0board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "vertical tab and form feed beside a space",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a \u000b\ftape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "curly double quotes",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \u201csafe\u201d 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "low-9 then curly double quotes",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \u201esafe\u201c 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "prime and double prime",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5\u2032 7\u2033 long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "curly apostrophe",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it\u2019s fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "left single quote",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it\u2018s fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "backtick",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it`s fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "okina",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it\u02bbs fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "single low-9 quote",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it\u201as fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "ellipsis character",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine\u2026\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "em dash",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long \u2014 it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "en dash",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long \u2013 it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "minus sign",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long \u2212 it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "two hyphens",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long -- it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "multiplication sign",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2\u00d74, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "spaces, a tab, a double space and blank lines",
+   "text": "\n  struck: 2026-12-07 20:00 UTC \t\n\ntransmitted: 2026-12-07 20:01 UTC \t\n\nidentity: anonymous (institution: test vectors) \t\n\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine... \t\n\ninput: one  \tboard \t\n\nmethod: a tape measure \t\n\nscaling: inapplicable \t\n\ntransmit: public \t\n\noutput: Long enough.\n\n",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
+   "case": "apostrophe removed",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - its fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "9b89dba3588f07f372408ac43d9c94cbdbbe20c4525fc1a85b970a3b1a881f9b"
+  },
+  {
+   "case": "one full stop removed",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine..\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "b0e942c2561681b3fe3d3b42d0f33db6dff6cd3e88d41741789d44bd9dc71911"
+  },
+  {
+   "case": "dollar sign removed",
+   "text": "struck: 2026-12-02 22:00 UTC\ntransmitted: 2026-12-02 22:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at 180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: public\noutput: Margins rose in both quarters.",
+   "sha256": "2f9b4188673db157aeed0e4e23f68356aa52214c6d99a3145beb972359dd702b"
+  },
+  {
+   "case": "two-em dash, not in the list",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long \u2e3a it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "8c2e8dbc43ce0fcdf811e619bb7ca19743e33c53ac3b393486ae637f7592a014"
+  },
+  {
+   "case": "fullwidth hyphen, not in the list",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long \uff0d it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "9414b06e051dbbb75dc6b4c6f0c0e6940b82decad9810162ca9a86275fc28ea8"
+  },
+  {
+   "case": "guillemets, not in the list",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \u00absafe\u00bb 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "6b063a7efe08b4b37ff7f8dedec01b49bc40a81d0065a3b71bbb9819b3bf0567"
+  },
+  {
+   "case": "trailing U+0085, not whitespace",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.\u0085",
+   "sha256": "049ecc69b3830fe78c0584615b0cf8f1e73476e7a453d080711028df75844592"
+  },
+  {
+   "case": "trailing U+FEFF, not whitespace",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.\ufeff",
+   "sha256": "a0dc1af6f4c0496ce343f20e833c6c85d74c55f756f725837d0d3a998fb3ce98"
+  },
+  {
+   "case": "narrow no-break space, not in the list",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one\u202fboard\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "090fdadc9169dcb899792732d8afae896d93ac2992d194a7da71744b94556e69"
+  },
+  {
+   "case": "accent added",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fin\u00e9...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "568544cd48cc87380ec7a5d7075c4db46dd2c143766b324464239c9031c650f4"
+  },
+  {
+   "case": "typed (tm)",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough (tm).",
+   "sha256": "6719fbffabee857683e45c2133ecaf61db8be558a02c042a5aaa3fb327f83301"
+  },
+  {
+   "case": "trade mark sign",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough \u2122.",
+   "sha256": "0ba91c00d7476ae4e6756ebd339c05671429ea11d7dcd095df5859dcf6f04033"
+  },
+  {
+   "case": "empty",
+   "text": "",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "case": "one letter",
+   "text": "a",
+   "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+  },
+  {
+   "case": "a long line",
+   "text": "nucleus: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "sha256": "11daf19a9a0ee960d837246342bd7e1ffdf597df213af61fb231ec01e7bf6dae"
+  }
+ ],
+ "validate": [
+  {
+   "case": "conforming, the plan's vector",
+   "text": "struck: 2026-12-02 22:00 UTC\ntransmitted: 2026-12-02 22:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings against the company's stated margins\nscaling: inapplicable\ntransmit: public\noutput: Margins rose in both quarters.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-02T22:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-02T22:00Z|1"
+  },
+  {
+   "case": "conforming, every optional line",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nengagement: days\nsubstrate: person\nlinks: references https://example.org/judgmentprotocol#2026-11-01T12:00Z\nlinks: refutes https://example.org/judgmentprotocol#2026-11-02T12:00Z-2\ndata: https://doi.org/10.5281/zenodo.0000000\nseq: 2",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z-2",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|2"
+  },
+  {
+   "case": "field names and fixed values in capitals",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nNUCLEUS: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nScaling: Inapplicable\ntransmit: Public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a free line is allowed",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nconfidence: high\nnote: a free line",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "stray text is noted, not an error",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\njust some words with no field name",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified",
+    "stray text (no field name): just some words with no field name"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "no end marker on a page",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": false,
+   "conforming": false,
+   "errors": [
+    "end marker missing (required on a page)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "no end marker on a social post",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "social",
+   "terminated": false,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "end marker missing",
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "nucleus missing",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "required field 'nucleus:' is missing or empty"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "nucleus empty",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: \ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "required field 'nucleus:' is missing or empty"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a required field misspelled",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nnucleas: 100 IBM",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "required field 'nucleus:' is missing or empty (did you mean 'nucleas'?)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a facet misspelled",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nmethd: reading",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "facet 'method:' must be present as a line (did you mean 'methd'?)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a facet missing",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "facet 'scaling:' must be present as a line"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a facet empty",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: ",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "facet 'output:' is empty; give a reason (inapplicable, unknown, withheld, default)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a field twice",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nnucleus: a second one",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "'nucleus:' appears more than once"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: default",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: default\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: private",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: private\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: group",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: group: the desk\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: group with no name",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: group:\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "transmit: 'group:' is not one of public, private, group: <name>, delayed-public: <date or duration>"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: delayed-public",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: delayed-public: 90 days\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: withheld",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: withheld\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "transmit: 'withheld' is not allowed here; default is the only reason this field admits, and it means public"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "transmit: an old value",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public at strike\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "transmit: 'public at strike' is not one of public, private, group: <name>, delayed-public: <date or duration>"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "second precision",
+   "text": "struck: 2026-12-07 20:00:15 UTC\ntransmitted: 2026-12-07 20:00:15 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00:15Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00:15Z|1"
+  },
+  {
+   "case": "centisecond precision",
+   "text": "struck: 2026-12-07 20:00:15.25 UTC\ntransmitted: 2026-12-07 20:00:15.30 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00:15.25Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00:15.25Z|1"
+  },
+  {
+   "case": "finer than a centisecond",
+   "text": "struck: 2026-12-07 20:00:15.259 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "struck: digits finer than a centisecond were truncated",
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00:15.25Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00:15.25Z|1"
+  },
+  {
+   "case": "one decimal digit",
+   "text": "struck: 2026-12-07 20:00:15.2 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: centiseconds need exactly two digits"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "Z and T accepted",
+   "text": "struck: 2026-12-07T20:00Z\ntransmitted: 2026-12-07t20:01 utc\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "not a time",
+   "text": "struck: yesterday\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: not a UTC time (YYYY-MM-DD HH:MM[:SS[.CC]] UTC)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "no time zone",
+   "text": "struck: 2026-12-07 20:00\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: not a UTC time (YYYY-MM-DD HH:MM[:SS[.CC]] UTC)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "month 13",
+   "text": "struck: 2026-13-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: invalid date or time (the month must be 01 to 12)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "30 February",
+   "text": "struck: 2026-02-30 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: invalid date or time (that month has no day 30)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "29 February in a leap year",
+   "text": "struck: 2024-02-29 20:00 UTC\ntransmitted: 2024-02-29 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2024-02-29T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2024-02-29T20:00Z|1"
+  },
+  {
+   "case": "29 February in 1900",
+   "text": "struck: 1900-02-29 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: invalid date or time (that month has no day 29)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "hour 24",
+   "text": "struck: 2026-12-07 24:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: invalid date or time (the hour must be 00 to 23)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "second 60",
+   "text": "struck: 2026-12-07 20:00:60 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "struck: invalid date or time (the second must be 00 to 59)"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "transmitted earlier than struck",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 19:59 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "transmitted is earlier than struck"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "same minute at different precisions",
+   "text": "struck: 2026-12-07 20:00:45 UTC\ntransmitted: 2026-12-07 20:00 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00:45Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00:45Z|1"
+  },
+  {
+   "case": "an earlier minute at different precisions",
+   "text": "struck: 2026-12-07 20:01 UTC\ntransmitted: 2026-12-07 20:00:59 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "transmitted is earlier than struck"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:01Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:01Z|1"
+  },
+  {
+   "case": "identity: anonymous",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: Acme Bank (EU))\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "institution is a claim and is not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "anonymous:acme bank (eu)|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "identity: anonymous with no institution",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "identity: anonymous needs an institution: anonymous (institution: X)"
+   ],
+   "notes": [],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "identity: a key",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: k3y-77 (institution: Acme)\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "institution is a claim and is not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "key:k3y-77@acme|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "identity: a key with no institution",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: k3y-77\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "identity: identity not recognised; use Name+ORCID, key (institution: X), or anonymous (institution: X)"
+   ],
+   "notes": [],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "identity: a bad checksum",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0000-0000-0000\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "identity: ORCID 0000-0000-0000-0000 fails its checksum"
+   ],
+   "notes": [],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "identity: an X check digit",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Stephen Hawking+0000-0002-9079-593X\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-9079-593X|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "identity: a bare ORCID",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: 0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "identity is a bare ORCID and no name could be found for it",
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "identity: name and ORCID another way",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith, ORCID 0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "identity read as Jane Smith+0000-0002-1825-0097; the standard form is Name+ORCID",
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "identity: an orcid.org address",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith https://orcid.org/0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "identity read as Jane Smith+0000-0002-1825-0097; the standard form is Name+ORCID",
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "identity: two ORCIDs",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: 0000-0002-1825-0097 and 0000-0002-9079-593X\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "identity: identity not recognised; use Name+ORCID, key (institution: X), or anonymous (institution: X)"
+   ],
+   "notes": [],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "links: an unknown relation",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nlinks: likes https://example.org/x",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "links: 'likes https://example.org/x' must be one of builds-on, endorses, refutes, references, then a URL"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "links: no address",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nlinks: endorses",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "links: 'endorses' must be one of builds-on, endorses, refutes, references, then a URL"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "data: not a DOI",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\ndata: see my website",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "data: expected a Zenodo DOI or URL"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "data: a bare DOI",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\ndata: 10.5281/zenodo.21198473",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "seq: zero",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nseq: 0",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "seq: must be a whole number, 1 or more"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "seq: a word",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nseq: two",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "seq: must be a whole number, 1 or more"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "engagement: not on the list",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nengagement: years",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified",
+    "engagement: 'years' is not one of glance, hours, days, weeks, months"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "substrate: human",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nsubstrate: human",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "fields run together on one line",
+   "text": "struck: 2026-12-07 20:00 UTC transmitted: 2026-12-07 20:01 UTC identity: Jane Smith+0000-0002-1825-0097 nucleus: 100 IBM at $180, a buy. input: two quarters of public filings method: reading of the filings scaling: inapplicable transmit: public output: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "the fields are run together on one line: 'transmitted:', 'identity:', 'nucleus:', 'input:', 'method:', 'scaling:', 'transmit:', 'output:' all follow 'struck:' with no line break between them. put each field on its own line. on a web page, wrap the entry in <pre> and </pre>, or end each line with <br>"
+   ],
+   "notes": [],
+   "fragment": null,
+   "key": null
+  },
+  {
+   "case": "a trailing U+0085 on a value",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\u0085",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a trailing U+FEFF on a value",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\nseq: 2\ufeff",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "seq: must be a whole number, 1 or more"
+   ],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a non-breaking space inside a field name",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus\u00a0: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a colon in a value",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: ratio 3:1, a buy: yes\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "a line that is only a colon",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading of the filings\nscaling: inapplicable\ntransmit: public\noutput: Margins rose.\n: nothing",
+   "kind": "page",
+   "terminated": true,
+   "conforming": true,
+   "errors": [],
+   "notes": [
+    "ORCID checked for format and checksum only; existence and control are not verified",
+    "stray text (no field name): : nothing"
+   ],
+   "fragment": "2026-12-07T20:00Z",
+   "key": "orcid:0000-0002-1825-0097|2026-12-07T20:00Z|1"
+  },
+  {
+   "case": "empty",
+   "text": "",
+   "kind": "page",
+   "terminated": true,
+   "conforming": false,
+   "errors": [
+    "required field 'struck:' is missing or empty",
+    "required field 'transmitted:' is missing or empty",
+    "required field 'identity:' is missing or empty",
+    "required field 'nucleus:' is missing or empty",
+    "facet 'input:' must be present as a line",
+    "facet 'method:' must be present as a line",
+    "facet 'scaling:' must be present as a line",
+    "facet 'transmit:' must be present as a line",
+    "facet 'output:' must be present as a line"
+   ],
+   "notes": [],
+   "fragment": null,
+   "key": null
+  }
+ ],
+ "compose": [
+  {
+   "case": "the least",
+   "fields": {
+    "identity": "anonymous (institution: X)",
+    "nucleus": "n",
+    "input": "i",
+    "method": "m",
+    "scaling": "inapplicable",
+    "transmit": "public",
+    "output": "o"
+   },
+   "struck": "2026-12-07 20:00 UTC",
+   "transmitted": "2026-12-07 20:01 UTC",
+   "seq": 1,
+   "inner": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: X)\nnucleus: n\ninput: i\nmethod: m\nscaling: inapplicable\ntransmit: public\noutput: o",
+   "wrapped": "#JudgmentTensor\nstruck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: X)\nnucleus: n\ninput: i\nmethod: m\nscaling: inapplicable\ntransmit: public\noutput: o\n#JudgmentTensorEnd",
+   "sha256": "d06bd9a38d0622ad148212dde0261d9cd3bd0e4692aa6891ee2071ff4a8ba0f2"
+  },
+  {
+   "case": "every optional line, seq 3",
+   "fields": {
+    "identity": "Jane Smith+0000-0002-1825-0097",
+    "nucleus": "100 IBM at $180, a buy.",
+    "input": "two quarters of public filings",
+    "method": "reading",
+    "scaling": "inapplicable",
+    "transmit": "group: the desk",
+    "output": "Margins rose.",
+    "engagement": "days",
+    "substrate": "person",
+    "links": [
+     "references https://example.org/judgmentprotocol#2026-11-01T12:00Z",
+     "refutes https://example.org/judgmentprotocol#2026-11-02T12:00Z-2"
+    ],
+    "data": "10.5281/zenodo.21198473"
+   },
+   "struck": "2026-12-07 20:00 UTC",
+   "transmitted": "2026-12-07 20:01 UTC",
+   "seq": 3,
+   "inner": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading\nscaling: inapplicable\ntransmit: group: the desk\noutput: Margins rose.\nengagement: days\nsubstrate: person\nlinks: references https://example.org/judgmentprotocol#2026-11-01T12:00Z\nlinks: refutes https://example.org/judgmentprotocol#2026-11-02T12:00Z-2\ndata: 10.5281/zenodo.21198473\nseq: 3",
+   "wrapped": "#JudgmentTensor\nstruck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: 100 IBM at $180, a buy.\ninput: two quarters of public filings\nmethod: reading\nscaling: inapplicable\ntransmit: group: the desk\noutput: Margins rose.\nengagement: days\nsubstrate: person\nlinks: references https://example.org/judgmentprotocol#2026-11-01T12:00Z\nlinks: refutes https://example.org/judgmentprotocol#2026-11-02T12:00Z-2\ndata: 10.5281/zenodo.21198473\nseq: 3\n#JudgmentTensorEnd",
+   "sha256": "4f1d36d30c268cfbdae4cb1db64cb6d5317103a26fb091504c7a70875750325b"
+  },
+  {
+   "case": "fields left out",
+   "fields": {
+    "identity": "k3y (institution: X)",
+    "nucleus": "n"
+   },
+   "struck": "2026-12-07 20:00 UTC",
+   "transmitted": "2026-12-07 20:01 UTC",
+   "seq": 1,
+   "inner": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: k3y (institution: X)\nnucleus: n\ninput: \nmethod: \nscaling: \ntransmit: \noutput: ",
+   "wrapped": "#JudgmentTensor\nstruck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: k3y (institution: X)\nnucleus: n\ninput: \nmethod: \nscaling: \ntransmit: \noutput: \n#JudgmentTensorEnd",
+   "sha256": "8308a558de145c6e98f98f71ea75760fe1f1e6a40652aa59a460617b36fc9927"
+  }
+ ]
+}

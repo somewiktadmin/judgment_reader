@@ -1,0 +1,165 @@
+// Judgment Protocol: the terminal page. The rules are in rules.js (JPRules);
+// this file only reads the form, shows what the rules say, and keeps the order
+// of the steps: fill in, strike, publish. Nothing here sends anything anywhere.
+// Copyright (C) 2026 Susarb LLC. License: GNU AGPL v3.
+"use strict";
+
+(function () {
+  var R = JPRules;
+  function $(id) { return document.getElementById(id); }
+  var FACET_TEXT = ["input", "method", "scaling", "output"];
+  var struck = null, seq = 1, strikes = [];   // strikes: this visit's, for seq
+
+  // the short lists come from the rules, so the page cannot offer a value the reader refuses
+  FACET_TEXT.forEach(function (name) {
+    var sel = $("r-" + name);
+    sel.appendChild(new Option("choose a reason", ""));
+    R.REASONS.forEach(function (r) { sel.appendChild(new Option(r, r)); });
+  });
+  R.ENGAGEMENT.forEach(function (e) { $("f-engagement").appendChild(new Option(e, e)); });
+
+  function oneLine(s) { return s.replace(/[\r\n]+/g, " ").replace(/^[ \t]+|[ \t]+$/g, ""); }
+
+  function read() {
+    var f = { nucleus: oneLine($("f-nucleus").value), identity: oneLine($("f-identity").value) };
+    FACET_TEXT.forEach(function (name) {
+      f[name] = oneLine($("f-" + name).value) || $("r-" + name).value;
+    });
+    var t = $("f-transmit").value, detail = oneLine($("f-transmit-detail").value);
+    f.transmit = (t === "group" || t === "delayed-public") ? t + ": " + detail : t;
+    f.links = $("f-links").value.split(/[\r\n]+/).map(oneLine).filter(Boolean);
+    f.data = oneLine($("f-data").value);
+    f.engagement = $("f-engagement").value;
+    f.substrate = $("f-substrate").value;
+    return f;
+  }
+
+  function show(box, heading, items, cls) {
+    box.textContent = "";
+    if (!items.length) return;
+    var p = document.createElement("p");
+    p.className = "status " + (cls || "bad");
+    p.textContent = heading;
+    var ul = document.createElement("ul");
+    ul.className = cls === "ok" ? "notes" : "fix";
+    items.forEach(function (text) {
+      var li = document.createElement("li");
+      li.textContent = text;
+      ul.appendChild(li);
+    });
+    box.appendChild(p);
+    box.appendChild(ul);
+  }
+
+  function things(n) { return n + (n === 1 ? " thing" : " things") + " to fix"; }
+
+  function lock(on) {
+    var nodes = $("terminal").querySelectorAll("input, textarea, select");
+    for (var i = 0; i < nodes.length; i++) nodes[i].disabled = on;
+  }
+
+  function reasonsFollowText() {
+    // a reason is for an empty field: with text in the field the list is switched off
+    FACET_TEXT.forEach(function (name) {
+      var filled = oneLine($("f-" + name).value) !== "";
+      $("r-" + name).disabled = filled || struck !== null;
+      $("r-" + name).parentNode.hidden = filled;
+    });
+  }
+  FACET_TEXT.forEach(function (name) { $("f-" + name).addEventListener("input", reasonsFollowText); });
+
+  $("f-transmit").addEventListener("change", function () {
+    var t = $("f-transmit").value, box = $("f-transmit-detail");
+    box.hidden = !(t === "group" || t === "delayed-public");
+    box.placeholder = t === "group" ? "the group's name" : "a date or a duration, such as 90 days";
+    if (!box.hidden) box.focus();
+  });
+
+  $("strike").addEventListener("click", function () {
+    var f = read(), precision = $("f-precision").value;
+    // A wrong entry cannot be produced: check the fields before the time is fixed,
+    // with times that only stand in, so that only field problems come up.
+    var now = R.stamp(new Date(), precision);
+    var v = R.validate(R.compose(f, now, now, 1), "page", true);
+    var problems = v.errors.filter(function (e) {
+      return e.indexOf("struck") !== 0 && e.indexOf("transmitted") !== 0;
+    });
+    if (problems.length) {
+      show($("problems"), things(problems.length), problems);
+      $("state").textContent = "";
+      return;
+    }
+    show($("problems"), "", []);
+    struck = R.stamp(new Date(), precision);
+    seq = 1 + strikes.filter(function (s) { return s.identity === f.identity && s.struck === struck; }).length;
+    strikes.push({ identity: f.identity, struck: struck });
+    lock(true);
+    $("strike").hidden = true;
+    $("publish").hidden = false;
+    $("again").hidden = false;
+    $("state").textContent = "struck " + struck.toLowerCase() + (seq > 1 ? ", seq " + seq : "") +
+      ". the strike time is fixed and the fields can no longer be changed. publish when you are ready. " +
+      "keep this page open until you do: this draft does not yet remember a struck entry once the page is closed.";
+    $("publish").focus();
+  });
+
+  $("publish").addEventListener("click", function () {
+    var f = read(), precision = $("f-precision").value;
+    var transmitted = R.stamp(new Date(), precision);
+    if (transmitted < struck) transmitted = struck;   // same precision, so the text compares as time
+    var inner = R.compose(f, struck, transmitted, seq);
+    var v = R.validate(inner, "page", true);
+    if (!v.conforming) {   // not expected: the fields were checked before the strike
+      show($("problems"), things(v.errors.length), v.errors);
+      return;
+    }
+    $("result-text").textContent = R.wrap(inner);
+    $("result-hash").textContent = R.entryHash(inner);
+    $("result-when").textContent = "struck " + struck.toLowerCase() + ", transmitted " + transmitted.toLowerCase() +
+      (v.fragment ? ". addressed as [your page]#" + v.fragment : "");
+    var notes = $("result-notes");
+    notes.textContent = "";
+    v.notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; notes.appendChild(li); });
+    $("result").hidden = false;
+    $("publish").hidden = true;
+    $("state").textContent = "published. the entry is below, ready to paste.";
+    $("copied").textContent = "";
+    $("result-text").focus();
+  });
+
+  $("again").addEventListener("click", function () {
+    struck = null;
+    $("terminal").reset();
+    lock(false);
+    $("f-transmit-detail").hidden = true;
+    $("strike").hidden = false;
+    $("publish").hidden = true;
+    $("again").hidden = true;
+    $("result").hidden = true;
+    $("state").textContent = "";
+    show($("problems"), "", []);
+    reasonsFollowText();
+    $("f-nucleus").focus();
+  });
+
+  $("copy").addEventListener("click", function () {
+    var text = $("result-text").textContent;
+    function done(ok) {
+      $("copied").textContent = ok ? "copied." : "select the entry above and copy it by hand.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var range = document.createRange();
+      range.selectNodeContents($("result-text"));
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      done(ok);
+    }
+  });
+
+  reasonsFollowText();
+})();
