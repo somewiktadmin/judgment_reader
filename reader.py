@@ -34,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.06"
+READER_VERSION = "0.5.00"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -889,7 +889,8 @@ a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}a:hover{te
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
 h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
-.mark-top{width:5.5rem;margin:0 0 1.1rem -.7rem}.mark-top svg{display:block;width:100%;height:auto}
+.mark-top{display:block;width:5.5rem;margin:0 0 1.1rem -.7rem}.mark-top svg{display:block;width:100%;height:auto}
+nav.site{display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;font-size:.92rem;margin:0 0 2rem}
 .rule{width:3rem;height:4px;background:var(--accent);border:0;margin:1.1rem 0 0}
 .lede{max-width:34rem;color:var(--soft);margin:1.1rem 0 .4rem}
 .run{color:var(--soft);font-size:.85rem;margin:0}
@@ -1061,7 +1062,12 @@ def render(model, export_hash):
            "<link rel=icon type='image/svg+xml' href=favicon.svg>" + (
                "<meta name=robots content='noindex, nofollow'>" if NOINDEX else "") +
            "<style>" + PAGE_CSS + "</style><main>"
-           "<div class=mark-top>" + mark(MARK_RED) + "</div>"
+           # the mark links to home, and the same three links are on every page of
+           # the site; the registry sits one folder below the site's top
+           "<a class=mark-top href='../' aria-label='judgment protocol, home'>"
+           + mark(MARK_RED) + "</a>"
+           "<nav class=site><a href='../spec/'>specification</a>"
+           "<a href='./'>registry</a><a href='../terminal/'>write an entry</a></nav>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
            "<p class=lede>judgments read from each participant's own page, exactly as "
            "published. each one is drawn as its record: the nucleus in the middle, a facet "

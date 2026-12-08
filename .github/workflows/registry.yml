@@ -8,7 +8,7 @@ on:
   workflow_dispatch:         # lets you start a run by hand from the Actions tab
   push:
     branches: [main]
-    paths: [participants.json, reader.py, "mark/**", .github/workflows/registry.yml]
+    paths: [participants.json, reader.py, build_site.py, "site_src/**", "mark/**", .github/workflows/registry.yml]
 
 permissions:
   contents: write    # to save store.sqlite on the registry-data branch
@@ -52,8 +52,13 @@ jobs:
             git checkout -q --orphan registry-data
           fi
 
+      # The site: home, /spec, /archive/v1.2 and /terminal are static pages
+      # built from site_src/. The reader writes the registry beside them.
+      - name: Build the static pages
+        run: python3 build_site.py --out site
+
       - name: Run the reader
-        run: python3 reader.py run --participants participants.json --db data/store.sqlite --out site $ARCHIVE_FLAG
+        run: python3 reader.py run --participants participants.json --db data/store.sqlite --out site/registry $ARCHIVE_FLAG
 
       - name: Save the store
         run: |

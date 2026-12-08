@@ -9,9 +9,17 @@ Python 3, standard library only. Fetches each approved participant's page, extra
     python3 reader.py run --participants participants.json --db store.sqlite --out site
     python3 reader.py check https://example.org/judgmentprotocol entry.txt   # does my paste match?
 
-Upload the contents of `site/` (index.html, export.json, export.json.sha256) to any static host. Run daily from cron or a scheduled GitHub Actions workflow.
+Upload the contents of the output folder (index.html, export.json, export.json.sha256) to any static host; in the site it is `site/registry/`. Run daily from cron or a scheduled GitHub Actions workflow.
 
 `participants.json` is the registry: a list of `{orcid, name, url, added, status, kind}`. Only `status: "approved"` rows are fetched, so hand approval is just editing that word. `kind` is `page` (end marker required) or `social` (end marker optional).
+
+## The site
+
+`python3 build_site.py --out site` writes the pages that are not the registry: home (`/`), the specification (`/spec/`, from `site_src/spec.md`), the November 2025 text under its dated note (`/archive/v1.2/`, from `site_src/archive_v1_2.md`) and a short page on writing an entry (`/terminal/`). The reader then writes the registry into `site/registry/`. The scheduled workflow does both.
+
+The two long pages are documents and are served as written; a test checks them word for word against their sources. Every page uses the registry page's stylesheet and makes no request to any other host. Links are relative, so the site works at any address.
+
+On the day the site goes live: fill `[GO-LIVE DATE]` in `site_src/spec.md` (two places) and `[go-live date]` in `site_src/archive_v1_2.md` (two places), set `NOINDEX = False` in `reader.py`, and set the custom domain under the repository's Settings, Pages.
 
 ## Rules built in
 
