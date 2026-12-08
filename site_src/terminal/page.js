@@ -194,4 +194,7 @@
 
   reasonsFollowText();
   preview();
+
+  // for a second layout of the same fields (drawing.js)
+  window.JPTerminal = { read: read, struck: function () { return struck !== null; } };
 })();

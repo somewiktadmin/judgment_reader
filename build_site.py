@@ -24,6 +24,7 @@ License: GNU AGPL v3 (see LICENSE).
 """
 import argparse
 import html
+import math
 import os
 import re
 
@@ -255,6 +256,8 @@ button.ghost{background:transparent;color:var(--fg)}
 color:var(--soft);font-size:.88rem;font-weight:600}
 .struck .band{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 pre.unpublished{color:var(--soft)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.waiting code{opacity:.6}
 @media(max-width:560px){.field{grid-template-columns:1fr;gap:.2rem}
 .field>label{padding-top:0}
 .field>textarea,.field>input,.field>select,.field>.pair,.field>.tip,.field>.why{grid-column:1}}
@@ -273,10 +276,87 @@ def terminal_draft():
                  noindex=True)
 
 
+DRAWN_CSS = """
+form.terminal .gem{max-width:40rem;margin:.4rem 0 0}
+.gem .filled .pre{fill:var(--fg)}
+.gem .core .lab{font-size:15px}
+.prose .more{margin:0}
+dialog.pop{border:1px solid var(--edge);border-radius:12px;padding:1.5rem 1.6rem 1.4rem;
+width:min(34rem,92vw);background:var(--bg);color:var(--fg)}
+dialog.pop::backdrop{background:rgba(0,0,0,.45)}
+.pop .field{display:block}
+.pop .field>label{display:block;font-size:1.35rem;font-weight:600;padding:0;margin:0 0 .7rem}
+.pop .field>*+*{margin-top:.5rem}
+.pop textarea{min-height:5.5rem}
+.pop .actions{margin-top:1.2rem}
+.pop #optional{border:0;padding:0;margin:0}
+.pop #optional>summary{font-size:1.35rem;font-weight:600;color:var(--fg);list-style:none;cursor:default;
+pointer-events:none;margin:0 0 .4rem}
+.pop #optional .field>label{font-size:.95rem;margin:1rem 0 .3rem}
+"""
+
+
+def drawing():
+    """The registry's own drawing of a record, empty, for the second layout:
+    the same geometry (reader.RING_ANGLES and RING_TEXT), with a place under
+    each name for what was typed. drawing.js fills it in."""
+    def corner(d):
+        return "%.1f,%.1f" % (200 * math.cos(math.radians(d)), 200 * math.sin(math.radians(d)))
+
+    out = ["<svg class=gem viewBox='-420 -240 840 484' role=group aria-label='nucleus and six facets'>",
+           "<polygon class=rim points='%s'/>" % " ".join(corner(d) for d in range(30, 390, 60))]
+    for name, deg, (anchor, x, y) in zip(reader.FACET_RING, reader.RING_ANGLES, reader.RING_TEXT):
+        left = x - 232 if anchor == "end" else x - 34
+        top = y - 50 if y > 100 else y - 30
+        tall = 76 if abs(y) < 100 else 96
+        a, b = corner(deg - 30).split(","), corner(deg + 30).split(",")
+        gloss = reader.GLOSS_LINES.get(name, (reader.GLOSS[name],))
+        out.append(
+            "<g class='part facet' role=button tabindex=0 aria-label='%s' data-part=%s data-gloss='%s'>"
+            "<polygon class=hit points='0,0 %s %s'/><rect class=hit x=%d y=%d width=266 height=%d />"
+            "<line class=side x1=%s y1=%s x2=%s y2=%s />"
+            "<text class=lab text-anchor=%s x=%d y=%d>%s<tspan class=dot dy=-6 id=dot-%s></tspan></text>"
+            "<text class=pre text-anchor=%s x=%d y=%d id=v-%s-0></text>"
+            "<text class=pre text-anchor=%s x=%d y=%d id=v-%s-1></text></g>" % (
+                name, name, html.escape("|".join(gloss), quote=True),
+                corner(deg - 30), corner(deg + 30), left, top, tall, a[0], a[1], b[0], b[1],
+                anchor, x, y, name.capitalize(), name,
+                anchor, x, y + 34, name, anchor, x, y + 58, name))
+    out.append(
+        "<g class='part core' role=button tabindex=0 aria-label=nucleus data-part=nucleus>"
+        "<circle class=hit r=104 /><circle class=disc r=80 />%s"
+        "<text class=pre text-anchor=middle x=0 y=58>the Nucleus"
+        "<tspan class=dot dy=-6 id=dot-nucleus></tspan></text></g></svg>" % "".join(
+            "<text class=lab text-anchor=middle x=0 y=0 id=n-%d></text>" % i for i in range(3)))
+    return "".join(out)
+
+
+def terminal_draft_2():
+    """The second layout under test: the same fields, rules, strike, publish and
+    preview as terminal_draft(), filled in on the record's own drawing, one
+    centered popup for each part."""
+    form = read_source(os.path.join("terminal", "form.html"))
+    was = ("one entry, written on your own machine. nothing you type leaves this page")
+    assert form.count(was) == 1
+    form = form.replace(was, "one entry, written on your own machine. select the nucleus or any facet "
+                             "to fill it in. nothing you type leaves this page")
+    opening = "<form id=terminal class=terminal novalidate autocomplete=off>"
+    assert form.count(opening) == 1
+    form = form.replace(opening, opening + drawing() +
+                        "<p class=more><button type=button id=open-more class=ghost>"
+                        "optional lines</button></p>")
+    script = "<script>%s\n%s\n%s</script>" % tuple(
+        read_source(os.path.join("terminal", name)) for name in ("rules.js", "page.js", "drawing.js"))
+    assert "</script" not in script[8:-9].lower()
+    return shell("write an entry (draft 2)", form, 1, prose=True, css=FORM_CSS + DRAWN_CSS,
+                 tail=script, noindex=True)
+
+
 def build(out_dir):
     pages = {"index.html": home(), "spec/index.html": spec(),
              "archive/v1.2/index.html": archive(), "terminal/index.html": terminal(),
-             "terminal-draft/index.html": terminal_draft()}
+             "terminal-draft/index.html": terminal_draft(),
+             "terminal-draft-2/index.html": terminal_draft_2()}
     for path, page in pages.items():
         full = os.path.join(out_dir, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)

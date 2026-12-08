@@ -91,13 +91,14 @@ class Site(unittest.TestCase):
 
     def test_the_four_addresses(self):
         self.assertEqual(self.paths, ["archive/v1.2/index.html", "index.html", "spec/index.html",
-                                      "terminal-draft/index.html", "terminal/index.html"])
+                                      "terminal-draft-2/index.html", "terminal-draft/index.html",
+                                      "terminal/index.html"])
         self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "favicon.svg")))
 
     def test_no_page_asks_another_host_for_anything(self):
         for path, page in self.pages.items():
             self.assertNotIn("<script src", page, path)
-            if path != "terminal-draft/index.html":   # only the terminal needs a script
+            if not path.startswith("terminal-draft"):   # only the terminal needs a script
                 self.assertNotIn("<script", page, path)
             self.assertNotIn("<link rel=stylesheet", page, path)
             self.assertNotIn("<img", page, path)
@@ -162,6 +163,7 @@ class TerminalDraft(unittest.TestCase):
                     with open(os.path.join(folder, name), encoding="utf-8") as f:
                         cls.pages[os.path.relpath(os.path.join(folder, name), cls.tmp.name)] = f.read()
         cls.draft = cls.pages[os.path.join("terminal-draft", "index.html")]
+        cls.draft2 = cls.pages[os.path.join("terminal-draft-2", "index.html")]
 
     @classmethod
     def tearDownClass(cls):
@@ -176,6 +178,7 @@ class TerminalDraft(unittest.TestCase):
         try:
             reader.NOINDEX = False   # as on the day the site goes live
             self.assertIn("noindex", build_site.terminal_draft())
+            self.assertIn("noindex", build_site.terminal_draft_2())
             self.assertNotIn("noindex", build_site.home())
         finally:
             reader.NOINDEX = was
@@ -198,6 +201,28 @@ class TerminalDraft(unittest.TestCase):
                           ("#JudgmentTensor\n" + inner + "\n#JudgmentTensorEnd").split("\n"))
         for found in reader.extract(shown)[0]:
             self.assertFalse(reader.validate(found["raw"], "page", found["terminated"])["conforming"])
+
+    def test_copy_and_hash_are_shown_greyed_with_the_reason_until_published(self):
+        why = "the entry must be struck and published first"
+        for page in (self.draft, self.draft2):
+            self.assertIn('<button type=button id=copy-waiting disabled aria-describedby=why-waiting>', page)
+            self.assertIn('<span title="%s"><button' % why, page)          # the tooltip
+            self.assertIn('<span class=tip id=why-waiting>%s.</span>' % why, page)   # and in words
+            self.assertIn('<p class="mark waiting" title="%s">sha-256' % why, page)
+
+    def test_the_second_layout_is_the_same_fields_on_the_record_drawing(self):
+        page = self.draft2
+        for name in ("nucleus", "identity", "input", "method", "output", "scaling", "transmit"):
+            self.assertEqual(page.count("data-part=%s" % name), 1, name)
+            self.assertIn("<label for=f-%s>" % name, page)
+        # the drawing is the registry's: identity upper left, then clockwise
+        at = [page.index("data-part=%s" % n) for n in reader.FACET_RING]
+        self.assertEqual(at, sorted(at))
+        self.assertIn("text-anchor=end x=-120 y=-196>Identity", page)
+        for script in ("rules.js", "page.js", "drawing.js"):
+            self.assertIn(build_site.read_source(os.path.join("terminal", script)), page)
+        self.assertNotIn("drawing.js"[:0] + "function popup(", self.draft)   # the first layout has no popups
+        self.assertIn('var STOPS = ["nucleus", "identity", "input", "method", "scaling", "output"];', page)
 
     def test_orcid_is_linked_where_it_is_named(self):
         self.assertIn('from <a href="https://orcid.org">orcid.org</a>', self.draft)
