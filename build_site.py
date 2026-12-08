@@ -363,7 +363,7 @@ def build(out_dir):
         with open(full, "w", encoding="utf-8") as f:
             f.write(page)
     with open(os.path.join(out_dir, "favicon.svg"), "w", encoding="utf-8") as f:
-        f.write(reader.mark(reader.MARK_RED))   # red on a clear ground (Greg, 8 December 2026)
+        f.write(reader.favicon())
     return sorted(pages)
 
 

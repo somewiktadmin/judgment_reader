@@ -890,7 +890,7 @@ def publish(con, out_dir, stamp):
     with open(os.path.join(out_dir, "symbol.svg"), "w", encoding="utf-8") as f:
         f.write(mark(MARK_RED))
     with open(os.path.join(out_dir, "favicon.svg"), "w", encoding="utf-8") as f:
-        f.write(mark(MARK_RED))   # red on a clear ground (Greg, 8 December 2026)
+        f.write(favicon())
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(render(model, digest))
     return model, digest
@@ -1036,6 +1036,20 @@ def mark(name):
     Design bible V1.2: the mark comes from the files, unchanged, never redrawn."""
     with open(os.path.join(MARK_DIR, name), encoding="utf-8") as f:
         return f.read().strip()
+
+
+def favicon():
+    """The little picture a browser shows on the tab and beside a bookmark: the
+    red mark on a clear ground (Greg, 8 December 2026). The drawing is the file's,
+    untouched. Only the empty border around it is trimmed, so that at 16 pixels
+    the mark fills 14 of them and not 11."""
+    svg = mark(MARK_RED)
+    box = re.search(r'viewBox="0 0 1200 1200"', svg)
+    if not box:   # a different file: use it as it is
+        return svg
+    size = 796 * 16 / 14.0    # the hexagon is 796 units tall, point to point, centered on 600
+    edge = 600 - size / 2
+    return svg.replace(box.group(0), 'viewBox="%.1f %.1f %.1f %.1f"' % (edge, edge, size, size), 1)
 
 
 PRICE = re.compile(r"[$\u20ac\u00a3\u00a5]\s?\d+(?:,\d{3})*(?:\.\d+)?")
