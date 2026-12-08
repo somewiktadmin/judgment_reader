@@ -890,7 +890,7 @@ def publish(con, out_dir, stamp):
     with open(os.path.join(out_dir, "symbol.svg"), "w", encoding="utf-8") as f:
         f.write(mark(MARK_RED))
     with open(os.path.join(out_dir, "favicon.svg"), "w", encoding="utf-8") as f:
-        f.write(mark(MARK_WHITE_ON_RED))
+        f.write(mark(MARK_RED))   # red on a clear ground (Greg, 8 December 2026)
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(render(model, digest))
     return model, digest
