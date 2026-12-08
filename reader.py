@@ -12,6 +12,7 @@ are: entries that link to other entries, shown beside the entry they link to.
 
 Python standard library only.
 
+Copyright (C) 2026 Susarb LLC
 License: GNU AGPL v3 (see LICENSE).
 """
 import argparse
@@ -33,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.4.05"
+READER_VERSION = "0.4.06"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -1253,7 +1254,7 @@ def render(model, export_hash):
     out.append("<footer>full store: <a href=export.json>export.json</a> "
                "(sha-256 <code>%s</code>) · reader source: "
                "<a href='https://github.com/somewiktadmin/judgment_reader'>"
-               "github.com/somewiktadmin/judgment_reader</a>, gnu agpl v3</footer>"
+               "github.com/somewiktadmin/judgment_reader</a>, copyright 2026 susarb llc, gnu agpl v3</footer>"
                "</main>" % export_hash)
     out.append("<script>" + PAGE_JS + "</script></html>")
     return "\n".join(out)

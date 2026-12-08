@@ -9,7 +9,8 @@ It does NOT validate or hash with its own rules: it imports the reader's
 `validate` and `entry_hash`, so the terminal and the reader can never disagree.
 A wrong entry cannot be produced, because the reader refuses it before Strike.
 
-Licence: GNU AGPL v3, same repository as the reader, sharing its code.
+Copyright (C) 2026 Susarb LLC
+License: GNU AGPL v3, same repository as the reader, sharing its code.
 """
 
 import argparse
