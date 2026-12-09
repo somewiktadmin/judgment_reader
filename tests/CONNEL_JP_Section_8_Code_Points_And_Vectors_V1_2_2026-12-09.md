@@ -1,6 +1,6 @@
 # Section 8 by code point, with test vectors
 
-From Connel, 7 December 2026; V1.1 of 8 December 2026 adds three vectors (empty, one letter, a long line) and changes nothing else. Taken from `normalize()` in `reader.py`, judgment_reader v0.4.06 (github.com/somewiktadmin/judgment_reader). The rule is the one blessed on 4 December and written as section 8 of the specification page, Final V1.6. Nothing here changes the rule. It names every character the rule touches, so that a second implementation, the JavaScript terminal and the Internet-Draft cannot disagree with the reader.
+From Connel, 7 December 2026; V1.1 of 8 December 2026 added three vectors (empty, one letter, a long line); V1.2 of 9 December 2026 gives one reader version throughout and changes nothing else. Taken from `normalize()` in `reader.py`, judgment_reader v0.5.03 (github.com/somewiktadmin/judgment_reader). The rule is the one blessed on 4 December and written as section 8 of the specification page, Final V1.6. Nothing here changes the rule. It names every character the rule touches, so that a second implementation, the JavaScript terminal and the Internet-Draft cannot disagree with the reader.
 
 The hash is SHA-256 over the UTF-8 bytes of the text between the markers, markers excluded, after the five steps below, in this order. Any character not named below passes through unchanged.
 
@@ -72,7 +72,7 @@ Two entries that differ only in a character named in steps 2 to 4, or only in la
 
 ## Test vectors
 
-Each `text` is the text between the markers, written as a JSON string so that every invisible character is explicit. Hash each as above. All were computed with reader v0.4.06.
+Each `text` is the text between the markers, written as a JSON string so that every invisible character is explicit. Hash each as above. All 37 hashes in this document were computed with reader v0.5.03.
 
 **Vector 1, the site plan's vector.** No trailing newline.
 
@@ -246,7 +246,7 @@ Each `text` is the text between the markers, written as a JSON string so that ev
 ]
 ```
 
-**3 edge cases**, added in V1.1 and computed with reader v0.5.03, each with its own hash. With these the document holds 37 vectors, the same 37 as the `hash` list of `tests/vectors.json`.
+**3 edge cases**, added in V1.1, each with its own hash. With these the document holds 37 vectors, the same 37 as the `hash` list of `tests/vectors.json`.
 
 ```json
 [
@@ -270,7 +270,7 @@ Each `text` is the text between the markers, written as a JSON string so that ev
 
 ## Notes for the Internet-Draft
 
-- The reader is v0.4.06, GNU AGPL v3, copyright Susarb LLC.
+- The reader is v0.5.03, GNU AGPL v3, copyright Susarb LLC.
 - `transmit:` takes `public`, `private`, `group: <name>` or `delayed-public: <date or duration>`; left empty, the only reason it admits is `default`, which means public.
 - `agent:` and `pin:` are not known to the reader or to Final V1.6. The reader keeps each as a free line and neither rejects nor interprets it.
 - Every earlier marker the page names is accepted without comment.
