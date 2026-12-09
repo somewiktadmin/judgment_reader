@@ -17,7 +17,7 @@ Upload the contents of the output folder (index.html, export.json, export.json.s
 
 `python3 build_site.py --out site` writes the pages that are not the registry: home (`/`), the specification (`/spec/`, from `site_src/spec.md`), the November 2025 text under its dated note (`/archive/v1.2/`, from `site_src/archive_v1_2.md`) and a short page on writing an entry (`/terminal/`). The reader then writes the registry into `site/registry/`. The scheduled workflow does both.
 
-The two long pages are documents and are served as written; a test checks them word for word against their sources. Every page uses the registry page's stylesheet and makes no request to any other host. Links are relative, so the site works at any address. The header of every page is `site_src/logo.svg`, served as a file. The specification's Markdown source is served beside its page at `/spec/spec.md`. The characters of the section 8 hash rule, by code point, are in `tests/CONNEL_JP_Section_8_Code_Points_And_Vectors_V1_0_2026-12-07.md`.
+The two long pages are documents and are served as written; a test checks them word for word against their sources. Every page uses the registry page's stylesheet and makes no request to any other host. Links are relative, so the site works at any address. The header of every page is `site_src/logo.svg`, served as a file. The specification's Markdown source is served beside its page at `/spec/spec.md`. The characters of the section 8 hash rule, by code point, are in `tests/CONNEL_JP_Section_8_Code_Points_And_Vectors_V1_1_2026-12-08.md`.
 
 The terminal as a page is in progress at `/terminal-draft/`, an address nothing links to. A second layout of the same fields is under test at `/terminal-draft-2/`: the entry is filled in on its own drawing, one centered popup for each part (`site_src/terminal/drawing.js`). Its rules are `site_src/terminal/rules.js`, a second writing of the reader's rules in JavaScript. `tests/vectors.json` is the one file of cases that both must pass: hashes, whole entries with their exact messages, and assembled entries. `python3 tests/make_vectors.py` rewrites it from the reader's answers, on purpose, when a rule changes; `node tests/test_rules.js` checks the JavaScript against it, and the Python tests run that too when node is installed.
 
@@ -54,6 +54,6 @@ On the day the site goes live: fill `[GO-LIVE DATE]` in `site_src/spec.md` (two 
 
 ## License
 
-Author: Connel. Copyright (C) 2026 Susarb LLC
+Author: Connel H. E. MacKenzie. Copyright (C) 2026 Susarb LLC
 
 The reader, registry and terminal code are licensed under the GNU Affero General Public License, version 3. See `LICENSE`.

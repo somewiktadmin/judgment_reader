@@ -108,6 +108,11 @@
    "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
   },
   {
+   "case": "everything a WordPress paragraph block did at once",
+   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \u201csafe\u201d 2\u00d74, 5\u2032 7\u2033 long \u2014 it\u2019s fine\u2026\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
+   "sha256": "d31aad6adbfd46cc091c00c1ecc7fbccfc92dea7b1b9dcbe1049501b4c5bc961"
+  },
+  {
    "case": "apostrophe removed",
    "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - its fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.",
    "sha256": "9b89dba3588f07f372408ac43d9c94cbdbbe20c4525fc1a85b970a3b1a881f9b"

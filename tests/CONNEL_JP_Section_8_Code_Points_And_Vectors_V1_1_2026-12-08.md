@@ -1,6 +1,6 @@
 # Section 8 by code point, with test vectors
 
-From Connel, 7 December 2026. Taken from `normalize()` in `reader.py`, judgment_reader v0.4.06 (github.com/somewiktadmin/judgment_reader). The rule is the one blessed on 4 December and written as section 8 of the specification page, Final V1.6. Nothing here changes the rule. It names every character the rule touches, so that a second implementation, the JavaScript terminal and the Internet-Draft cannot disagree with the reader.
+From Connel, 7 December 2026; V1.1 of 8 December 2026 adds three vectors (empty, one letter, a long line) and changes nothing else. Taken from `normalize()` in `reader.py`, judgment_reader v0.4.06 (github.com/somewiktadmin/judgment_reader). The rule is the one blessed on 4 December and written as section 8 of the specification page, Final V1.6. Nothing here changes the rule. It names every character the rule touches, so that a second implementation, the JavaScript terminal and the Internet-Draft cannot disagree with the reader.
 
 The hash is SHA-256 over the UTF-8 bytes of the text between the markers, markers excluded, after the five steps below, in this order. Any character not named below passes through unchanged.
 
@@ -242,6 +242,28 @@ Each `text` is the text between the markers, written as a JSON string so that ev
   "case": "trade mark sign U+2122",
   "text": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \"safe\" 2x4, 5' 7\" long - it's fine...\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough \u2122.",
   "sha256": "0ba91c00d7476ae4e6756ebd339c05671429ea11d7dcd095df5859dcf6f04033"
+ }
+]
+```
+
+**3 edge cases**, added in V1.1 and computed with reader v0.5.03, each with its own hash. With these the document holds 37 vectors, the same 37 as the `hash` list of `tests/vectors.json`.
+
+```json
+[
+ {
+  "case": "empty",
+  "text": "",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ {
+  "case": "one letter",
+  "text": "a",
+  "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+ },
+ {
+  "case": "a long line",
+  "text": "nucleus: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "sha256": "11daf19a9a0ee960d837246342bd7e1ffdf597df213af61fb231ec01e7bf6dae"
  }
 ]
 ```

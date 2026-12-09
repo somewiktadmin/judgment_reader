@@ -32,7 +32,23 @@ class SharedVectors(unittest.TestCase):
         for v in self.data["hash"]:
             self.assertEqual(reader.entry_hash(v["text"]), v["sha256"], v["case"])
         plain = next(v for v in self.data["hash"] if v["case"] == "plain")
-        self.assertEqual(sum(v["sha256"] == plain["sha256"] for v in self.data["hash"]), 20)
+        self.assertEqual(sum(v["sha256"] == plain["sha256"] for v in self.data["hash"]), 21)
+
+    def test_the_code_point_document_holds_the_same_vectors(self):
+        import glob, json, re
+        (path,) = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                         "CONNEL_JP_Section_8_Code_Points_And_Vectors_*.md"))
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        written = []
+        for block in re.findall(r"```json\n(.*?)\n```", text, flags=re.S):
+            block = json.loads(block)
+            written += block if isinstance(block, list) else [block]
+        self.assertEqual(len(written), len(self.data["hash"]))
+        self.assertEqual({v["text"] for v in written}, {v["text"] for v in self.data["hash"]})
+        for v in written:   # where the document prints a hash, it is the reader's
+            if "sha256" in v:
+                self.assertEqual(v["sha256"], reader.entry_hash(v["text"]), v.get("case"))
 
     def test_entries(self):
         for v in self.data["validate"]:

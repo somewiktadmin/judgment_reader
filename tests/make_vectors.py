@@ -47,6 +47,8 @@ def hash_cases():
              ("multiplication sign", p.replace("2x4", "2\u00d74")),
              ("spaces, a tab, a double space and blank lines",
               "\n  " + p.replace("one board", "one  \tboard").replace("\n", " \t\n\n") + "\n\n"),
+             ("everything a WordPress paragraph block did at once",
+              'struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: anonymous (institution: test vectors)\nnucleus: a \u201csafe\u201d 2\xd74, 5\u2032 7\u2033 long \u2014 it\u2019s fine\u2026\ninput: one board\nmethod: a tape measure\nscaling: inapplicable\ntransmit: public\noutput: Long enough.'),
              ("apostrophe removed", p.replace("it's", "its")),
              ("one full stop removed", p.replace("fine...", "fine..")),
              ("dollar sign removed", PLAN.replace("$180", "180")),
