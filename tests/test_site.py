@@ -115,7 +115,9 @@ class Site(unittest.TestCase):
             if not path.startswith("terminal-draft"):   # only the terminal needs a script
                 self.assertNotIn("<script", page, path)
             self.assertNotIn("<link rel=stylesheet", page, path)
-            self.assertNotIn("<img", page, path)
+            # one picture, the logo, and it is the site's own file
+            self.assertEqual(re.findall(r"<img src='([^']*)'", page), ["../" * path.count("/") + "logo.svg" if path.count("/") else "./logo.svg"], path)
+            self.assertEqual(page.count("<img"), 1, path)
             self.assertNotIn("@import", page, path)
             self.assertFalse(re.search(r"url\(\s*['\"]?https?:", page), path)
             self.assertNotIn("fonts.googleapis", page, path)
@@ -246,9 +248,53 @@ class TerminalDraft(unittest.TestCase):
         at = [self.draft.index("<label for=f-%s>" % n) for n in
               ("nucleus", "identity", "input", "method", "scaling", "output", "transmit")]
         self.assertEqual(at, sorted(at))
-        for name in ("links", "data", "engagement", "substrate"):
+        for name in ("links", "data", "substrate"):
             self.assertGreater(self.draft.index("<label for=f-%s>" % name),
                                self.draft.index("<details id=optional>"))
+
+    def test_the_terminal_follows_the_work_package(self):
+        for page in (self.draft, self.draft2):
+            shown = page[:page.index("<script>")]
+            self.assertNotIn("striker", shown)
+            for gone in ("f-engagement", "f-precision", "delayed-public"):
+                self.assertNotIn(gone, page.replace('"delayed-public: <date or duration>"', "")
+                                 .replace("delayed-public):", ""), gone)
+            for said in (
+                    "otherwise the decision, in one line.",
+                    "what you looked at: the data, sources and observations you took in before judging.",
+                    "your reasoning, or the algorithm, stated plainly.",
+                    "a claim, a probability, a date.",
+                    "in speed and in size, and what it interacts with as it does.",
+                    "who may read it, and when: public, private, a named group, or public after a date.",
+                    "these are the metadata coordinates of the deposited specification (2026bc)",
+                    "strike sets the time and locks the fields; publish sets the release time and the hash.",
+                    "<button type=button id=example class=ghost>load an example</button>",
+                    "a faculty page, a personal site, or a public GitHub Gist",
+                    "the registry takes the page's address at any depth"):
+                self.assertIn(said, page, said)
+            self.assertEqual(shown.count("<li>"), 2)   # the two instructions, in order
+            self.assertLess(shown.index("[yourdomain]/judgmentprotocol"), shown.index("web.archive.org/save"))
+
+    def test_scaling_is_labelled_as_ruled(self):
+        self.assertEqual(reader.GLOSS["scaling"], "the risk and reward of technology as it scales up")
+        self.assertEqual(" ".join(reader.GLOSS_LINES["scaling"]), reader.GLOSS["scaling"])
+        self.assertIn("data-gloss='the risk and reward|of technology|as it scales up'", self.draft2)
+        self.assertIn("id=v-scaling-2>", self.draft2)
+
+    def test_every_page_has_the_logo_as_a_file_and_the_spec_has_its_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = build_site.build(tmp)
+            for path in paths:
+                depth = path.count("/")
+                with open(os.path.join(tmp, path), encoding="utf-8") as f:
+                    page = f.read()
+                self.assertIn("<img src='%slogo.svg' alt='judgment protocol, home'" % ("../" * depth or "./"),
+                              page, path)
+            self.assertTrue(os.path.getsize(os.path.join(tmp, "logo.svg")) > 1000)
+            with open(os.path.join(tmp, "spec", "spec.md"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), build_site.read_source("spec.md"))
+        self.assertIn("<a href='spec.md'>markdown source</a>", self.pages["spec/index.html"])
+        self.assertNotIn("<metadata", build_site.read_source("logo.svg"))
 
 
 class RegistryInTheSite(unittest.TestCase):

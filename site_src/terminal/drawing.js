@@ -111,8 +111,7 @@
         }
       } else {
         rows = value ? wrap(value, 22, 2) : g.getAttribute("data-gloss").split("|");
-        $("v-" + name + "-0").textContent = rows[0] || "";
-        $("v-" + name + "-1").textContent = rows[1] || "";
+        for (var k = 0; k < 3; k++) $("v-" + name + "-" + k).textContent = rows[k] || "";
       }
       g.setAttribute("class", g.getAttribute("class").replace(/ filled/g, "") + (value ? " filled" : ""));
       g.setAttribute("aria-label", name + ": " + (value || "not given, select to fill in"));

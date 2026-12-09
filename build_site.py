@@ -22,6 +22,7 @@ Python standard library only.
 Copyright (C) 2026 Susarb LLC
 License: GNU AGPL v3 (see LICENSE).
 """
+import shutil
 import argparse
 import html
 import math
@@ -51,6 +52,8 @@ EXTRA_CSS = """
 border-radius:0 6px 6px 0}
 .three{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-size:1.15rem;font-weight:600;margin:1.6rem 0 0}
 .status-line{color:var(--soft);font-size:.9rem;margin:1.4rem 0 0;max-width:34rem}
+.toc .src{margin:.7rem 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:560px){.toc ol{columns:1}}
 """
 
@@ -160,7 +163,7 @@ def shell(title, body, depth, prose=False, css="", tail="", noindex=None):
             "<meta name=viewport content='width=device-width,initial-scale=1'>"
             "<title>%s</title><link rel=icon type='image/svg+xml' href='%sfavicon.svg'>%s"
             "<style>%s%s</style><main%s>"
-            "<a class=mark-top href='%s' aria-label='judgment protocol, home'>%s</a>%s"
+            "<a class=mark-top href='%s'>%s</a>%s"
             "%s"
             "<footer>judgment protocol. reader, registry and terminal source: "
             "<a href='%s'>github.com/somewiktadmin/judgment_reader</a>, "
@@ -169,13 +172,13 @@ def shell(title, body, depth, prose=False, css="", tail="", noindex=None):
                 "<meta name=robots content='noindex, nofollow'>"
                 if (reader.NOINDEX if noindex is None else noindex) else "",
                 reader.PAGE_CSS, EXTRA_CSS + css, " class=prose" if prose else "",
-                up, reader.mark(reader.MARK_RED), nav, body, REPO)).replace(
+                up, reader.LOGO_IMG % up, nav, body, REPO)).replace(
                     "</main></html>", "</main>%s</html>" % tail)
 
 
 def home():
     return shell("judgment protocol", (
-        "<h1>judgment protocol</h1><hr class=rule>"
+        "<h1 class=sr>judgment protocol</h1><hr class=rule>"
         "<p class=lede>a plain-text convention for publishing a judgment with your name, "
         "your reasoning and the time you made it. you publish on your own site. this site "
         "holds the specification, a list of who is publishing, and a reader that shows what "
@@ -194,7 +197,8 @@ def read_source(name):
 def spec():
     body, headings = to_html(read_source("spec.md"))
     # a short list of its sections at the top, for jumping
-    toc = "<nav class=toc aria-label=sections><ol>%s</ol></nav>" % "".join(
+    toc = ("<nav class=toc aria-label=sections><ol>%s</ol>"
+           "<p class=src><a href='spec.md'>markdown source</a></p></nav>") % "".join(
         "<li><a href='#%s'>%s</a></li>" % (ident, inline(re.sub(r"^\d+\.\s*", "", text)))
         for level, text, ident in headings if level == 3 and re.match(r"^\d+\. ", text))
     body = body.replace("</h1>", "</h1><hr class=rule>" + toc, 1)
@@ -234,6 +238,7 @@ form.terminal{display:flex;flex-direction:column;gap:1.15rem;margin:1.8rem 0 0}
 .field>label{font-weight:600;font-size:.95rem;padding-top:.45rem}
 .field>textarea,.field>input,.field>select,.field>.pair,.field>.tip,.field>.why{grid-column:2}
 .prose .tip,.prose .why{color:var(--soft);font-size:.82rem;margin:0}
+.prose .more{margin:0;display:flex;flex-wrap:wrap;gap:.7rem}
 input[type=text],select,textarea{font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg);
 border:1px solid var(--edge);border-radius:6px;padding:.45rem .6rem;width:100%;min-width:0}
 textarea{resize:vertical;line-height:1.45}
@@ -280,7 +285,6 @@ DRAWN_CSS = """
 form.terminal .gem{max-width:40rem;margin:.4rem 0 0}
 .gem .filled .pre{fill:var(--fg)}
 .gem .core .lab{font-size:15px}
-.prose .more{margin:0}
 dialog.pop{border:1px solid var(--edge);border-radius:12px;padding:1.5rem 1.6rem 1.4rem;
 width:min(34rem,92vw);background:var(--bg);color:var(--fg)}
 dialog.pop::backdrop{background:rgba(0,0,0,.45)}
@@ -303,12 +307,13 @@ def drawing():
     def corner(d):
         return "%.1f,%.1f" % (200 * math.cos(math.radians(d)), 200 * math.sin(math.radians(d)))
 
-    out = ["<svg class=gem viewBox='-420 -240 840 484' role=group aria-label='nucleus and six facets'>",
+    out = ["<svg class=gem viewBox='-420 -240 840 524' role=group aria-label='nucleus and six facets'>",
            "<polygon class=rim points='%s'/>" % " ".join(corner(d) for d in range(30, 390, 60))]
     for name, deg, (anchor, x, y) in zip(reader.FACET_RING, reader.RING_ANGLES, reader.RING_TEXT):
         left = x - 232 if anchor == "end" else x - 34
         top = y - 50 if y > 100 else y - 30
         tall = 76 if abs(y) < 100 else 96
+        tall += 24 * max(0, len(reader.GLOSS_LINES.get(name, ())) - 2)
         a, b = corner(deg - 30).split(","), corner(deg + 30).split(",")
         gloss = reader.GLOSS_LINES.get(name, (reader.GLOSS[name],))
         out.append(
@@ -317,11 +322,12 @@ def drawing():
             "<line class=side x1=%s y1=%s x2=%s y2=%s />"
             "<text class=lab text-anchor=%s x=%d y=%d>%s<tspan class=dot dy=-6 id=dot-%s></tspan></text>"
             "<text class=pre text-anchor=%s x=%d y=%d id=v-%s-0></text>"
-            "<text class=pre text-anchor=%s x=%d y=%d id=v-%s-1></text></g>" % (
+            "<text class=pre text-anchor=%s x=%d y=%d id=v-%s-1></text>"
+            "<text class=pre text-anchor=%s x=%d y=%d id=v-%s-2></text></g>" % (
                 name, name, html.escape("|".join(gloss), quote=True),
                 corner(deg - 30), corner(deg + 30), left, top, tall, a[0], a[1], b[0], b[1],
                 anchor, x, y, name.capitalize(), name,
-                anchor, x, y + 34, name, anchor, x, y + 58, name))
+                anchor, x, y + 34, name, anchor, x, y + 58, name, anchor, x, y + 82, name))
     out.append(
         "<g class='part core' role=button tabindex=0 aria-label=nucleus data-part=nucleus>"
         "<circle class=hit r=104 /><circle class=disc r=80 />%s"
@@ -342,9 +348,11 @@ def terminal_draft_2():
                              "to fill it in. nothing you type leaves this page")
     opening = "<form id=terminal class=terminal novalidate autocomplete=off>"
     assert form.count(opening) == 1
-    form = form.replace(opening, opening + drawing() +
-                        "<p class=more><button type=button id=open-more class=ghost>"
-                        "optional lines</button></p>")
+    form = form.replace(opening, opening + drawing())
+    more = "<p class=more>"
+    assert form.count(more) == 1
+    form = form.replace(more, more + "<button type=button id=open-more class=ghost>"
+                                     "optional lines</button>")
     script = "<script>%s\n%s\n%s</script>" % tuple(
         read_source(os.path.join("terminal", name)) for name in ("rules.js", "page.js", "drawing.js"))
     assert "</script" not in script[8:-9].lower()
@@ -364,6 +372,9 @@ def build(out_dir):
             f.write(page)
     with open(os.path.join(out_dir, "favicon.svg"), "w", encoding="utf-8") as f:
         f.write(reader.favicon())
+    # the header logo, and the specification's Markdown source beside its page
+    shutil.copyfile(os.path.join(SRC, "logo.svg"), os.path.join(out_dir, "logo.svg"))
+    shutil.copyfile(os.path.join(SRC, "spec.md"), os.path.join(out_dir, "spec", "spec.md"))
     return sorted(pages)
 
 

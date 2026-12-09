@@ -34,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.5.02"
+READER_VERSION = "0.5.03"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -912,7 +912,7 @@ a{color:var(--link);text-decoration:none;text-underline-offset:2px}a:hover{text-
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 code{font:.82em "SFMono-Regular",ui-monospace,Menlo,monospace;color:var(--soft);word-break:break-all}
 h1{font-weight:700;font-size:clamp(2.1rem,6vw,3.1rem);letter-spacing:-.02em;margin:0;line-height:1.05}
-.mark-top{display:block;width:5.5rem;margin:0 0 1.1rem -.7rem}.mark-top svg{display:block;width:100%;height:auto}
+.mark-top{display:block;width:17rem;max-width:100%;margin:0 0 1.1rem -.35rem}.mark-top img{display:block;width:100%;height:auto}
 nav.site{display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;font-size:.92rem;margin:0 0 2rem}
 .rule{width:3rem;height:4px;background:var(--accent);border:0;margin:1.1rem 0 0}
 .lede{max-width:34rem;color:var(--soft);margin:1.1rem 0 .4rem}
@@ -992,10 +992,11 @@ GLOSS = {"nucleus": "the judgment itself",
          "input": "what they looked at",
          "method": "how they reasoned",
          "output": "what they concluded",
-         "scaling": "what follows at scale",
+         "scaling": "the risk and reward of technology as it scales up",
          "transmit": "who may read the record"}
 # glosses beside the two upright sides are written on two lines, as the chart does
-GLOSS_LINES = {"method": ("how they", "reasoned"), "transmit": ("who may read", "the record")}
+GLOSS_LINES = {"method": ("how they", "reasoned"), "transmit": ("who may read", "the record"),
+               "scaling": ("the risk and reward", "of technology", "as it scales up")}
 # Which things-to-fix and notes belong to which facet; the rest go to the nucleus.
 # The two times, struck and transmitted, belong to transmit.
 OWNED = {"identity": r"(^|')identity\b|^ORCID\b|^institution\b|^name mismatch",
@@ -1038,6 +1039,10 @@ def mark(name):
     Design bible V1.2: the mark comes from the files, unchanged, never redrawn."""
     with open(os.path.join(MARK_DIR, name), encoding="utf-8") as f:
         return f.read().strip()
+
+
+# the header of every page: Greg's mark with the name beside it, served as a file
+LOGO_IMG = "<img src='%slogo.svg' alt='judgment protocol, home' width=1857 height=284>"
 
 
 def favicon():
@@ -1102,10 +1107,9 @@ def render(model, export_hash):
            "<link rel=icon type='image/svg+xml' href=favicon.svg>" + (
                "<meta name=robots content='noindex, nofollow'>" if NOINDEX else "") +
            "<style>" + PAGE_CSS + "</style><main>"
-           # the mark links to home, and the same three links are on every page of
+           # the logo (a file, so that a high contrast setting leaves it alone) links to home, and the same three links are on every page of
            # the site; the registry sits one folder below the site's top
-           "<a class=mark-top href='../' aria-label='judgment protocol, home'>"
-           + mark(MARK_RED) + "</a>"
+           "<a class=mark-top href='../'>" + (LOGO_IMG % "../") + "</a>"
            "<nav class=site><a href='../spec/'>specification</a>"
            "<a href='./'>registry</a><a href='../terminal/'>write an entry</a></nav>"
            "<h1>judgment protocol registry</h1><hr class=rule>"
@@ -1182,7 +1186,7 @@ def render(model, export_hash):
                 status = "<span class='status bad'>%s to fix</span>" % plural(
                     len(e["errors"]), "thing")
             out.append("<article class=entry id=%s><div class=head><p class=when>%s</p>%s</div>"
-                       "<div class=tensor><div><svg class=gem viewBox='-420 -240 840 484' "
+                       "<div class=tensor><div><svg class=gem viewBox='-420 -240 840 524' "
                        "role=group aria-label='nucleus and six facets'>" % (eid, when, status))
 
             def corner(d):
@@ -1203,6 +1207,7 @@ def render(model, export_hash):
                 left = x - 232 if anchor == "end" else x - 34
                 top = y - 50 if y > 100 else y - 30
                 tall = 76 if abs(y) < 100 else 96
+                tall += 24 * max(0, len(GLOSS_LINES.get(name, ())) - 2)
                 a, b = corner(deg - 30).split(","), corner(deg + 30).split(",")
                 out.append(
                     "%s<polygon class=hit points='0,0 %s %s'/>"

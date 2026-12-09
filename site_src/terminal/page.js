@@ -16,7 +16,6 @@
     sel.appendChild(new Option("choose a reason", ""));
     R.REASONS.forEach(function (r) { sel.appendChild(new Option(r, r)); });
   });
-  R.ENGAGEMENT.forEach(function (e) { $("f-engagement").appendChild(new Option(e, e)); });
 
   function oneLine(s) { return s.replace(/[\r\n]+/g, " ").replace(/^[ \t]+|[ \t]+$/g, ""); }
 
@@ -26,10 +25,9 @@
       f[name] = oneLine($("f-" + name).value) || $("r-" + name).value;
     });
     var t = $("f-transmit").value, detail = oneLine($("f-transmit-detail").value);
-    f.transmit = (t === "group" || t === "delayed-public") ? t + ": " + detail : t;
+    f.transmit = t === "group" ? t + ": " + detail : t;
     f.links = $("f-links").value.split(/[\r\n]+/).map(oneLine).filter(Boolean);
     f.data = oneLine($("f-data").value);
-    f.engagement = $("f-engagement").value;
     f.substrate = $("f-substrate").value;
     return f;
   }
@@ -88,13 +86,13 @@
 
   $("f-transmit").addEventListener("change", function () {
     var t = $("f-transmit").value, box = $("f-transmit-detail");
-    box.hidden = !(t === "group" || t === "delayed-public");
-    box.placeholder = t === "group" ? "the group's name" : "a date or a duration, such as 90 days";
+    box.hidden = t !== "group";
+    box.placeholder = "the group's name";
     if (!box.hidden) box.focus();
   });
 
   $("strike").addEventListener("click", function () {
-    var f = read(), precision = $("f-precision").value;
+    var f = read(), precision = "minute";   // the page writes the minute
     // A wrong entry cannot be produced: check the fields before the time is fixed,
     // with times that only stand in, so that only field problems come up.
     var now = R.stamp(new Date(), precision);
@@ -114,16 +112,16 @@
     lock(true);
     $("strike").hidden = true;
     $("publish").hidden = false;
-    $("again").hidden = false;
+    $("example").hidden = true;
     $("state").textContent = "struck " + struck.toLowerCase() + (seq > 1 ? ", seq " + seq : "") +
-      ". the strike time is fixed and the fields can no longer be changed. publish when you are ready. " +
+      ". the strike time is fixed and the fields can no longer be changed; a change is a new entry. publish when you are ready. " +
       "keep this page open until you do: this draft does not yet remember a struck entry once the page is closed.";
     preview();
     $("publish").focus();
   });
 
   $("publish").addEventListener("click", function () {
-    var f = read(), precision = $("f-precision").value;
+    var f = read(), precision = "minute";   // the page writes the minute
     var transmitted = R.stamp(new Date(), precision);
     if (transmitted < struck) transmitted = struck;   // same precision, so the text compares as time
     var inner = R.compose(f, struck, transmitted, seq);
@@ -151,9 +149,36 @@
     $("result").hidden = false;
     $("preview").hidden = true;
     $("publish").hidden = true;
+    $("again").hidden = false;
     $("state").textContent = "published. the entry is below, ready to paste.";
     $("copied").textContent = "";
     $("result-text").focus();
+  });
+
+  // The specification's own example entry, so that a first visitor sees a
+  // finished entry at once. It only fills the fields; nothing is struck.
+  var EXAMPLE = {
+    "f-nucleus": "EXAMPLE Corp shares down about 20 percent, from 50 to 40, within six months.",
+    "f-identity": "Jane Smith+0000-0002-1825-0097",
+    "f-input": "two quarters of public filings",
+    "f-method": "reading of the filings against the company's stated margins",
+    "f-scaling": "", "r-scaling": "inapplicable",
+    "f-output": "Margins fell in both quarters and the filings give no sign of a reversal.",
+    "f-transmit": "public", "f-transmit-detail": "",
+    "f-links": "references https://example.org/judgmentprotocol#2026-11-01T12:00Z",
+    "f-data": "https://doi.org/10.5281/zenodo.0000000",
+    "f-substrate": "person"
+  };
+  $("example").addEventListener("click", function () {
+    if (struck !== null) return;
+    $("terminal").reset();
+    Object.keys(EXAMPLE).forEach(function (id) { $(id).value = EXAMPLE[id]; });
+    $("f-transmit-detail").hidden = true;
+    show($("problems"), "", []);
+    reasonsFollowText();
+    preview();
+    $("state").textContent = "the specification's example is loaded. replace it with your own before you strike.";
+    $("terminal").dispatchEvent(new Event("change", { bubbles: true }));
   });
 
   $("again").addEventListener("click", function () {
@@ -164,6 +189,7 @@
     $("strike").hidden = false;
     $("publish").hidden = true;
     $("again").hidden = true;
+    $("example").hidden = false;
     $("result").hidden = true;
     $("preview").hidden = false;
     $("state").textContent = "";
