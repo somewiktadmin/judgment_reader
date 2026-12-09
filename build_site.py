@@ -152,7 +152,7 @@ def to_html(md):
 
 # pages
 
-def shell(title, body, depth, prose=False, css="", tail="", noindex=None):
+def shell(title, body, depth, prose=False, css="", tail="", noindex=None, foot=""):
     """One page. depth is how many folders below the site's top the page sits,
     so that every link is relative and the site works at any address."""
     up = "../" * depth or "./"
@@ -165,14 +165,14 @@ def shell(title, body, depth, prose=False, css="", tail="", noindex=None):
             "<style>%s%s</style><main%s>"
             "<a class=mark-top href='%s'>%s</a>%s"
             "%s"
-            "<footer>judgment protocol. reader, registry and terminal source: "
+            "<footer>%sjudgment protocol. reader, registry and terminal source: "
             "<a href='%s'>github.com/somewiktadmin/judgment_reader</a>, "
             "copyright 2026 susarb llc, gnu agpl v3</footer></main></html>\n" % (
                 html.escape(title), up,
                 "<meta name=robots content='noindex, nofollow'>"
                 if (reader.NOINDEX if noindex is None else noindex) else "",
                 reader.PAGE_CSS, EXTRA_CSS + css, " class=prose" if prose else "",
-                up, reader.LOGO_IMG % up, nav, body, REPO)).replace(
+                up, reader.LOGO_IMG % up, nav, body, foot, REPO)).replace(
                     "</main></html>", "</main>%s</html>" % tail)
 
 
@@ -213,7 +213,14 @@ def archive():
                  "<div class=note>%s</div>%s" % (note_html, text_html), 2, prose=True)
 
 
+# the terminal's own footer line (work package V1.1, section 5): the page's
+# rules are the reader's, and the one file of cases both must pass says so
+SHARED_RULES = ("<p class=shared>this page checks an entry by the same rules as the reader. both are "
+                "tested against one file of cases, <a href='%s/blob/main/tests/vectors.json'>"
+                "tests/vectors.json</a>.</p>" % REPO)
+
 FORM_CSS = """
+footer .shared{margin:0 0 .7rem}
 [hidden]{display:none!important}
 form.terminal{display:flex;flex-direction:column;gap:1.15rem;margin:1.8rem 0 0}
 .field{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.3rem .9rem;align-items:start}
@@ -262,7 +269,8 @@ def terminal_form():
     script = "<script>%s\n%s</script>" % (read_source(os.path.join("terminal", "rules.js")),
                                           read_source(os.path.join("terminal", "page.js")))
     assert "</script" not in script[8:-9].lower()
-    return shell("write an entry, plain form", form, 2, prose=True, css=FORM_CSS, tail=script)
+    return shell("write an entry, plain form", form, 2, prose=True, css=FORM_CSS, tail=script,
+                 foot=SHARED_RULES)
 
 
 DRAWN_CSS = """
@@ -344,7 +352,8 @@ def terminal():
     script = "<script>%s\n%s\n%s</script>" % tuple(
         read_source(os.path.join("terminal", name)) for name in ("rules.js", "page.js", "drawing.js"))
     assert "</script" not in script[8:-9].lower()
-    return shell("write an entry", form, 1, prose=True, css=FORM_CSS + DRAWN_CSS, tail=script)
+    return shell("write an entry", form, 1, prose=True, css=FORM_CSS + DRAWN_CSS, tail=script,
+                 foot=SHARED_RULES)
 
 
 def build(out_dir):

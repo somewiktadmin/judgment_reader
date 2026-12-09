@@ -299,6 +299,15 @@ class TerminalDraft(unittest.TestCase):
             for sender in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "<form action"):
                 self.assertNotIn(sender, page, sender)
 
+    def test_the_terminal_footer_says_the_rules_are_shared_by_the_vectors(self):
+        said = ("this page checks an entry by the same rules as the reader. both are tested against "
+                "one file of cases, <a href='https://github.com/somewiktadmin/judgment_reader/blob/main/"
+                "tests/vectors.json'>tests/vectors.json</a>.")
+        for path, page in self.pages.items():
+            foot = page[page.index("<footer>"):]
+            self.assertEqual(said in foot, path.startswith("terminal"), path)
+        self.assertTrue(os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vectors.json")))
+
     def test_scaling_is_labelled_as_ruled(self):
         self.assertEqual(reader.GLOSS["scaling"], "the risk and reward of technology as it scales up")
         self.assertEqual(" ".join(reader.GLOSS_LINES["scaling"]), reader.GLOSS["scaling"])
