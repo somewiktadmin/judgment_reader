@@ -278,6 +278,17 @@ class TerminalDraft(unittest.TestCase):
             self.assertEqual(shown.count("<li>"), 2)   # the two instructions, in order
             self.assertLess(shown.index("[yourdomain]/judgmentprotocol"), shown.index("web.archive.org/save"))
 
+    def test_struck_entries_are_kept_in_the_browser_and_sent_nowhere(self):
+        for page in (self.draft, self.draft2):
+            self.assertIn("<h2>your struck entries</h2>", page)
+            self.assertIn("kept only in this browser and sent nowhere. clearing the browser's data loses them.", page)
+            self.assertIn('b.textContent = "copy your struck entry";', page)
+            # storage is only ever touched inside try
+            for use in re.findall(r"[^\n]*window\.localStorage[^\n]*", page):
+                self.assertIn("try {", use, use)
+            for sender in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "<form action"):
+                self.assertNotIn(sender, page, sender)
+
     def test_scaling_is_labelled_as_ruled(self):
         self.assertEqual(reader.GLOSS["scaling"], "the risk and reward of technology as it scales up")
         self.assertEqual(" ".join(reader.GLOSS_LINES["scaling"]), reader.GLOSS["scaling"])

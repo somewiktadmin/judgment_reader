@@ -238,12 +238,14 @@ button.ghost{background:transparent;color:var(--fg)}
 #problems .status{margin:0}
 #problems ul{margin:.6rem 0 0;padding-left:1.2rem}
 #state{margin:1.1rem 0 0;color:var(--soft);font-size:.95rem}
-#result,#preview{margin-top:2.6rem;padding-top:.4rem;border-top:1px solid var(--line)}
+#result,#preview,#kept{margin-top:2.6rem;padding-top:.4rem;border-top:1px solid var(--line)}
 .prose .band{margin:.9rem 0;padding:.45rem .9rem;border:1.5px solid var(--line);border-radius:6px;
 color:var(--soft);font-size:.88rem;font-weight:600}
 .struck .band{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 pre.unpublished{color:var(--soft)}
 button:disabled{opacity:.35;cursor:not-allowed}
+button.small{font-size:.8rem;padding:.2rem .7rem;font-weight:500}
+.prose ul.kept{list-style:none;padding:0}.prose ul.kept li{margin:.8rem 0;font-size:.92rem}
 .waiting code{opacity:.6}
 @media(max-width:560px){.field{grid-template-columns:1fr;gap:.2rem}
 .field>label{padding-top:0}

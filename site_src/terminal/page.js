@@ -8,7 +8,26 @@
   var R = JPRules;
   function $(id) { return document.getElementById(id); }
   var FACET_TEXT = ["input", "method", "scaling", "output"];
-  var struck = null, seq = 1, strikes = [];   // strikes: this visit's, for seq
+  var struck = null, seq = 1, current = null;   // current: the struck entry's local record
+
+  // The local record: every entry struck on this page, kept in this browser's
+  // own storage and nowhere else, so that an entry struck now can be published
+  // later. Storage can be missing, full or forbidden, so every use is guarded;
+  // without it the page still works, for as long as it stays open.
+  var KEY = "judgment-protocol-struck-entries", records = [], kept = true;
+  try {
+    var held = JSON.parse(window.localStorage.getItem(KEY) || "[]");
+    if (Array.isArray(held)) {
+      records = held.filter(function (r) {
+        return r && typeof r === "object" && typeof r.struck === "string" &&
+               r.form && typeof r.form === "object" && typeof r.identity === "string";
+      });
+    }
+  } catch (e) { kept = false; }
+  function keep() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(records)); kept = true; }
+    catch (e) { kept = false; }
+  }
 
   // the short lists come from the rules, so the page cannot offer a value the reader refuses
   FACET_TEXT.forEach(function (name) {
@@ -30,6 +49,24 @@
     f.data = oneLine($("f-data").value);
     f.substrate = $("f-substrate").value;
     return f;
+  }
+
+  function controls() { return $("terminal").querySelectorAll("input[id], textarea[id], select[id]"); }
+  function snapshot() {
+    var out = {}, nodes = controls();
+    for (var i = 0; i < nodes.length; i++) out[nodes[i].id] = nodes[i].value;
+    return out;
+  }
+  function restore(values) {
+    var nodes = controls();
+    for (var i = 0; i < nodes.length; i++) {
+      if (typeof values[nodes[i].id] === "string") nodes[i].value = values[nodes[i].id];
+    }
+  }
+  function typed() {
+    var nodes = $("terminal").querySelectorAll("input[type=text], textarea");
+    for (var i = 0; i < nodes.length; i++) if (oneLine(nodes[i].value) !== "") return true;
+    return false;
   }
 
   function show(box, heading, items, cls) {
@@ -107,15 +144,20 @@
     }
     show($("problems"), "", []);
     struck = R.stamp(new Date(), precision);
-    seq = 1 + strikes.filter(function (s) { return s.identity === f.identity && s.struck === struck; }).length;
-    strikes.push({ identity: f.identity, struck: struck });
+    seq = 1 + records.filter(function (r) { return r.identity === f.identity && r.struck === struck; }).length;
+    current = { id: String(Date.now()) + "-" + records.length, identity: f.identity, nucleus: f.nucleus,
+                struck: struck, seq: seq, form: snapshot(), transmitted: null, entry: null, hash: null };
+    records.push(current);
+    keep();
     lock(true);
     $("strike").hidden = true;
     $("publish").hidden = false;
     $("example").hidden = true;
     $("state").textContent = "struck " + struck.toLowerCase() + (seq > 1 ? ", seq " + seq : "") +
       ". the strike time is fixed and the fields can no longer be changed; a change is a new entry. publish when you are ready. " +
-      "keep this page open until you do: this draft does not yet remember a struck entry once the page is closed.";
+      (kept ? "you may close this page and publish later: the struck entry is kept in this browser, under your struck entries."
+            : "keep this page open until you do: this browser would not keep the struck entry.");
+    list();
     preview();
     $("publish").focus();
   });
@@ -132,6 +174,13 @@
     }
     $("result-text").textContent = R.wrap(inner);
     $("result-hash").textContent = R.entryHash(inner);
+    if (current) {
+      current.transmitted = transmitted;
+      current.entry = R.wrap(inner);
+      current.hash = R.entryHash(inner);
+      keep();
+    }
+    list();
     $("result-when").textContent = "struck " + struck.toLowerCase() + ", transmitted " + transmitted.toLowerCase() +
       (v.fragment ? ". addressed as [your page]#" + v.fragment : "");
     var notes = $("result-notes");
@@ -183,6 +232,7 @@
 
   $("again").addEventListener("click", function () {
     struck = null;
+    current = null;
     $("terminal").reset();
     lock(false);
     $("f-transmit-detail").hidden = true;
@@ -196,19 +246,16 @@
     show($("problems"), "", []);
     reasonsFollowText();
     preview();
+    list();
     $("f-nucleus").focus();
   });
 
-  $("copy").addEventListener("click", function () {
-    var text = $("result-text").textContent;
-    function done(ok) {
-      $("copied").textContent = ok ? "copied." : "select the entry above and copy it by hand.";
-    }
+  function copyFrom(node, done) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      navigator.clipboard.writeText(node.textContent).then(function () { done(true); }, function () { done(false); });
     } else {
       var range = document.createRange();
-      range.selectNodeContents($("result-text"));
+      range.selectNodeContents(node);
       var sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
@@ -216,7 +263,81 @@
       try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
       done(ok);
     }
+  }
+  $("copy").addEventListener("click", function () {
+    copyFrom($("result-text"), function (ok) {
+      $("copied").textContent = ok ? "copied." : "select the entry above and copy it by hand.";
+    });
   });
+
+  // A struck entry that was not published is taken up again where it was left:
+  // the fields as struck, locked, with nothing possible but publish.
+  function resume(r) {
+    if (struck === null && typed()) {
+      $("state").textContent = "the fields hold text that is not struck. strike it, or clear it, before taking up another entry.";
+      return;
+    }
+    $("terminal").reset();
+    lock(false);
+    restore(r.form);
+    $("f-transmit-detail").hidden = $("f-transmit").value !== "group";
+    reasonsFollowText();
+    struck = r.struck;
+    seq = r.seq;
+    current = r;
+    lock(true);
+    show($("problems"), "", []);
+    $("strike").hidden = true;
+    $("publish").hidden = false;
+    $("again").hidden = true;
+    $("example").hidden = true;
+    $("result").hidden = true;
+    $("preview").hidden = false;
+    $("state").textContent = "struck " + struck.toLowerCase() + (seq > 1 ? ", seq " + seq : "") +
+      ". taken up from your struck entries. publish when you are ready.";
+    preview();
+    $("terminal").dispatchEvent(new Event("change", { bubbles: true }));
+    $("publish").focus();
+  }
+
+  // "your struck entries": the local record, newest first.
+  function list() {
+    var box = $("kept-list");
+    box.textContent = "";
+    $("kept").hidden = records.length === 0;
+    records.slice().reverse().forEach(function (r) {
+      var li = document.createElement("li"), what = document.createElement("span");
+      what.textContent = "struck " + r.struck.toLowerCase() + (r.seq > 1 ? ", seq " + r.seq : "") + ". " +
+        (r.nucleus.length > 70 ? r.nucleus.slice(0, 69).replace(/[ ]+$/, "") + "..." : r.nucleus) +
+        (r.entry ? " published " + String(r.transmitted).toLowerCase() + "." : " not published.");
+      li.appendChild(what);
+      li.appendChild(document.createTextNode(" "));
+      var b = document.createElement("button"), said = document.createElement("span");
+      b.type = "button";
+      b.className = "ghost small";
+      if (r.entry) {
+        b.textContent = "copy your struck entry";
+        var text = document.createElement("pre");
+        text.hidden = true;
+        text.textContent = r.entry;
+        li.appendChild(text);
+        b.addEventListener("click", function () {
+          text.hidden = false;
+          copyFrom(text, function (ok) { said.textContent = ok ? " copied." : " select the entry and copy it by hand."; });
+        });
+      } else {
+        b.textContent = "take up to publish";
+        b.disabled = r === current;
+        b.addEventListener("click", function () { resume(r); list(); });
+      }
+      said.className = "tip";
+      said.setAttribute("role", "status");
+      li.insertBefore(b, li.querySelector("pre"));
+      li.insertBefore(said, li.querySelector("pre"));
+      box.appendChild(li);
+    });
+  }
+  list();
 
   reasonsFollowText();
   preview();
