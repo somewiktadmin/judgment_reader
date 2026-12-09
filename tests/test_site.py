@@ -91,8 +91,7 @@ class Site(unittest.TestCase):
 
     def test_the_four_addresses(self):
         self.assertEqual(self.paths, ["archive/v1.2/index.html", "index.html", "spec/index.html",
-                                      "terminal-draft-2/index.html", "terminal-draft/index.html",
-                                      "terminal/index.html"])
+                                      "terminal/form/index.html", "terminal/index.html"])
         self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "favicon.svg")))
 
     def test_the_favicon_is_the_red_mark_trimmed_with_lines_twice_as_heavy(self):
@@ -112,7 +111,7 @@ class Site(unittest.TestCase):
     def test_no_page_asks_another_host_for_anything(self):
         for path, page in self.pages.items():
             self.assertNotIn("<script src", page, path)
-            if not path.startswith("terminal-draft"):   # only the terminal needs a script
+            if not path.startswith("terminal"):   # only the terminal needs a script
                 self.assertNotIn("<script", page, path)
             self.assertNotIn("<link rel=stylesheet", page, path)
             # one picture, the logo, and it is the site's own file
@@ -131,7 +130,7 @@ class Site(unittest.TestCase):
         for path, page in self.pages.items():
             self.assertNotIn("\u2014", page, path)
             self.assertIn("copyright 2026 susarb llc, gnu agpl v3", page, path)
-        for path in ("index.html", "terminal/index.html"):   # chrome is lowercase
+        for path in ("index.html",):   # chrome is lowercase
             text = " ".join(words_of_page(self.pages[path]))
             self.assertEqual(text, text.lower(), path)
 
@@ -178,24 +177,28 @@ class TerminalDraft(unittest.TestCase):
                 if name.endswith(".html"):
                     with open(os.path.join(folder, name), encoding="utf-8") as f:
                         cls.pages[os.path.relpath(os.path.join(folder, name), cls.tmp.name)] = f.read()
-        cls.draft = cls.pages[os.path.join("terminal-draft", "index.html")]
-        cls.draft2 = cls.pages[os.path.join("terminal-draft-2", "index.html")]
+        cls.draft = cls.pages[os.path.join("terminal", "form", "index.html")]   # the plain form
+        cls.draft2 = cls.pages[os.path.join("terminal", "index.html")]          # the drawing
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def test_nothing_links_to_the_draft(self):
+    def test_the_drawing_is_the_terminal_and_one_link_leads_to_the_plain_form(self):
+        self.assertEqual(self.draft2.count("<a href='form/'>plain form</a>"), 1)
+        self.assertNotIn("plain form</a>", self.draft)
+        self.assertIn("<a href='../../terminal/'>write an entry</a>", self.draft)
+        self.assertIn("<img src='../../logo.svg'", self.draft)
         for path, page in self.pages.items():
             self.assertNotIn("terminal-draft", page, path)
+            self.assertNotIn("python terminal.py", page, path)
 
-    def test_the_draft_always_asks_not_to_be_indexed(self):
+    def test_the_terminal_is_indexed_with_the_rest_of_the_site_at_go_live(self):
         was = reader.NOINDEX
         try:
             reader.NOINDEX = False   # as on the day the site goes live
-            self.assertIn("noindex", build_site.terminal_draft())
-            self.assertIn("noindex", build_site.terminal_draft_2())
-            self.assertNotIn("noindex", build_site.home())
+            for page in (build_site.terminal(), build_site.terminal_form(), build_site.home()):
+                self.assertNotIn("noindex", page)
         finally:
             reader.NOINDEX = was
 

@@ -213,24 +213,6 @@ def archive():
                  "<div class=note>%s</div>%s" % (note_html, text_html), 2, prose=True)
 
 
-def terminal():
-    return shell("write an entry", (
-        "<h1>write an entry</h1><hr class=rule>"
-        "<p class=lede>the terminal helps one person write one correct entry. it asks for each "
-        "field, refuses an entry the reader would not accept, and gives you the text and its "
-        "hash to paste on your own page. nothing is uploaded here.</p>"
-        "<p>for now the terminal runs on your own computer.</p>"
-        "<ol><li>install python 3, if you do not have it.</li>"
-        "<li>download the reader's source from <a href='%s'>github.com/somewiktadmin/"
-        "judgment_reader</a> and unzip it.</li>"
-        "<li>in that folder, run <code>python terminal.py</code>.</li>"
-        "<li>paste what it gives you on your own page, between the markers, and save the page "
-        "at <a href='https://web.archive.org/save'>web.archive.org/save</a> within 24 hours.</li>"
-        "</ol>"
-        "<p>the format itself is in the <a href='../spec/'>specification</a>. an entry can also "
-        "be written by hand.</p>") % REPO, 1, prose=True)
-
-
 FORM_CSS = """
 [hidden]{display:none!important}
 form.terminal{display:flex;flex-direction:column;gap:1.15rem;margin:1.8rem 0 0}
@@ -269,22 +251,23 @@ button:disabled{opacity:.35;cursor:not-allowed}
 """
 
 
-def terminal_draft():
-    """The terminal as a page, in progress, at an address nothing links to.
-    Its rules are site_src/terminal/rules.js, which must pass tests/vectors.json
-    exactly as reader.py does. Always asks not to be indexed."""
+def terminal_form():
+    """The terminal as a plain form, at /terminal/form: the same fields and
+    checks as the drawing, for phones, keyboards and screen readers. Its rules
+    are site_src/terminal/rules.js, which must pass tests/vectors.json exactly
+    as reader.py does."""
     form = read_source(os.path.join("terminal", "form.html"))
     script = "<script>%s\n%s</script>" % (read_source(os.path.join("terminal", "rules.js")),
                                           read_source(os.path.join("terminal", "page.js")))
     assert "</script" not in script[8:-9].lower()
-    return shell("write an entry (draft)", form, 1, prose=True, css=FORM_CSS, tail=script,
-                 noindex=True)
+    return shell("write an entry, plain form", form, 2, prose=True, css=FORM_CSS, tail=script)
 
 
 DRAWN_CSS = """
 form.terminal .gem{max-width:40rem;margin:.4rem 0 0}
 .gem .filled .pre{fill:var(--fg)}
 .gem .core .lab{font-size:15px}
+.prose .plain{margin:.2rem 0 0;font-size:.9rem}
 dialog.pop{border:1px solid var(--edge);border-radius:12px;padding:1.5rem 1.6rem 1.4rem;
 width:min(34rem,92vw);background:var(--bg);color:var(--fg)}
 dialog.pop::backdrop{background:rgba(0,0,0,.45)}
@@ -337,10 +320,10 @@ def drawing():
     return "".join(out)
 
 
-def terminal_draft_2():
-    """The second layout under test: the same fields, rules, strike, publish and
-    preview as terminal_draft(), filled in on the record's own drawing, one
-    centered popup for each part."""
+def terminal():
+    """The terminal, at /terminal: the same fields, rules, strike, publish and
+    preview as terminal_form(), filled in on the record's own drawing, one
+    centered popup for each part. One link leads to the plain form."""
     form = read_source(os.path.join("terminal", "form.html"))
     was = ("one entry, written on your own machine. nothing you type leaves this page")
     assert form.count(was) == 1
@@ -353,18 +336,19 @@ def terminal_draft_2():
     assert form.count(more) == 1
     form = form.replace(more, more + "<button type=button id=open-more class=ghost>"
                                      "optional lines</button>")
+    lede_end = "each field is one line, so a line break you type becomes a space.</p>"
+    assert form.count(lede_end) == 1
+    form = form.replace(lede_end, lede_end + "<p class=plain><a href='form/'>plain form</a></p>")
     script = "<script>%s\n%s\n%s</script>" % tuple(
         read_source(os.path.join("terminal", name)) for name in ("rules.js", "page.js", "drawing.js"))
     assert "</script" not in script[8:-9].lower()
-    return shell("write an entry (draft 2)", form, 1, prose=True, css=FORM_CSS + DRAWN_CSS,
-                 tail=script, noindex=True)
+    return shell("write an entry", form, 1, prose=True, css=FORM_CSS + DRAWN_CSS, tail=script)
 
 
 def build(out_dir):
     pages = {"index.html": home(), "spec/index.html": spec(),
              "archive/v1.2/index.html": archive(), "terminal/index.html": terminal(),
-             "terminal-draft/index.html": terminal_draft(),
-             "terminal-draft-2/index.html": terminal_draft_2()}
+             "terminal/form/index.html": terminal_form()}
     for path, page in pages.items():
         full = os.path.join(out_dir, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
