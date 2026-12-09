@@ -34,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.5.07"
+READER_VERSION = "0.5.08"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20

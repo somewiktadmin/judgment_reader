@@ -447,6 +447,7 @@ var JPRules = (function () {
     ["engagement", "substrate"].forEach(function (name) { if (f[name]) lines.push(name + ": " + f[name]); });
     (f.links || []).forEach(function (ln) { lines.push("links: " + ln); });
     if (f.data) lines.push("data: " + f.data);
+    (f.free || []).forEach(function (ln) { lines.push(ln); });   // free lines, each "name: value"
     if (seq && seq > 1) lines.push("seq: " + seq);
     return lines.join("\n");
   }

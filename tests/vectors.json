@@ -1122,6 +1122,29 @@
    "inner": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: k3y (institution: X)\nnucleus: n\ninput: \nmethod: \nscaling: \ntransmit: \noutput: ",
    "wrapped": "#JudgmentTensor\nstruck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: k3y (institution: X)\nnucleus: n\ninput: \nmethod: \nscaling: \ntransmit: \noutput: \n#JudgmentTensorEnd",
    "sha256": "8308a558de145c6e98f98f71ea75760fe1f1e6a40652aa59a460617b36fc9927"
+  },
+  {
+   "case": "two free lines for a handle, seq 2",
+   "fields": {
+    "identity": "Jane Smith+0000-0002-1825-0097",
+    "nucleus": "n",
+    "input": "i",
+    "method": "m",
+    "scaling": "inapplicable",
+    "transmit": "public",
+    "output": "o",
+    "data": "10.5281/zenodo.21198473",
+    "free": [
+     "x: @janesmith",
+     "linkedin: jane-smith"
+    ]
+   },
+   "struck": "2026-12-07 20:00 UTC",
+   "transmitted": "2026-12-07 20:01 UTC",
+   "seq": 2,
+   "inner": "struck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: n\ninput: i\nmethod: m\nscaling: inapplicable\ntransmit: public\noutput: o\ndata: 10.5281/zenodo.21198473\nx: @janesmith\nlinkedin: jane-smith\nseq: 2",
+   "wrapped": "#JudgmentTensor\nstruck: 2026-12-07 20:00 UTC\ntransmitted: 2026-12-07 20:01 UTC\nidentity: Jane Smith+0000-0002-1825-0097\nnucleus: n\ninput: i\nmethod: m\nscaling: inapplicable\ntransmit: public\noutput: o\ndata: 10.5281/zenodo.21198473\nx: @janesmith\nlinkedin: jane-smith\nseq: 2\n#JudgmentTensorEnd",
+   "sha256": "ce60a4bb97e15abeeb96732a9e5c87525caf291e79545cc79f1274b67ce72c2c"
   }
  ]
 }

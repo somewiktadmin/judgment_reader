@@ -59,6 +59,8 @@ def compose(fields, struck, transmitted, seq=1):
         lines.append("links: " + ln)
     if fields.get("data"):
         lines.append("data: " + fields["data"])
+    for ln in fields.get("free", []):   # free lines, each "name: value"
+        lines.append(ln)
     if seq and seq > 1:
         lines.append("seq: %d" % seq)
     return "\n".join(lines)

@@ -48,6 +48,10 @@
     f.links = $("f-links").value.split(/[\r\n]+/).map(oneLine).filter(Boolean);
     f.data = oneLine($("f-data").value);
     f.substrate = $("f-substrate").value;
+    f.free = ["x", "linkedin"].map(function (name) {   // free lines: a handle, not an identity
+      var v = oneLine($("f-" + name).value);
+      return v ? name + ": " + v : "";
+    }).filter(Boolean);
     return f;
   }
 

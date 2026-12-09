@@ -177,6 +177,10 @@ def compose_cases():
                    "refutes https://example.org/judgmentprotocol#2026-11-02T12:00Z-2"],
             data="10.5281/zenodo.21198473"), 3),
         ("fields left out", dict(identity="k3y (institution: X)", nucleus="n"), 1),
+        ("two free lines for a handle, seq 2", dict(
+            identity="Jane Smith+0000-0002-1825-0097", nucleus="n", input="i", method="m",
+            scaling="inapplicable", transmit="public", output="o", data="10.5281/zenodo.21198473",
+            free=["x: @janesmith", "linkedin: jane-smith"]), 2),
     ]
     out = []
     for name, fields, seq in cases:

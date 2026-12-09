@@ -251,7 +251,7 @@ class TerminalDraft(unittest.TestCase):
         at = [self.draft.index("<label for=f-%s>" % n) for n in
               ("nucleus", "identity", "input", "method", "scaling", "output", "transmit")]
         self.assertEqual(at, sorted(at))
-        for name in ("links", "data", "substrate"):
+        for name in ("links", "data", "substrate", "x", "linkedin"):
             self.assertGreater(self.draft.index("<label for=f-%s>" % name),
                                self.draft.index("<details id=optional>"))
 
