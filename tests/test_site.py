@@ -284,8 +284,10 @@ class TerminalDraft(unittest.TestCase):
             self.assertIn("kept only in this browser and sent nowhere. clearing the browser's data loses them.", page)
             self.assertIn('b.textContent = "copy your struck entry";', page)
             # storage is only ever touched inside try
-            for use in re.findall(r"[^\n]*window\.localStorage[^\n]*", page):
-                self.assertIn("try {", use, use)
+            for use in re.finditer(r"window\.localStorage", page):
+                before = page[:use.start()].split("\n")[-2:]   # this line or the one above opens the try
+                self.assertIn("try {", "\n".join(before), before)
+            self.assertEqual(page.count("window.localStorage"), 2)
             for sender in ("fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "<form action"):
                 self.assertNotIn(sender, page, sender)
 
