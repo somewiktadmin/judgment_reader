@@ -691,6 +691,39 @@ class IdentityOfPage(unittest.TestCase):
         self.assertIn("identity is not this page&#x27;s registrant; shown here, not attributed to them.", html)
         self.assertNotIn("—", html)
 
+    def test_entries_that_share_an_address_say_so(self):
+        # all four were struck in the same minute with seq 1, on one page; the one
+        # whose identity cannot be read has no address at all
+        for nucleus, e in self.by.items():
+            self.assertEqual(e["shares_address"], 0 if nucleus == "an unreadable identity." else 2, nucleus)
+            self.assertEqual(e["changed_versions"], 0)
+        html = self.read(os.path.join(self.out, "index.html"))
+        said = ("2 other entries on this page have the same address: the same strike time and seq. "
+                "a link to this address reaches all of them.")
+        self.assertEqual(html.count(said), 3)
+        self.assertEqual(reader.shared_address(1),
+                         "1 other entry on this page has the same address: the same strike time "
+                         "and seq. a link to this address reaches both.")
+
+    def test_two_devices_in_one_minute_are_not_called_a_changed_entry(self):
+        who = "Gregory Caldwell Beier+" + self.GREG
+        page = "<pre>%s</pre><pre>%s</pre><pre>%s</pre>" % (
+            self.entry(who, "from the phone."), self.entry(who, "from the desk."),
+            self.entry(who, "a minute later.").replace("20:30 UTC", "20:31 UTC"))
+        out = os.path.join(self.tmp.name, "two")
+        model, _ = reader.run(
+            [{"orcid": self.GREG, "name": "Gregory Caldwell Beier",
+              "url": "https://example.org/jp", "status": "approved"}],
+            os.path.join(self.tmp.name, "two.db"), out,
+            fetcher=lambda url: (200, "text/html", page.encode(), None),
+            archive=lambda url: (None, None), now="2026-12-04T21:00:00Z")
+        by = {e["parsed"]["fields"]["nucleus"][0]: e for e in model["entries"]}
+        self.assertEqual([by[n]["shares_address"] for n in
+                          ("from the phone.", "from the desk.", "a minute later.")], [1, 1, 0])
+        html = self.read(os.path.join(out, "index.html"))
+        self.assertEqual(html.count("1 other entry on this page has the same address"), 2)
+        self.assertNotIn("changed between reads", html)
+
     def test_a_page_of_only_the_participants_entries_has_no_divider(self):
         out = os.path.join(self.tmp.name, "solo")
         reader.run([{"orcid": self.GREG, "name": "Gregory Caldwell Beier",

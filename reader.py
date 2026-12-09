@@ -34,7 +34,7 @@ import urllib.request
 import urllib.robotparser
 from html.parser import HTMLParser
 
-READER_VERSION = "0.5.08"
+READER_VERSION = "0.5.09"
 USER_AGENT = "JudgmentProtocolReader/0.1 (+https://judgmentprotocol.org)"
 MAX_BYTES = 2_000_000
 TIMEOUT = 20
@@ -818,6 +818,13 @@ def norm_url(u):
                                     s.query, s.fragment))
 
 
+def shared_address(others):
+    return ("%s on this page %s the same address: the same strike time and seq. "
+            "a link to this address reaches %s." % (
+                "1 other entry" if others == 1 else "%d other entries" % others,
+                "has" if others == 1 else "have", "both" if others == 1 else "all of them"))
+
+
 def build_model(con, stamp):
     parts = [dict(r) for r in con.execute(
         "SELECT * FROM participants ORDER BY added, orcid")]
@@ -851,8 +858,25 @@ def build_model(con, stamp):
         if e["entry_key"]:
             by_key.setdefault((e["orcid"], e["entry_key"]), []).append(e)
     for group in by_key.values():
+        # versions are kept from different reads; entries all found in one read
+        # are not versions of each other (see shares_address below)
+        if len({e["last_seen"] for e in group}) > 1:
+            for e in group:
+                e["changed_versions"] = len(group)
+
+    # An address is the page, the strike time as written and seq. Two entries
+    # found on one page in the same read with the same strike time and seq have
+    # one address between them: two devices striking in the same minute both
+    # write seq 1, and so may two people on a page that takes comments. Both are
+    # kept and shown; each says how many others share its address.
+    at = {}
+    for e in entries:
+        e["shares_address"] = 0
+        if e["fragment"]:
+            at.setdefault((e["page_url"], e["fragment"], e["last_seen"]), []).append(e)
+    for group in at.values():
         for e in group:
-            e["changed_versions"] = len(group) if len(group) > 1 else 0
+            e["shares_address"] = len(group) - 1
 
     seen_counts = {}
     for e in entries:
@@ -1297,6 +1321,8 @@ def render(model, export_hash):
 
             address = (" · addressed as <code>%s#%s</code>" % (
                 esc(e["page_url"]), esc(e["fragment"])) if e["fragment"] else "")
+            if e["shares_address"]:
+                address += "</p><p class=mark>" + shared_address(e["shares_address"])
             out.append("</div></div><p class=mark>sha-256 <code>%s</code>%s</p>"
                        "<details><summary>entry text as published</summary><pre>%s</pre>"
                        "</details></article>" % (e["hash"], address, esc(e["text"])))
