@@ -275,7 +275,13 @@ class TerminalDraft(unittest.TestCase):
                     "a faculty page, a personal site, or a public GitHub Gist",
                     "the registry takes the page's address at any depth"):
                 self.assertIn(said, page, said)
-            self.assertEqual(shown.count("<li>"), 2)   # the two instructions, in order
+            public = shown[shown.index("<ol class=next id=next-public>"):shown.index("<ol class=next id=next-closed hidden>")]
+            self.assertEqual(public.count("<li>"), 2)   # the two instructions, in order
+            closed = shown[shown.index("<ol class=next id=next-closed hidden>"):]
+            closed = closed[:closed.index("</ol>")]
+            self.assertIn("keep it where its readers can reach it", closed)
+            self.assertIn("its strike time is unproved", closed)
+            self.assertNotIn("web.archive.org", closed)
             self.assertLess(shown.index("[yourdomain]/judgmentprotocol"), shown.index("web.archive.org/save"))
 
     def test_struck_entries_are_kept_in_the_browser_and_sent_nowhere(self):

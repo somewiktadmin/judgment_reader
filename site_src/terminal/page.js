@@ -195,6 +195,12 @@
       notes.appendChild(own);
     }
     v.notes.forEach(function (n) { var li = document.createElement("li"); li.textContent = n; notes.appendChild(li); });
+    // what to do next differs by who may read the entry: a private or group
+    // entry is not saved at the archive, and until the commitment procedure is
+    // built here its strike time is unproved, which the page says plainly
+    var closed = /^(private|group)\b/i.test(f.transmit);
+    $("next-public").hidden = closed;
+    $("next-closed").hidden = !closed;
     $("result").hidden = false;
     $("preview").hidden = true;
     $("publish").hidden = true;
