@@ -271,10 +271,10 @@
   });
 
   // A struck entry that was not published is taken up again where it was left:
-  // the fields as struck, locked, with nothing possible but publish.
+  // the fields as struck, locked, so that the publish step publishes it.
   function resume(r) {
     if (struck === null && typed()) {
-      $("state").textContent = "the fields hold text that is not struck. strike it, or clear it, before taking up another entry.";
+      $("state").textContent = "the fields hold text that is not struck. strike it, or clear it, before publishing an earlier entry.";
       return;
     }
     $("terminal").reset();
@@ -294,7 +294,7 @@
     $("result").hidden = true;
     $("preview").hidden = false;
     $("state").textContent = "struck " + struck.toLowerCase() + (seq > 1 ? ", seq " + seq : "") +
-      ". taken up from your struck entries. publish when you are ready.";
+      ". from your struck entries.";
     preview();
     $("terminal").dispatchEvent(new Event("change", { bubbles: true }));
     $("publish").focus();
@@ -326,9 +326,14 @@
           copyFrom(text, function (ok) { said.textContent = ok ? " copied." : " select the entry and copy it by hand."; });
         });
       } else {
-        b.textContent = "take up to publish";
-        b.disabled = r === current;
-        b.addEventListener("click", function () { resume(r); list(); });
+        // a second publish button, beside each entry that was struck and not
+        // published, so that it is not forgotten. It publishes that entry.
+        b.textContent = "publish";
+        b.className = "small";
+        b.addEventListener("click", function () {
+          if (r !== current) resume(r);
+          if (r === current) $("publish").click();
+        });
       }
       said.className = "tip";
       said.setAttribute("role", "status");

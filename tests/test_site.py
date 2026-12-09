@@ -283,6 +283,8 @@ class TerminalDraft(unittest.TestCase):
             self.assertIn("<h2>your struck entries</h2>", page)
             self.assertIn("kept only in this browser and sent nowhere. clearing the browser's data loses them.", page)
             self.assertIn('b.textContent = "copy your struck entry";', page)
+            self.assertIn('b.textContent = "publish";', page)   # beside an entry struck and not published
+            self.assertNotIn("take up", page)
             # storage is only ever touched inside try
             for use in re.finditer(r"window\.localStorage", page):
                 before = page[:use.start()].split("\n")[-2:]   # this line or the one above opens the try
