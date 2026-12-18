@@ -1,3 +1,7 @@
+> **This repository has moved.** The Judgment Protocol reader, registry and site are now kept at
+> https://github.com/Susarb/judgment_reader, which holds the whole history of this one and everything since.
+> This copy stopped at v0.5.10 (9 December 2026). Its daily run is switched off and it is no longer updated.
+
 # Judgment Protocol reader, prototype v0.1
 
 Python 3, standard library only. Fetches each approved participant's page, extracts the entries, validates them against the v2.0 field list, hashes them, stores them in SQLite, and writes a static registry page plus one JSON export with its hash beside it.
